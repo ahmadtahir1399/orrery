@@ -7,6 +7,7 @@ import { GlobalVoiceProvider } from '@/components/chat/global-voice-provider';
 import { CommandPaletteProvider } from '@/components/command/command-palette-provider';
 import { KeyboardShortcutsProvider } from '@/components/help/keyboard-shortcuts-provider';
 import { AiSidecarProvider } from '@/components/ai/ai-sidecar-provider';
+import { OrreyProvider } from '@/components/ai/orrey/orrey-provider';
 import { EmailVerificationBanner } from '@/components/auth/email-verification-banner';
 import { MobileNav } from '@/components/mobile/mobile-nav';
 import { GlobalVersionUpdateBanner } from '@/components/admin/global-version-update-banner';
@@ -90,6 +91,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   </div>
                 </div>
                 <MobileNav hasWorkspaceAccess={hasWorkspaceAccess} />
+                <OrreyProvider enabled={hasWorkspaceAccess} />
               </div>
             </PageSidebarSlotProvider>
           </AiSidecarProvider>

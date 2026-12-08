@@ -7164,5 +7164,17 @@
     "modalOpenFailed": "Yeni kayıt penceresi açılamadı. Yeniden deneyin.",
     "modalDescriptionStandaloneLabel": "Açıklama",
     "modalStandaloneProjectLabel": "Proje anahtarı (zorunlu, ör. TN)"
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Your project assistant",
+    "openButton": "Ask Orrey",
+    "emptyState": "Ask me for an overview, or tell me to create or update an issue.",
+    "placeholder": "Ask Orrey about your projects or issues…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "errorGeneric": "Something went wrong — please try again.",
+    "rateLimited": "You're sending messages too quickly — please wait a moment.",
+    "budgetExhausted": "This workspace's free Orrey usage is used up for now. Ask a workspace admin to connect an AI key in Settings, or wait for the usage window to reset."
   }
 }
