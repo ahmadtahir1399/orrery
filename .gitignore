@@ -60,6 +60,8 @@ next-env.d.ts
 # ENVIRONMENT & SECRETS (credentials never-commit zone)
 # ============================================================================
 # Env files — all variants
+.env
+.env.*
 !.env.example
 !.env.template
 !.env.sample
