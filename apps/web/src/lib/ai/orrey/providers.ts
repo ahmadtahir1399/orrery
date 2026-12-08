@@ -59,8 +59,14 @@ async function callOpenAi(
   const messages: Array<Record<string, unknown>> = [{ role: 'system', content: system }];
   for (const turn of history) {
     if (turn.role === 'user') messages.push({ role: 'user', content: turn.content });
-    else if (turn.role === 'assistant') messages.push(turn.raw ?? { role: 'assistant', content: turn.content });
-    else if (turn.role === 'tool_result') {
+    else if (turn.role === 'assistant') {
+      messages.push(
+        (turn.raw as Record<string, unknown> | undefined) ?? {
+          role: 'assistant',
+          content: turn.content,
+        }
+      );
+    } else if (turn.role === 'tool_result') {
       messages.push({
         role: 'tool',
         tool_call_id: turn.toolCallId,
@@ -77,7 +83,10 @@ async function callOpenAi(
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
-    throw new OrreyProviderError('provider_error', `OpenAI returned ${response.status}: ${detail.slice(0, 200)}`);
+    throw new OrreyProviderError(
+      'provider_error',
+      `OpenAI returned ${response.status}: ${detail.slice(0, 200)}`
+    );
   }
 
   const payload = (await response.json()) as {
@@ -85,10 +94,13 @@ async function callOpenAi(
     usage?: { prompt_tokens?: number; completion_tokens?: number };
   };
   const message = payload.choices?.[0]?.message ?? {};
-  const rawToolCalls = (message.tool_calls as Array<{
-    id: string;
-    function?: { name?: string; arguments?: string };
-  }> | undefined) ?? [];
+  const rawToolCalls =
+    (message.tool_calls as
+      | Array<{
+          id: string;
+          function?: { name?: string; arguments?: string };
+        }>
+      | undefined) ?? [];
 
   const toolCalls: ProviderToolCall[] = rawToolCalls.map((call) => ({
     id: call.id,
@@ -174,9 +186,7 @@ async function callAnthropic(
 
   return {
     text:
-      toolCalls.length === 0
-        ? textBlocks.map((b) => String(b.text ?? '')).join('\n') || ''
-        : null,
+      toolCalls.length === 0 ? textBlocks.map((b) => String(b.text ?? '')).join('\n') || '' : null,
     toolCalls,
     rawAssistantMessage: blocks,
     usage: {
