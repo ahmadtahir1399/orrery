@@ -44,6 +44,28 @@ export class OrreyProviderError extends Error {
   }
 }
 
+/**
+ * fetch() only rejects on network-level failure (DNS, TLS, connection
+ * refused, timeout) — it resolves normally for a non-2xx HTTP response, so
+ * callers still check `response.ok` themselves. Without this wrapper a
+ * transient network error surfaces as a raw TypeError the orchestrator's
+ * `catch (err) { if (err instanceof OrreyProviderError) ... }` doesn't
+ * recognize, which turns a flaky connection into an unhandled 500 instead
+ * of the graceful "I hit an error talking to the AI provider" reply.
+ */
+async function fetchOrThrowProviderError(
+  url: string,
+  init: RequestInit,
+  providerLabel: string
+): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    throw new OrreyProviderError('network_error', `Could not reach ${providerLabel}: ${message}`);
+  }
+}
+
 async function callOpenAi(
   apiKey: string,
   model: string,
@@ -75,11 +97,15 @@ async function callOpenAi(
     }
   }
 
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model, messages, tools, tool_choice: 'auto', temperature: 0.2 }),
-  });
+  const response = await fetchOrThrowProviderError(
+    'https://api.openai.com/v1/chat/completions',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, messages, tools, tool_choice: 'auto', temperature: 0.2 }),
+    },
+    'OpenAI'
+  );
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
@@ -152,15 +178,19 @@ async function callAnthropic(
     }
   }
 
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
+  const response = await fetchOrThrowProviderError(
+    'https://api.anthropic.com/v1/messages',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify({ model, max_tokens: 1024, temperature: 0.2, system, messages, tools }),
     },
-    body: JSON.stringify({ model, max_tokens: 1024, temperature: 0.2, system, messages, tools }),
-  });
+    'Anthropic'
+  );
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
