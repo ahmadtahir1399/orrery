@@ -48,10 +48,10 @@
     "README.md"
   ],
   "scripts": {
-    "build": "node init && tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json",
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext .ts",
-    "start": "node init && node ./bin/tasknebula-mcp.mjs",
+    "start": "node ./bin/tasknebula-mcp.mjs",
     "test": "jest --passWithNoTests"
   },
   "dependencies": {
