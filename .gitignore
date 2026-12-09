@@ -621,7 +621,3 @@ apps/web/_*.mjs
 # TaskNebula Mobile is an intentionally local-only workspace. Keep the root
 # directory on operator machines, but never track or publish any of its files.
 /mobile/
-branch_structure.json
-temp_auto_push.bat
-temp_interactive_push.bat
-config.bat

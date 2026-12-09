@@ -8,8 +8,8 @@
   "scripts": {
     "check": "node --check src/server.mjs && node --check src/healthcheck.mjs && node --check src/persistence.mjs",
     "test": "node --test src/*.test.mjs",
-    "start": "node init && node src/server.mjs",
-    "dev": "node init && node --watch src/server.mjs"
+    "start": "node src/server.mjs",
+    "dev": "node --watch src/server.mjs"
   },
   "dependencies": {
     "@hocuspocus/extension-database": "^2.15.2",
