@@ -19,9 +19,10 @@ function makeWrapper() {
   return Wrapper;
 }
 
+// Quick setup only offers free providers, so the fixture uses Gemini.
 const BASE_SETTINGS: WorkspaceAgentSettings = {
-  provider: 'openai',
-  model: 'gpt-4o-mini',
+  provider: 'gemini',
+  model: 'gemini-flash-lite-latest',
   modelConfigId: null,
   assistantEnabled: false,
   enabled: false,
@@ -87,7 +88,7 @@ describe('AiQuickSetup', () => {
         workspaceSettings={{
           ...BASE_SETTINGS,
           provider: 'native',
-          model: 'tasknebula-planner-v1',
+          model: 'orrery-planner-v1',
         }}
         providerConfigured={true}
         providerSource="server_env"
@@ -150,7 +151,7 @@ describe('AiQuickSetup', () => {
       { wrapper: makeWrapper() }
     );
 
-    await user.type(screen.getByLabelText(/API key/i), 'sk-test-123456789012345');
+    await user.type(screen.getByLabelText(/API key/i), 'AIza-test-123456789012345');
     await user.click(screen.getByRole('button', { name: /Enable AI Assistant/i }));
 
     await new Promise((r) => setTimeout(r, 10));
@@ -163,7 +164,8 @@ describe('AiQuickSetup', () => {
       })
     );
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(body.credential).toEqual({ provider: 'openai', apiKey: 'sk-test-123456789012345' });
+    expect(body.provider).toBe('gemini');
+    expect(body.credential).toEqual({ provider: 'gemini', apiKey: 'AIza-test-123456789012345' });
   });
 
   it('omits credential from PATCH when user leaves key empty and platform has one', async () => {

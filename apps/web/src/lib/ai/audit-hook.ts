@@ -10,7 +10,7 @@
  */
 
 export interface PromptCacheUsageRecord {
-  provider: 'anthropic' | 'openai';
+  provider: 'anthropic' | 'openai' | 'gemini';
   model: string;
   inputTokens: number;
   outputTokens: number;

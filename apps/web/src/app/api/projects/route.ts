@@ -4,6 +4,8 @@ import { auth } from '@/auth';
 import {
   db,
   projects,
+  issues,
+  sprints,
   organizationMembers,
   projectMembers,
   users,
@@ -13,8 +15,8 @@ import {
   ROLE_DEFAULT_PERMISSIONS,
   hasPermission as roleHasPermission,
   type ProjectRole,
-} from '@tasknebula/db';
-import { eq, and, inArray, desc, ne } from 'drizzle-orm';
+} from '@orrery/db';
+import { eq, and, inArray, desc, ne, count } from 'drizzle-orm';
 import { createId } from '@paralleldrive/cuid2';
 import { publishEvent } from '@/lib/realtime/events';
 import { notifyProjectCreated } from '@/lib/notifications/project-events';
@@ -147,6 +149,37 @@ export async function GET(request: NextRequest) {
         }))
         .slice(0, requestedLimit);
 
+    // Project cards and project settings read issueCount/sprintCount from this
+    // list. Count only the projects being returned, in two grouped queries.
+    const respondWithCounts = async (rows: ProjectListRow[]) => {
+      const list = mapProjects(rows);
+      const projectIds = list.map((project) => project.id);
+      if (projectIds.length === 0) {
+        return NextResponse.json(list);
+      }
+      const [issueCounts, sprintCounts] = await Promise.all([
+        db
+          .select({ projectId: issues.projectId, count: count() })
+          .from(issues)
+          .where(inArray(issues.projectId, projectIds))
+          .groupBy(issues.projectId),
+        db
+          .select({ projectId: sprints.projectId, count: count() })
+          .from(sprints)
+          .where(inArray(sprints.projectId, projectIds))
+          .groupBy(sprints.projectId),
+      ]);
+      const issueCountById = new Map(issueCounts.map((row) => [row.projectId, row.count]));
+      const sprintCountById = new Map(sprintCounts.map((row) => [row.projectId, row.count]));
+      return NextResponse.json(
+        list.map((project) => ({
+          ...project,
+          issueCount: issueCountById.get(project.id) ?? 0,
+          sprintCount: sprintCountById.get(project.id) ?? 0,
+        }))
+      );
+    };
+
     const selectProjects = async (
       visibleOrgIds?: string[],
       visibleProjectIds?: string[]
@@ -185,7 +218,7 @@ export async function GET(request: NextRequest) {
       const visibleOrgIds = effectiveOrganizationId ? orgIds : undefined;
       const userProjects = await selectProjects(visibleOrgIds);
 
-      return NextResponse.json(mapProjects(userProjects));
+      return respondWithCounts(userProjects);
     }
 
     const scopedMemberships = effectiveOrganizationId
@@ -215,7 +248,7 @@ export async function GET(request: NextRequest) {
       visibleProjects.push(...(await selectProjects(memberOrgIds, projectIds)));
     }
 
-    return NextResponse.json(mapProjects(visibleProjects));
+    return respondWithCounts(visibleProjects);
   } catch (error) {
     console.error('Error fetching projects:', error);
     return NextResponse.json({ error: 'Failed to fetch projects' }, { status: 500 });

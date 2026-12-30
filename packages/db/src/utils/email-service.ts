@@ -1,5 +1,10 @@
 import { db } from '../index';
-import { emailTemplateTypeEnum, emailTemplates, notificationPreferences } from '../schema';
+import {
+  emailTemplateTypeEnum,
+  emailTemplates,
+  notificationPreferences,
+  organizations,
+} from '../schema';
 import { eq, and } from 'drizzle-orm';
 import nodemailer from 'nodemailer';
 import {
@@ -409,6 +414,46 @@ export const BUILTIN_TEMPLATES: Record<string, { subject: string; html: string; 
   },
 };
 
+function defaultAppUrl(): string {
+  return (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || '').replace(/\/+$/, '');
+}
+
+/**
+ * Fill the variables every shell footer relies on (`appUrl`,
+ * `unsubscribeUrl`, `organizationName`) so no email ships a raw `{{token}}`.
+ * Older callers passed the organization id as its name; that is resolved to
+ * the real name here.
+ */
+export async function resolveEmailVariables(
+  organizationId: string,
+  variables: Record<string, string>
+): Promise<Record<string, string>> {
+  const appUrl = (variables.appUrl || defaultAppUrl()).replace(/\/+$/, '');
+  const resolved: Record<string, string> = {
+    ...variables,
+    appUrl,
+    unsubscribeUrl: variables.unsubscribeUrl || `${appUrl}/settings/notifications`,
+  };
+
+  const currentName = variables.organizationName;
+  if (!currentName || currentName === organizationId) {
+    let name = '';
+    try {
+      const [org] = await db
+        .select({ name: organizations.name })
+        .from(organizations)
+        .where(eq(organizations.id, organizationId))
+        .limit(1);
+      name = org?.name ?? '';
+    } catch (error) {
+      console.error('Failed to resolve organization name for email:', error);
+    }
+    resolved.organizationName = name || 'your workspace';
+  }
+
+  return resolved;
+}
+
 /**
  * Replace template variables with actual values
  *
@@ -416,7 +461,12 @@ export const BUILTIN_TEMPLATES: Record<string, { subject: string; html: string; 
  * replaceVariables("Hello {{userName}}", { userName: "John" }) => "Hello John"
  */
 export function replaceVariables(template: string, variables: Record<string, string>): string {
-  let result = template;
+  // `{{<name>Initial}}` (used by avatar rows) is derived from `<name>`.
+  let result = template.replace(/\{\{(\w+)Initial\}\}/g, (match, base: string) => {
+    if (Object.prototype.hasOwnProperty.call(variables, `${base}Initial`)) return match;
+    const source = (variables[base] || '').trim();
+    return source ? source.charAt(0).toUpperCase() : '?';
+  });
   for (const [key, value] of Object.entries(variables)) {
     const regex = new RegExp(`{{${key}}}`, 'g');
     result = result.replace(regex, value || '');
@@ -616,9 +666,10 @@ export async function sendEmail(params: EmailParams): Promise<SendEmailResult> {
     }
 
     // Replace variables in subject and body
-    const subject = replaceVariables(template?.subject ?? builtin!.subject, params.variables);
-    const htmlBody = replaceVariables(template?.htmlBody ?? builtin!.html, params.variables);
-    const textBody = replaceVariables(template?.textBody ?? builtin!.text, params.variables);
+    const variables = await resolveEmailVariables(params.organizationId, params.variables);
+    const subject = replaceVariables(template?.subject ?? builtin!.subject, variables);
+    const htmlBody = replaceVariables(template?.htmlBody ?? builtin!.html, variables);
+    const textBody = replaceVariables(template?.textBody ?? builtin!.text, variables);
 
     if (useResend) {
       const result = await sendWithResend({
@@ -628,7 +679,7 @@ export async function sendEmail(params: EmailParams): Promise<SendEmailResult> {
         html: htmlBody,
         text: textBody,
         tags: [
-          { name: 'app', value: 'tasknebula' },
+          { name: 'app', value: 'orrery' },
           { name: 'category', value: params.templateType },
         ],
       });
@@ -687,7 +738,6 @@ export async function sendIssueNotificationEmail(params: {
     issueUrl: params.issueUrl,
     actorName: params.actorName,
     projectName: params.projectName,
-    organizationName: params.organizationId,
     unsubscribeUrl: `${process.env.NEXT_PUBLIC_APP_URL || ''}/settings/notifications`,
     ...params.additionalVariables,
   };
@@ -834,7 +884,6 @@ export async function sendSprintNotificationEmail(params: {
     completedCount: String(params.stats?.completedCount ?? 0),
     carriedOverCount: String(params.stats?.carriedOverCount ?? 0),
     issueUrl: sprintUrl,
-    organizationName: params.project.organizationId,
     appUrl,
     unsubscribeUrl: `${appUrl}/settings/notifications`,
   };

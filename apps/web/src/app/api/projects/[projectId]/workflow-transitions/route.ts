@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db, workflows, workflowStatuses, workflowTransitions } from '@tasknebula/db';
+import { db, workflows, workflowStatuses, workflowTransitions } from '@orrery/db';
 import { auth } from '@/auth';
 import { eq, and } from 'drizzle-orm';
 import { resolveProjectByIdOrKey } from '@/lib/projects/server';
 import { canManageProject, canReadProject } from '@/lib/auth/access-control';
 import { z } from 'zod';
+import { listAllowedIssueTransitions } from '@/lib/workflows/issue-transition-policy';
 
 const transitionInputSchema = z.object({
   name: z.string().trim().min(1).max(255).optional(),
@@ -59,7 +60,10 @@ async function resolveWorkflowId(project: {
 }
 
 // GET /api/projects/[projectId]/workflow-transitions
-// Returns the transition rules for the project's workflow.
+// Returns the transition rules for the project's workflow, plus
+// `allowedTransitions`: the edges the caller can move issues along directly
+// (role, project permission and executable policy), so menus and the board
+// only offer legal targets. Moves are still re-checked server-side.
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ projectId: string }> }
@@ -84,7 +88,7 @@ export async function GET(
 
     const workflowId = await resolveWorkflowId(project);
     if (!workflowId) {
-      return NextResponse.json({ transitions: [], statuses: [] });
+      return NextResponse.json({ transitions: [], statuses: [], allowedTransitions: [] });
     }
 
     const statuses = await db
@@ -97,7 +101,15 @@ export async function GET(
       .from(workflowTransitions)
       .where(eq(workflowTransitions.workflowId, workflowId));
 
-    return NextResponse.json({ statuses, transitions });
+    const allowedTransitions = await listAllowedIssueTransitions(db, {
+      organizationId: project.organizationId,
+      projectId: project.id,
+      workflowId,
+      actorUserId: session.user.id,
+      transitions,
+    });
+
+    return NextResponse.json({ statuses, transitions, allowedTransitions });
   } catch (error) {
     console.error('Failed to load workflow transitions', error);
     return NextResponse.json({ error: 'Failed to load workflow transitions' }, { status: 500 });

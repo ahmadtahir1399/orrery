@@ -54,6 +54,7 @@ function defaultJiraRedirectUri() {
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.AUTH_URL ||
     process.env.NEXTAUTH_URL ||
+    process.env.APP_URL ||
     'http://localhost:3000';
   return `${base.replace(/\/$/, '')}/api/integrations/jira/callback`;
 }
@@ -127,9 +128,7 @@ export async function fetchJiraAccessibleResources(
   });
   if (!response.ok) {
     const text = await response.text().catch(() => '');
-    throw new Error(
-      `Failed to fetch Jira accessible resources (${response.status}): ${text}`
-    );
+    throw new Error(`Failed to fetch Jira accessible resources (${response.status}): ${text}`);
   }
   const data = (await response.json()) as JiraAccessibleResource[];
   return Array.isArray(data) ? data : [];

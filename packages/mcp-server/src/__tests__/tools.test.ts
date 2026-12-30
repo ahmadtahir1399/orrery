@@ -5,7 +5,7 @@
  * tool definition itself (schema + handler). The MCP wiring is covered
  * indirectly by `server.test.ts`.
  */
-import { TaskNebulaClient } from '../client';
+import { OrreryApiError, OrreryClient, toolErrorPayload } from '../client';
 import {
   searchIssuesTool,
   getIssueTool,
@@ -24,11 +24,11 @@ import {
 type FetchCall = { url: string; init: RequestInit };
 
 const AGENT_POLICY_ENV_KEYS = [
-  'TASKNEBULA_AGENT_ACTOR',
+  'ORRERY_AGENT_ACTOR',
   'AGENTOWNERS_ACTOR',
-  'TASKNEBULA_AGENT_SOURCE',
+  'ORRERY_AGENT_SOURCE',
   'AGENTOWNERS_SOURCE',
-  'TASKNEBULA_AGENT_POLICY',
+  'ORRERY_AGENT_POLICY',
   'AGENTOWNERS_POLICY',
 ] as const;
 
@@ -59,7 +59,7 @@ afterAll(() => {
 });
 
 function mockClient(response: unknown = { ok: true }): {
-  client: TaskNebulaClient;
+  client: OrreryClient;
   calls: FetchCall[];
 } {
   const calls: FetchCall[] = [];
@@ -70,7 +70,7 @@ function mockClient(response: unknown = { ok: true }): {
       headers: { 'Content-Type': 'application/json' },
     });
   }) as unknown as typeof fetch;
-  const client = new TaskNebulaClient({
+  const client = new OrreryClient({
     apiUrl: 'https://api.test.local',
     apiKey: 'test-key',
     fetchImpl,
@@ -189,8 +189,8 @@ describe('create_issue', () => {
   });
 
   it('uses the configured AGENTOWNERS actor for write tools', async () => {
-    process.env.TASKNEBULA_AGENT_ACTOR = 'codex';
-    process.env.TASKNEBULA_AGENT_SOURCE = 'codex-cli';
+    process.env.ORRERY_AGENT_ACTOR = 'codex';
+    process.env.ORRERY_AGENT_SOURCE = 'codex-cli';
     const { client, calls } = mockClient({ id: 'i1' });
     const input = createIssueTool.inputSchema.parse({ projectId: 'p1', title: 'New' });
     await createIssueTool.handler(input, { client });
@@ -204,7 +204,7 @@ describe('create_issue', () => {
   });
 
   it('can disable AGENTOWNERS markers when explicitly configured', async () => {
-    process.env.TASKNEBULA_AGENT_POLICY = 'off';
+    process.env.ORRERY_AGENT_POLICY = 'off';
     const { client, calls } = mockClient({ id: 'i1' });
     const input = createIssueTool.inputSchema.parse({ projectId: 'p1', title: 'New' });
     await createIssueTool.handler(input, { client });
@@ -250,6 +250,41 @@ describe('transition_status', () => {
         source: 'mcp-server',
       },
     });
+  });
+});
+
+describe('transition_status workflow rejections', () => {
+  it('surfaces the typed workflow code and HTTP status from a rejected PATCH', async () => {
+    const fetchImpl = jest.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            error: 'workflow_transition_not_allowed',
+            code: 'workflow_transition_not_allowed',
+          }),
+          { status: 409, statusText: 'Conflict', headers: { 'Content-Type': 'application/json' } }
+        )
+    ) as unknown as typeof fetch;
+    const client = new OrreryClient({
+      apiUrl: 'https://api.test.local',
+      apiKey: 'test-key',
+      fetchImpl,
+    });
+
+    const failure = await transitionStatusTool
+      .handler({ issueId: 'i1', statusId: 's9' }, { client })
+      .catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(OrreryApiError);
+    expect(toolErrorPayload(failure)).toEqual({
+      error: 'workflow_transition_not_allowed',
+      status: 409,
+      code: 'workflow_transition_not_allowed',
+    });
+  });
+
+  it('keeps non-API failures as a plain message', () => {
+    expect(toolErrorPayload(new Error('boom'))).toEqual({ error: 'boom' });
   });
 });
 

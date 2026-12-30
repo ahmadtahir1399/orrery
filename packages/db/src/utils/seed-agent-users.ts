@@ -1,13 +1,13 @@
 /**
  * Virtual agent users seeder for the Linear Agent Protocol integration.
  *
- * Seeds first-class TaskNebula user rows for each provider in
+ * Seeds first-class Orrery user rows for each provider in
  * `agent_session_provider`. These rows appear in the assignee picker like
  * humans, but `isAgent=true` flags them as virtual; we never write a password
  * row, and the dispatch endpoint uses `users.agent_provider` to find the
  * matching provider record at runtime.
  *
- * Idempotent: looks up by email and only inserts when absent, then makes sure
+ * Idempotent: looks up by agent provider and only inserts when absent, then makes sure
  * the row is also a member of the target organization. Safe to call from both
  * the demo seeder and the workspace setup wizard.
  */
@@ -34,10 +34,10 @@ const DEFAULT_AGENTS: AgentSpec[] = [
 ];
 
 function emailFor(handle: AgentProviderHandle): string {
-  // Use a stable per-handle email under the reserved `agents.tasknebula.local`
+  // Use a stable per-handle email under the reserved `agents.orrery.local`
   // domain so we never collide with a real user. Auth.js never lets these log
   // in because we don't set a password / OAuth account.
-  return `${handle}@agents.tasknebula.local`;
+  return `${handle}@agents.orrery.local`;
 }
 
 /**
@@ -56,7 +56,7 @@ export async function ensureVirtualAgentUsers(
     let [existing] = await db
       .select({ id: users.id })
       .from(users)
-      .where(eq(users.email, email))
+      .where(and(eq(users.isAgent, true), eq(users.agentProvider, spec.handle)))
       .limit(1);
 
     if (!existing) {

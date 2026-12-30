@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import { db, automationRules } from '@tasknebula/db';
+import { db, automationRules } from '@orrery/db';
 import { eq, and, or, isNull, desc } from 'drizzle-orm';
 import { authorizeAutomationScope } from '@/lib/automation/access';
 

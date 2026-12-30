@@ -11,10 +11,11 @@ import {
   workflowTransitions,
   ROLE_DEFAULT_PERMISSIONS,
   type ProjectRole,
-} from '@tasknebula/db';
+} from '@orrery/db';
 import { sql } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { createId } from '@paralleldrive/cuid2';
+import { buildOpenWorkflowTransitions } from '@/lib/workflows/default-transitions';
 
 const IMPORT_SOURCES = ['csv', 'jira', 'linear', 'plane', 'github'] as const;
 type ImportSource = (typeof IMPORT_SOURCES)[number];
@@ -98,7 +99,7 @@ export async function POST(request: NextRequest) {
     const hashedPassword = await bcrypt.hash(password, 12);
 
     const setupResult = await db.transaction(async (tx) => {
-      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('tasknebula.initial_setup'))`);
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('orrery.initial_setup'))`);
 
       const [result] = await tx.select({ count: sql<number>`count(*)` }).from(users);
       if (Number(result?.count ?? 0) > 0) {
@@ -195,30 +196,14 @@ export async function POST(request: NextRequest) {
         { id: doneId, workflowId, name: 'Done', category: 'done', color: '#10b981', position: 3 },
       ]);
 
-      await tx.insert(workflowTransitions).values([
-        {
-          id: createId(),
-          workflowId,
-          name: 'Start Progress',
-          fromStatusId: todoId,
-          toStatusId: inProgressId,
-        },
-        {
-          id: createId(),
-          workflowId,
-          name: 'Submit for Review',
-          fromStatusId: inProgressId,
-          toStatusId: inReviewId,
-        },
-        {
-          id: createId(),
-          workflowId,
-          name: 'Complete',
-          fromStatusId: inReviewId,
-          toStatusId: doneId,
-        },
-        { id: createId(), workflowId, name: 'Reopen', fromStatusId: doneId, toStatusId: todoId },
-      ]);
+      await tx.insert(workflowTransitions).values(
+        buildOpenWorkflowTransitions(workflowId, [
+          { id: todoId, name: 'To Do' },
+          { id: inProgressId, name: 'In Progress' },
+          { id: inReviewId, name: 'In Review' },
+          { id: doneId, name: 'Done' },
+        ])
+      );
 
       let importProject: { id: string; key: string } | null = null;
       if (startMode === 'import' && importSource && importProjectName && importProjectKey) {

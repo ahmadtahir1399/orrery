@@ -44,7 +44,10 @@
     "audit_logs": "Журнали аудиту",
     "system": "Система",
     "updates": "Оновлення",
-    "ai_transparency": "Прозорість AI"
+    "ai_transparency": "Прозорість AI",
+    "all_projects": "Усі проєкти",
+    "initiatives": "Ініціативи",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Створити задачу",
@@ -410,6 +413,9 @@
       "openInNewTab": "Відкрити в новій вкладці",
       "more": "Більше дій",
       "duplicate": "Дублювати",
+      "duplicateTitle": "{title} (копія)",
+      "duplicated": "Створено {key}",
+      "duplicateFailed": "Не вдалося дублювати задачу",
       "archive": "Архівувати",
       "delete": "Видалити",
       "deleteConfirm": "Видалити цю задачу? Цю дію не можна скасувати.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Переглянути Docker-тег",
     "published": "Опубліковано {date}",
     "lastChecked": "Остання перевірка {time}",
-    "checksDisabledHint": "Перевірку оновлень вимкнено. Задайте TASKNEBULA_ENABLE_UPDATE_CHECK=true, щоб бачити нові релізи тут.",
+    "checksDisabledHint": "Перевірку оновлень вимкнено. Задайте ORRERY_ENABLE_UPDATE_CHECK=true, щоб бачити нові релізи тут.",
     "notCheckedHint": "Інформації про релізи поки немає. Запустіть перевірку, щоб порівняти з останнім опублікованим релізом.",
     "releaseNotes": "Примітки до релізу",
     "viewRelease": "Переглянути реліз на GitHub",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Зняти позначку",
     "copyMarkdown": "Копіювати як Markdown",
     "copied": "Скопійовано до буфера обміну",
-    "comingSoon": "Незабаром",
-    "flagFailed": "Не вдалося оновити позначку"
+    "comingSoon": "Незабаром"
   },
   "issueHeaderExtra": {
     "flagged": "Позначено",
@@ -713,7 +718,10 @@
         "voiceRoom": "Голосова кімната"
       },
       "live": "наживо",
-      "offline": "офлайн"
+      "offline": "офлайн",
+      "callControls": "Керування дзвінком",
+      "openCall": "Відкрити {room}",
+      "muteShortcut": "{shortcut} — вимкнути або ввімкнути мікрофон"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "Поки що немає згадок",
           "hint": "Коли колеги згадають вас через @ або прокоментують, вони з’являться тут."
         }
-      }
+      },
+      "mute_sounds": "Вимкнути звуки сповіщень",
+      "unmute_sounds": "Увімкнути звуки сповіщень"
     },
     "filter": {
       "search_placeholder": "Пошук сповіщень…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "Відкладено",
         "snooze_description": "Відкладено до завтра (заглушка бекенду)."
       }
+    },
+    "realtime": {
+      "someone": "Хтось",
+      "mentionTitle": "{name} згадав(ла) вас",
+      "mentionTitleIn": "{name} згадав(ла) вас у {place}",
+      "mentionFallbackBody": "Відкрийте розмову, щоб відповісти.",
+      "open": "Відкрити",
+      "callStartedTitle": "{name} почав(ла) дзвінок у {place}",
+      "callStartedBody": "{project} · Приєднуйтеся, щоб поговорити наживо.",
+      "joinCall": "Приєднатися"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} вибрано",
+      "select_issue": "Вибрати {key}",
+      "clear_selection": "Зняти вибір",
       "update": "Оновити",
       "change_status": "Змінити статус",
       "change_priority": "Змінити пріоритет",
@@ -1463,7 +1485,9 @@
     "log_work": "Зафіксувати роботу",
     "add_log_work": "+ Зафіксувати роботу",
     "no_work_logged": "Поки що немає зафіксованої роботи.",
-    "anon_user_name": "Ви"
+    "anon_user_name": "Ви",
+    "status_transition_not_allowed": "Робочий процес цього проєкту не дозволяє перехід до цього статусу з поточного",
+    "status_transition_not_allowed_short": "Не дозволено"
   },
   "kanban": {
     "loadFailed": "Не вдалося завантажити задачі",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "Тут ще немає задач",
       "emptyBody": "Перетягніть роботу до <strong>{name}</strong> або створіть нову.",
       "newIssue": "Нова задача",
-      "generateWithAi": "Згенерувати за допомогою AI"
+      "generateWithAi": "Згенерувати за допомогою AI",
+      "dropNotAllowed": "Не дозволено робочим процесом"
     },
     "card": {
       "urgentPriority": "Терміновий пріоритет",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Організацію створено",
     "org_created_description": "{name} успішно створено.",
     "org_create_error_title": "Не вдалося створити організацію",
+    "org_create_error_description": "Щось пішло не так. Спробуйте ще раз.",
+    "org_slug_taken": "Цей URL-ідентифікатор уже зайнятий. Спробуйте інший.",
+    "org_create_limit": "Ви досягли максимальної кількості організацій, якими можете володіти.",
+    "org_create_disabled": "Створення організацій вимкнено на цьому сервері. Попросіть запрошення в адміністратора.",
     "org_switch_aria": "Змінити організацію",
     "org_select": "Виберіть організацію",
     "org_none": "Немає організацій",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Незабаром",
       "connect": "Підключити",
       "connect_jira": "Підключити Jira",
+      "connect_slack": "Підключити Slack",
+      "slack_workspace": "Робочий простір: {label}",
+      "slack_disconnect_confirm": "Від’єднати Slack від цього робочого простору?",
+      "slack_not_configured": "Не налаштовано на цьому сервері. Адміністратор платформи може додати облікові дані Slack у розділі Адміністрування → Інтеграції.",
+      "jira_not_configured": "Не налаштовано на цьому сервері. Адміністратор платформи може додати облікові дані Jira в розділі Адміністрування → Інтеграції.",
       "connect_github": "Підключити GitHub",
       "connect_sentry": "Підключити Sentry",
       "disconnect": "Відключити",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Налаштування вебхука успішно збережено.",
       "created_toast_desc": "Вебхук успішно створено.",
       "save_failed_title": "Не вдалося зберегти",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "У ці години ми не надсилатимемо листів. Підтримуються нічні діапазони, як-от 22:00–08:00.",
       "working": "Виконується…",
       "save_changes": "Зберегти зміни",
-      "skeleton_loading": "Завантаження налаштувань сповіщень..."
+      "skeleton_loading": "Завантаження налаштувань сповіщень...",
+      "alerts_heading": "Звукові та системні сповіщення",
+      "alerts_desc": "Ці налаштування діють лише в цьому браузері й зберігаються одразу.",
+      "alerts_sound_title": "Звуки сповіщень",
+      "alerts_sound_desc": "Відтворювати сигнал, коли вас згадують.",
+      "alerts_test_sound": "Перевірити звук",
+      "alerts_chat_title": "Звуки повідомлень чату",
+      "alerts_chat_desc": "Відтворювати тихий сигнал про нові повідомлення у відкритому чаті проєкту.",
+      "alerts_volume_title": "Гучність",
+      "alerts_volume_desc": "{percent} %",
+      "alerts_desktop_title": "Сповіщення на робочому столі",
+      "alerts_desktop_desc": "Показувати системні сповіщення, поки Orrery працює у фоні.",
+      "alerts_desktop_denied": "Сповіщення для цього сайту заблоковано. Дозвольте їх у налаштуваннях сайту в браузері та спробуйте ще раз.",
+      "alerts_desktop_unsupported": "Цей браузер не підтримує сповіщення на робочому столі.",
+      "alerts_desktop_test_title": "Сповіщення на робочому столі ввімкнено",
+      "alerts_desktop_test_body": "Тут з’являтимуться згадки, поки Orrery працює у фоні.",
+      "alerts_call_title": "Сповіщення про вхідні дзвінки",
+      "alerts_call_desc": "Дзвонити й пропонувати приєднатися, коли учасник починає дзвінок у кімнаті, до якої ви маєте доступ.",
+      "alerts_call_sounds_title": "Звуки входу та виходу з дзвінка",
+      "alerts_call_sounds_desc": "Відтворювати тихий сигнал, коли хтось приєднується до вашого дзвінка або виходить із нього.",
+      "alerts_test_call_sound": "Перевірити звук дзвінка"
     },
     "appearance": {
       "load_failed": "Не вдалося завантажити налаштування зовнішнього вигляду",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Темний",
       "mode_system": "Системний",
       "palette_kicker": "Палітра",
-      "color_theme_heading": "Колірна тема",
-      "color_theme_desc": "Основний відтінок для інтерактивних і брендових акцентів.",
-      "accent_label": "Акцент",
-      "color_theme_sr": "Вибір колірної теми",
       "appearance_kicker": "Зовнішній вигляд",
       "visual_style_heading": "Візуальний стиль",
       "visual_style_desc": "Загальне оформлення поверхонь у робочому просторі.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Компактний геометричний шрифт із попередніх версій.",
       "font_sample": "Aa",
-      "theme_default": "Синій",
-      "theme_ocean": "Бірюзовий",
-      "theme_forest": "Зелений",
-      "theme_sunset": "Помаранчевий",
-      "theme_purple": "Фіолетовий",
-      "theme_rose": "Рожевий",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Налаштування теми",
+      "themes_desc": "Виберіть одну тему для світлого режиму й одну для темного. Колірний режим визначає, яка з них відображається.",
+      "light_themes_heading": "Світлі теми",
+      "dark_themes_heading": "Темні теми",
+      "themes_on_screen": "На екрані",
+      "switch_to_light": "Перемкнути на світлий режим",
+      "switch_to_dark": "Перемкнути на темний режим",
+      "style_modern_desc": "Непрозорі багатошарові поверхні з м’якою глибиною.",
+      "style_glass_desc": "Напівпрозорі розмиті поверхні над фоновим світлом.",
+      "style_minimal_desc": "Пласкі поверхні з гострішими кутами.",
+      "animations_desc": "Рух інтерфейсу та плавна зміна тем.",
+      "gradients_desc": "М’який фоновий колір за робочою областю.",
+      "theme_name_orrery_light": "Orrery світла",
+      "theme_name_porcelain": "Порцеляна",
+      "theme_name_linen": "Льон",
+      "theme_name_sage": "Шавлія",
+      "theme_name_lavender": "Лаванда",
+      "theme_name_blush": "Рум’янець",
+      "theme_name_glacier": "Льодовик",
+      "theme_name_dune": "Дюна",
+      "theme_name_slate": "Сланець",
+      "theme_name_plum": "Слива",
+      "theme_name_orrery_dark": "Orrery темна",
+      "theme_name_midnight": "Північ",
+      "theme_name_obsidian": "Обсидіан",
+      "theme_name_carbon": "Карбон",
+      "theme_name_ember": "Жар",
+      "theme_name_fjord": "Фіорд",
+      "theme_name_evergreen": "Вічнозелена",
+      "theme_name_nebula": "Туманність",
+      "theme_name_merlot": "Мерло",
+      "theme_name_abyss": "Безодня"
     },
     "orgComms": {
       "toggle_enabled_label": "Увімкнути модуль",
@@ -2218,6 +2294,8 @@
       "intro": "Виберіть постачальника, і ми автоматично заповнимо розумну модель. Вставте свій API-ключ (або залиште порожнім, щоб використати ключ платформи за замовчуванням). Один клік — готово. Тонко налаштувати можна нижче.",
       "provider_label": "Постачальник",
       "provider_native": "Власний Orrery (без LLM)",
+      "provider_gemini": "Google Gemini (безкоштовно)",
+      "gemini_catalog": "Моделі Gemini",
       "model_label": "Модель",
       "manage_profiles": "Керувати збереженими профілями",
       "select_model": "Виберіть модель",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Постачальник",
       "provider_native": "Власний Orrery",
+      "provider_gemini": "Google Gemini (безкоштовно)",
       "provider_custom": "Користувацький адаптер",
       "quick_picks": "Швидкий вибір поточної моделі",
       "custom_model_id": "Користувацький ID моделі",
@@ -2726,6 +2805,10 @@
         "selectPage": "Виберіть сторінку на бічній панелі, щоб почати.",
         "noPages": "У цьому просторі ще немає сторінок.",
         "readOnly": "Простір лише для читання"
+      },
+      "accessDenied": {
+        "title": "У вас немає доступу до документів цього робочого простору",
+        "description": "Попросіть адміністратора простору додати вас або перейдіть до простору, учасником якого ви є."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Шаблонів поки немає",
+    "no_templates_yet_hint": "Створіть шаблон, щоб повторно використовувати робочі елементи, проєкти та сторінки.",
+    "no_templates_yet_hint_member": "Попросіть адміністратора робочого простору додати шаблони."
   },
   "projectConfig": {
     "loading": "Завантаження…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "Оновлено {date}",
       "hint": {
         "openai": "Використовується, коли робочий простір не ввів власний ключ OpenAI. Починається з sk-…",
-        "anthropic": "Використовується, коли робочий простір не ввів власний ключ Anthropic. Починається з sk-ant-…"
+        "anthropic": "Використовується, коли робочий простір не ввів власний ключ Anthropic. Починається з sk-ant-…",
+        "gemini": "Безкоштовний ключ із Google AI Studio для всіх робочих просторів без власного ключа. Починається з AIza…"
       },
       "saveFailedDescription": "Не вдалося зберегти облікові дані. Спробуйте ще раз.",
       "removeFailedDescription": "Не вдалося видалити облікові дані. Спробуйте ще раз.",
@@ -3930,7 +4017,7 @@
         "testSent": "Тестовий лист надіслано",
         "testSentDescription": "Доставлено на {recipient} через конфігурацію {source}.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Хост",
         "port": "Порт",
         "username": "Ім’я користувача",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "Секретний ключ S3",
         "s3SecretKeyStored": "Секретний ключ S3 (збережено: {preview})",
         "s3SecretPlaceholder": "Секрет S3",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Власна кінцева точка S3",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Анонім",
     "initiative_detail_blockers_label": "Перешкоди:",
     "initiative_detail_next_label": "Далі:",
-    "initiative_detail_error_load": "Не вдалося завантажити ініціативу."
+    "initiative_detail_error_load": "Не вдалося завантажити ініціативу.",
+    "initiative_form_edit_title": "Редагувати ініціативу",
+    "initiative_form_dialog_description": "Об’єднайте пов’язані проєкти в один напрям роботи. Прогрес підсумовується з кожного зв’язаного проєкту.",
+    "initiative_form_target_date": "Цільова дата",
+    "initiative_form_parent": "Батьківська ініціатива",
+    "initiative_form_parent_none": "Немає (верхній рівень)",
+    "initiative_form_parent_hint": "Вкладіть цю ініціативу в іншу, до 5 рівнів вкладеності.",
+    "initiative_form_projects": "Проєкти",
+    "initiative_form_projects_hint": "Прогрес обчислюється за задачами цих проєктів.",
+    "initiative_form_projects_empty": "У цьому робочому просторі ще немає проєктів.",
+    "initiative_form_projects_create": "Створити проєкт",
+    "initiative_form_save": "Зберегти зміни",
+    "initiative_form_saving": "Збереження...",
+    "initiative_form_saved_title": "Ініціативу оновлено",
+    "initiative_form_saved_description": "Ваші зміни збережено.",
+    "initiative_form_error_depth": "Ініціативи можна вкладати не більше ніж на 5 рівнів.",
+    "initiative_form_error_name_taken": "У цьому робочому просторі вже є ініціатива з такою назвою.",
+    "initiative_form_error_cycle": "Ініціативу не можна перемістити під одну з її власних підініціатив.",
+    "initiative_detail_edit": "Редагувати",
+    "initiative_detail_delete": "Видалити ініціативу",
+    "initiative_detail_delete_title": "Видалити цю ініціативу?",
+    "initiative_detail_delete_description": "«{name}» та її оновлення статусу буде видалено назавжди. Зв’язані проєкти не зміняться.",
+    "initiative_detail_delete_has_children": "Спершу перемістіть або видаліть її підініціативи.",
+    "initiative_detail_deleted_title": "Ініціативу видалено",
+    "initiative_detail_target": "Ціль: {date}",
+    "initiative_detail_no_target": "Немає цільової дати",
+    "initiative_detail_parent": "Входить до",
+    "initiative_detail_manage_projects": "Керувати",
+    "initiative_detail_link_projects": "Зв’язати проєкти",
+    "initiative_detail_add_sub_initiative": "Додати підініціативу",
+    "initiative_detail_no_sub_initiatives": "Підініціатив поки немає."
   },
   "pagesProjects": {
     "metaTitle": "Проєкти | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {задача} few {задачі} many {задач} other {задач}}",
     "sprintLabel": "{count, plural, one {спринт} few {спринти} many {спринтів} other {спринтів}}",
     "dialogDescription": "Проєкти успадковують поточну організацію та за бажанням можуть належати до командного простору.",
-    "closeDialog": "Закрити діалог",
     "projectName": "Назва проєкту",
     "projectNamePlaceholder": "Мій чудовий проєкт",
     "projectKey": "Ключ проєкту",
@@ -5062,6 +5178,10 @@
       "body": "Ми надіслали вам посилання для підтвердження. Натисніть його, щоб підтвердити свою адресу електронної пошти та продовжити. Термін дії посилання спливає через 24 години.",
       "didntGet": "Не отримали листа? Перевірте папку зі спамом або надішліть повторно.",
       "backToSignIn": "Назад до входу"
+    },
+    "signOut": {
+      "title": "Виконується вихід",
+      "description": "За мить ви перейдете на сторінку входу."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Увійти",
           "createWorkspace": "Створити workspace"
         },
-        "copyright": "© {year} Orrery. Усі права захищено.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear і Plane є торговельними марками їхніх власників."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Підключіться за допомогою електронної пошти Atlassian + токена API. Спринти та вкладення поки що не підтримуються."
+          "description": "Використовує підключений сайт Jira або email і API-токен Atlassian. Імпортує типи задач, коментарі, спринти та вкладення."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Виберіть проект",
       "noProjectsAvailable": "Створіть проект перед запуском імпорту.",
       "noPreviewRows": "У цьому джерелі не знайдено записів для імпорту.",
-      "networkError": "Помилка мережі. Спробуйте ще раз."
+      "networkError": "Помилка мережі. Спробуйте ще раз.",
+      "jiraUseConnection": "Використовувати підключений сайт Jira ({site})",
+      "jiraUseConnectionHint": "Імпортує через обліковий запис Jira, підключений у Налаштування → Інтеграції. API-токен не потрібен.",
+      "errors": {
+        "invalid_request": "Запит на імпорт неповний. Перезавантажте сторінку й спробуйте ще раз.",
+        "forbidden": "У вас немає дозволу на імпорт у цей робочий простір або проєкт.",
+        "project_not_found": "Цільовий проєкт більше не існує.",
+        "unknown_source": "Це джерело імпорту не підтримується.",
+        "jira_not_connected": "Jira не підключено. Підключіть її в налаштуваннях інтеграцій або скористайтеся API-токеном.",
+        "jira_connection_invalid": "Підключення до Jira неповне. Перепідключіть Jira в налаштуваннях інтеграцій.",
+        "jira_session_expired": "Сеанс Jira завершився. Перепідключіть Jira в налаштуваннях інтеграцій.",
+        "jira_settings_permission": "Імпортувати через підключений сайт Jira можуть лише адміністратори робочого простору.",
+        "jira_credentials_missing": "Вкажіть сайт Atlassian, email і API-токен.",
+        "jira_auth_failed": "Jira відхилила облікові дані. Перевірте email і API-токен або перепідключіть Jira.",
+        "jira_forbidden": "Обліковий запис Jira не має доступу до цих проєктів.",
+        "jira_site_not_found": "Цей сайт Jira не знайдено. Перевірте адресу.",
+        "jira_query_invalid": "Jira відхилила пошук. Перевірте JQL-запит.",
+        "jira_rate_limited": "Jira обмежує запити. Спробуйте ще раз за кілька хвилин.",
+        "jira_unavailable": "Jira зараз недоступна. Спробуйте пізніше.",
+        "jira_too_many_issues": "Знайдено понад 20 000 задач. Звузьте JQL-запит.",
+        "source_request_failed": "Джерело відхилило запит. Перевірте облікові дані й спробуйте ще раз."
+      }
     },
     "members": {
       "kicker": "Доступ",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "відредаговано {count} год тому",
     "editedDaysAgo": "відредаговано {count} дн тому",
     "keyboardShortcuts": "Комбінації клавіш",
-    "keyboardShortcutsDescription": "Рухайтеся швидше по taskNebula за допомогою цих комбінацій."
+    "keyboardShortcutsDescription": "Рухайтеся швидше по Orrery за допомогою цих комбінацій."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Надсилання…",
         "edited": "відредаговано",
         "delete": "Видалити",
-        "messageDeleted": "Повідомлення видалено"
+        "messageDeleted": "Повідомлення видалено",
+        "edit": "Редагувати",
+        "editLabel": "Редагувати повідомлення",
+        "editHint": "Enter — зберегти · Esc — скасувати",
+        "save": "Зберегти",
+        "editFailed": "Не вдалося відредагувати повідомлення",
+        "actions": "Дії з повідомленням",
+        "react": "Відреагувати {emoji}"
       },
       "moderation": {
         "deletedCleared": "Видалені повідомлення очищено",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter — надіслати · Shift+Enter — новий рядок · @ — згадати",
+      "newMessages": "{count, plural, one {# нове повідомлення} few {# нові повідомлення} many {# нових повідомлень} other {# нового повідомлення}}",
+      "typing": {
+        "someone": "Хтось",
+        "one": "{name} друкує…",
+        "two": "{first} і {second} друкують…",
+        "many": "Кілька людей друкують…"
+      },
+      "mentions": {
+        "listLabel": "Згадати учасника",
+        "noMatches": "Немає відповідних учасників"
+      },
+      "day": {
+        "today": "Сьогодні",
+        "yesterday": "Учора"
+      },
+      "notify": {
+        "newMessageIn": "Нове повідомлення в {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {Надіслано # вкладення} few {Надіслано # вкладення} many {Надіслано # вкладень} other {Надіслано # вкладення}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Не вдалося оновити задачу"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Створіть свою організацію",
+    "description": "Організація об'єднує ваші проєкти, задачі та команду. Створіть її, щоб почати. Ви станете власником і зможете запросити колег.",
+    "create_button": "Створити організацію",
+    "invite_hint": "Приєднуєтеся до наявної команди? Попросіть її адміністратора надіслати вам запрошення."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Ця задача більше не існує або у вас немає до неї доступу",
+    "workflowNotFound": "У цьому проєкті немає робочого процесу для зміни статусу",
+    "statusInvalid": "Цей статус не входить до робочого процесу проєкту",
+    "notAllowed": "Робочий процес проєкту не дозволяє цю зміну статусу",
+    "actorForbidden": "У вас немає дозволу на цю зміну статусу",
+    "approvalRequired": "Ця зміна статусу потребує схвалення перед застосуванням",
+    "policyInvalid": "Цей перехід робочого процесу налаштовано неправильно. Попросіть адміністратора виправити його.",
+    "policyUnsupported": "Цей перехід використовує правила, які поки не можна застосувати",
+    "relationshipInvalid": "Вибраний виконавець або спринт не належить до цього проєкту",
+    "conflict": "Задача тим часом змінилася. Оновіть сторінку й спробуйте ще раз."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Ваш помічник із проєктів",
+    "openButton": "Запитати Orrey",
+    "openFullPage": "Відкрити на всю сторінку",
+    "emptyState": "Попросіть огляд проєктів або скажіть, яке завдання створити чи змінити.",
+    "placeholder": "Повідомлення для Orrey…",
+    "send": "Надіслати",
+    "thinking": "Думаю…",
+    "errorGeneric": "Щось пішло не так. Спробуйте ще раз.",
+    "rateLimited": "Ви надсилаєте повідомлення занадто часто. Зачекайте трохи й спробуйте знову.",
+    "budgetExhausted": "Бюджет ШІ цього робочого простору поки вичерпано. Додайте власний ключ, щоб продовжити.",
+    "newChat": "Новий чат",
+    "conversations": "Чати",
+    "noConversations": "Чатів поки немає.",
+    "untitledChat": "Чат без назви",
+    "suggestionOverview": "Дай огляд усіх проєктів",
+    "suggestionMine": "Що призначено мені?",
+    "suggestionUnassigned": "Які завдання не призначено?",
+    "freeRemaining": "Залишилось безкоштовних повідомлень: {remaining}/{limit}",
+    "freeResets": "Скидання {time}",
+    "freeLimitTitle": "Безкоштовні повідомлення закінчились",
+    "freeLimitBody": "Додайте власний ключ ШІ, щоб спілкуватися без обмежень, або дочекайтеся скидання безкоштовних повідомлень.",
+    "noKeyTitle": "Orrey ще не підключено до постачальника ШІ",
+    "noKeyBody": "Додайте власний ключ ШІ, щоб почати спілкування.",
+    "addKey": "Додати ключ",
+    "usingOwnKey": "Використовується ваш ключ {provider}",
+    "usingWorkspaceKey": "Використовується ключ {provider} робочого простору",
+    "providerError": "Не вдалося зв’язатися з постачальником ШІ. Спробуйте трохи згодом.",
+    "providerAuthError": "Постачальник ШІ відхилив ключ. Перевірте його в розділі «Модель і ключ».",
+    "providerBusy": "Постачальник ШІ зараз перевантажений. Спробуйте трохи згодом.",
+    "settingsButton": "Модель і ключ",
+    "settingsTitle": "Модель і API-ключ",
+    "settingsDescription": "З власним ключем можна спілкуватися без обмежень. Він зберігається в зашифрованому вигляді й більше не показується після збереження.",
+    "provider": "Постачальник",
+    "model": "Модель",
+    "modelHint": "Виберіть варіант або введіть будь-яку модель, доступну вашому ключу.",
+    "apiKey": "API-ключ",
+    "apiKeyKeepHint": "Залиште порожнім, щоб зберегти поточний ключ ({preview}).",
+    "getKey": "Отримати ключ",
+    "save": "Зберегти",
+    "removeKey": "Видалити мій ключ",
+    "saved": "Налаштування Orrey збережено",
+    "removed": "Ваш ключ видалено",
+    "saveFailed": "Не вдалося зберегти. Спробуйте ще раз.",
+    "keyRequired": "Введіть API-ключ для цього постачальника.",
+    "actionCreate": "Створити завдання",
+    "actionUpdate": "Змінити завдання",
+    "actionAssign": "Призначити завдання",
+    "actionTransition": "Змінити статус",
+    "actionComment": "Додати коментар",
+    "confirm": "Підтвердити",
+    "cancel": "Скасувати",
+    "actionDone": "Готово",
+    "actionDoneKey": "Готово · {key}",
+    "actionCancelled": "Скасовано",
+    "actionFailed": "Не вдалося виконати цю зміну",
+    "fieldProject": "Проєкт",
+    "fieldTitle": "Назва",
+    "fieldPriority": "Пріоритет",
+    "fieldAssignee": "Виконавець",
+    "fieldStatus": "Статус",
+    "fieldIssue": "Завдання",
+    "fieldComment": "Коментар",
+    "fieldDescription": "Опис",
+    "unassigned": "Не призначено",
+    "notAllowedForRole": "Частина цього запиту недоступна для вашої ролі.",
+    "priority": {
+      "critical": "Критичний",
+      "high": "Високий",
+      "medium": "Середній",
+      "low": "Низький",
+      "none": "Немає"
+    }
   }
 }

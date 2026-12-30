@@ -44,7 +44,10 @@
     "audit_logs": "Auditlokit",
     "system": "Järjestelmä",
     "updates": "Päivitykset",
-    "ai_transparency": "Tekoälyn läpinäkyvyys"
+    "ai_transparency": "Tekoälyn läpinäkyvyys",
+    "all_projects": "Kaikki projektit",
+    "initiatives": "Aloitteet",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Luo työ",
@@ -410,6 +413,9 @@
       "openInNewTab": "Avaa uudessa välilehdessä",
       "more": "Lisää toimintoja",
       "duplicate": "Monista",
+      "duplicateTitle": "{title} (kopio)",
+      "duplicated": "{key} luotu",
+      "duplicateFailed": "Tehtävän monistaminen epäonnistui",
       "archive": "Arkistoi",
       "delete": "Poista",
       "deleteConfirm": "Poistetaanko tämä työ? Tätä ei voi kumota.",
@@ -463,7 +469,7 @@
   },
   "adminUpdates": {
     "title": "Päivitykset",
-    "description": "Seuraa alustan versiota ja ota käyttöön uudet TaskNebula-julkaisut.",
+    "description": "Seuraa alustan versiota ja ota käyttöön uudet Orrery-julkaisut.",
     "statusUpdateAvailable": "Päivitys saatavilla",
     "statusUpToDate": "Ajan tasalla",
     "statusUnknown": "Ei vielä tarkistettu",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Näytä Docker-tagi",
     "published": "Julkaistu {date}",
     "lastChecked": "Viimeksi tarkistettu {time}",
-    "checksDisabledHint": "Päivitystarkistukset ovat pois päältä. Aseta TASKNEBULA_ENABLE_UPDATE_CHECK=true nähdäksesi uudet julkaisut täällä.",
+    "checksDisabledHint": "Päivitystarkistukset ovat pois päältä. Aseta ORRERY_ENABLE_UPDATE_CHECK=true nähdäksesi uudet julkaisut täällä.",
     "notCheckedHint": "Ei vielä julkaisutietoja. Suorita tarkistus verrataksesi uusimpaan julkaistuun versioon.",
     "releaseNotes": "Julkaisutiedot",
     "viewRelease": "Näytä julkaisu GitHubissa",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Poista merkintä",
     "copyMarkdown": "Kopioi Markdownina",
     "copied": "Kopioitu leikepöydälle",
-    "comingSoon": "Tulossa pian",
-    "flagFailed": "Merkinnän päivitys epäonnistui"
+    "comingSoon": "Tulossa pian"
   },
   "issueHeaderExtra": {
     "flagged": "Merkitty",
@@ -692,7 +697,7 @@
       "leave": "Poistu",
       "endRoom": "Lopeta huone",
       "microphone": "Mikrofoni",
-      "chooseInputDevice": "Valitse syöttölaite, jota haluat TaskNebulan käyttävän tässä puhelussa.",
+      "chooseInputDevice": "Valitse syöttölaite, jota haluat Orreryn käyttävän tässä puhelussa.",
       "level": "Taso",
       "inputDevice": "Syöttölaite",
       "currentSelection": "Nykyinen valinta:",
@@ -713,7 +718,10 @@
         "voiceRoom": "Äänihuone"
       },
       "live": "live",
-      "offline": "offline"
+      "offline": "offline",
+      "callControls": "Puhelun hallinta",
+      "openCall": "Avaa {room}",
+      "muteShortcut": "{shortcut} mykistää tai poistaa mykistyksen"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "Ei vielä mainintoja",
           "hint": "Kun tiimitoverit @-mainitsevat tai kommentoivat sinua, ne näkyvät täällä."
         }
-      }
+      },
+      "mute_sounds": "Mykistä ilmoitusäänet",
+      "unmute_sounds": "Ota ilmoitusäänet käyttöön"
     },
     "filter": {
       "search_placeholder": "Hae ilmoituksia…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "Torkutettu",
         "snooze_description": "Torkku huomiseen asti (taustan tynkä)."
       }
+    },
+    "realtime": {
+      "someone": "Joku",
+      "mentionTitle": "{name} mainitsi sinut",
+      "mentionTitleIn": "{name} mainitsi sinut kohteessa {place}",
+      "mentionFallbackBody": "Avaa keskustelu vastataksesi.",
+      "open": "Avaa",
+      "callStartedTitle": "{name} aloitti puhelun kohteessa {place}",
+      "callStartedBody": "{project} · Liity puhumaan livenä.",
+      "joinCall": "Liity"
     }
   },
   "mobileNav": {
@@ -1074,7 +1094,7 @@
     "password_reset_title": "Salasana palautettu",
     "password_reset_redirecting": "Salasana palautettu — ohjataan kirjautumiseen",
     "create_account_title": "Luo tilisi",
-    "create_account_subtitle": "Aloita TaskNebulan käyttö",
+    "create_account_subtitle": "Aloita Orreryn käyttö",
     "create_account_submit": "Luo tili",
     "creating_account": "Luodaan tiliä...",
     "signup_failed": "Tilin luominen epäonnistui",
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} valittu",
+      "select_issue": "Valitse {key}",
+      "clear_selection": "Tyhjennä valinta",
       "update": "Päivitä",
       "change_status": "Muuta tilaa",
       "change_priority": "Muuta prioriteettia",
@@ -1463,7 +1485,9 @@
     "log_work": "Kirjaa työtä",
     "add_log_work": "+ Kirjaa työtä",
     "no_work_logged": "Työtä ei ole vielä kirjattu.",
-    "anon_user_name": "Sinä"
+    "anon_user_name": "Sinä",
+    "status_transition_not_allowed": "Tämän projektin työnkulku ei salli siirtymistä tähän tilaan nykyisestä tilasta",
+    "status_transition_not_allowed_short": "Ei sallittu"
   },
   "kanban": {
     "loadFailed": "Töiden lataus epäonnistui",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "Ei vielä töitä täällä",
       "emptyBody": "Pudota työtä sarakkeeseen <strong>{name}</strong> tai luo uusi.",
       "newIssue": "Uusi työ",
-      "generateWithAi": "Luo tekoälyllä"
+      "generateWithAi": "Luo tekoälyllä",
+      "dropNotAllowed": "Työnkulku ei salli"
     },
     "card": {
       "urgentPriority": "Kiireellinen prioriteetti",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Organisaatio luotu",
     "org_created_description": "{name} on luotu onnistuneesti.",
     "org_create_error_title": "Organisaation luominen epäonnistui",
+    "org_create_error_description": "Jokin meni vikaan. Yritä uudelleen.",
+    "org_slug_taken": "Tämä URL-tunniste on jo käytössä. Kokeile toista.",
+    "org_create_limit": "Olet saavuttanut omistettavien organisaatioiden enimmäismäärän.",
+    "org_create_disabled": "Organisaatioiden luonti on poistettu käytöstä tällä palvelimella. Pyydä ylläpitäjältä kutsu.",
     "org_switch_aria": "Vaihda organisaatiota",
     "org_select": "Valitse organisaatio",
     "org_none": "Ei organisaatioita",
@@ -1688,7 +1717,7 @@
   "settingsProject": {
     "kicker": "Projekti",
     "general_title": "Yleiset",
-    "general_description": "Päivitä projektin ydintiedot, jotka tiimisi näkee kaikkialla TaskNebulassa.",
+    "general_description": "Päivitä projektin ydintiedot, jotka tiimisi näkee kaikkialla Orreryssa.",
     "name_label": "Projektin nimi",
     "name_placeholder": "Verkkosivuston uudistus",
     "key_label": "Projektin tunnus",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Tulossa pian",
       "connect": "Yhdistä",
       "connect_jira": "Yhdistä Jira",
+      "connect_slack": "Yhdistä Slack",
+      "slack_workspace": "Työtila: {label}",
+      "slack_disconnect_confirm": "Katkaistaanko Slackin yhteys tähän työtilaan?",
+      "slack_not_configured": "Ei määritetty tällä palvelimella. Alustan ylläpitäjä voi lisätä Slack-tunnukset kohdassa Hallinta → Integraatiot.",
+      "jira_not_configured": "Ei määritetty tällä palvelimella. Alustan ylläpitäjä voi lisätä Jira-tunnukset kohdassa Hallinta → Integraatiot.",
       "connect_github": "Yhdistä GitHub",
       "connect_sentry": "Yhdistä Sentry",
       "disconnect": "Katkaise yhteys",
@@ -1831,9 +1865,9 @@
       "desc_slack": "Muunna keskustelut seurattaviksi töiksi",
       "desc_sentry": "Synkronoi Sentry-työt työkohteiden kanssa",
       "desc_claude": "Orrery MCP:n käyttämät tekoälyagentit",
-      "desc_jira": "Siirrä projektit ja työt TaskNebulaan",
-      "desc_vscode": "Hallinnoi TaskNebulaa VS Coden sisältä",
-      "desc_raycast": "Hallinnoi TaskNebulaa mistä tahansa macOS:ssä",
+      "desc_jira": "Siirrä projektit ja työt Orreryyn",
+      "desc_vscode": "Hallinnoi Orrerya VS Coden sisältä",
+      "desc_raycast": "Hallinnoi Orrerya mistä tahansa macOS:ssä",
       "desc_drawio": "Kaaviot ja taulut Pagesin sisällä"
     },
     "apiKeys": {
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Webhookin asetukset tallennettiin onnistuneesti.",
       "created_toast_desc": "Webhook luotiin onnistuneesti.",
       "save_failed_title": "Tallennus epäonnistui",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "Näinä tunteina emme lähetä sähköposteja. Tukee yön yli kestäviä aikavälejä, kuten 22:00–08:00.",
       "working": "Käsitellään…",
       "save_changes": "Tallenna muutokset",
-      "skeleton_loading": "Ladataan ilmoitusasetuksia..."
+      "skeleton_loading": "Ladataan ilmoitusasetuksia...",
+      "alerts_heading": "Ääni- ja työpöytähälytykset",
+      "alerts_desc": "Nämä asetukset koskevat vain tätä selainta ja tallentuvat heti.",
+      "alerts_sound_title": "Ilmoitusäänet",
+      "alerts_sound_desc": "Soita merkkiääni, kun joku mainitsee sinut.",
+      "alerts_test_sound": "Testaa ääni",
+      "alerts_chat_title": "Chat-viestien äänet",
+      "alerts_chat_desc": "Soita pehmeä ääni uusista viesteistä avoimessa projektichatissa.",
+      "alerts_volume_title": "Äänenvoimakkuus",
+      "alerts_volume_desc": "{percent} %",
+      "alerts_desktop_title": "Työpöytäilmoitukset",
+      "alerts_desktop_desc": "Näytä järjestelmäilmoitukset, kun Orrery on taustalla.",
+      "alerts_desktop_denied": "Ilmoitukset on estetty tältä sivustolta. Salli ne selaimen sivustoasetuksista ja yritä uudelleen.",
+      "alerts_desktop_unsupported": "Tämä selain ei tue työpöytäilmoituksia.",
+      "alerts_desktop_test_title": "Työpöytäilmoitukset ovat käytössä",
+      "alerts_desktop_test_body": "Näet maininnat täällä, kun Orrery on taustalla.",
+      "alerts_call_title": "Saapuvien puhelujen hälytykset",
+      "alerts_call_desc": "Soita ja näytä liittymiskehote, kun tiimiläinen aloittaa puhelun huoneessa, johon sinulla on pääsy.",
+      "alerts_call_sounds_title": "Puheluun liittymisen ja poistumisen äänet",
+      "alerts_call_sounds_desc": "Soita pehmeä ääni, kun joku liittyy puheluusi tai poistuu siitä.",
+      "alerts_test_call_sound": "Testaa puheluääni"
     },
     "appearance": {
       "load_failed": "Ulkoasuasetusten lataus epäonnistui",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Tumma",
       "mode_system": "Järjestelmä",
       "palette_kicker": "Paletti",
-      "color_theme_heading": "Väriteema",
-      "color_theme_desc": "Ensisijainen sävy, jota käytetään vuorovaikutteisissa ja brändin korostuksissa.",
-      "accent_label": "Korostus",
-      "color_theme_sr": "Väriteeman valinta",
       "appearance_kicker": "Ulkoasu",
       "visual_style_heading": "Visuaalinen tyyli",
       "visual_style_desc": "Yleinen pintojen käsittely koko työtilassa.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Kompakti geometrinen fontti aiemmista versioista.",
       "font_sample": "Aa",
-      "theme_default": "Sininen",
-      "theme_ocean": "Sinivihreä",
-      "theme_forest": "Vihreä",
-      "theme_sunset": "Oranssi",
-      "theme_purple": "Violetti",
-      "theme_rose": "Roosa",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Teeman mukauttaminen",
+      "themes_desc": "Valitse yksi teema vaaleaan tilaan ja yksi tummaan tilaan. Väritila ratkaisee, kumpi näytetään.",
+      "light_themes_heading": "Vaaleat teemat",
+      "dark_themes_heading": "Tummat teemat",
+      "themes_on_screen": "Näytöllä",
+      "switch_to_light": "Vaihda vaaleaan tilaan",
+      "switch_to_dark": "Vaihda tummaan tilaan",
+      "style_modern_desc": "Peittävät, kerrokselliset pinnat pehmeällä syvyydellä.",
+      "style_glass_desc": "Läpikuultavat, sumennetut pinnat ympäristövalon päällä.",
+      "style_minimal_desc": "Litteät pinnat tiukemmilla kulmilla.",
+      "animations_desc": "Käyttöliittymän liike ja sulavat teemanvaihdot.",
+      "gradients_desc": "Pehmeä taustaväri työtilan takana.",
+      "theme_name_orrery_light": "Orrery vaalea",
+      "theme_name_porcelain": "Posliini",
+      "theme_name_linen": "Pellava",
+      "theme_name_sage": "Salvia",
+      "theme_name_lavender": "Laventeli",
+      "theme_name_blush": "Punastus",
+      "theme_name_glacier": "Jäätikkö",
+      "theme_name_dune": "Dyyni",
+      "theme_name_slate": "Liuske",
+      "theme_name_plum": "Luumu",
+      "theme_name_orrery_dark": "Orrery tumma",
+      "theme_name_midnight": "Keskiyö",
+      "theme_name_obsidian": "Obsidiaani",
+      "theme_name_carbon": "Hiili",
+      "theme_name_ember": "Hiillos",
+      "theme_name_fjord": "Vuono",
+      "theme_name_evergreen": "Ikivihreä",
+      "theme_name_nebula": "Tähtisumu",
+      "theme_name_merlot": "Merlot",
+      "theme_name_abyss": "Syvyys"
     },
     "orgComms": {
       "toggle_enabled_label": "Ota moduuli käyttöön",
@@ -2218,6 +2294,8 @@
       "intro": "Valitse tarjoaja, niin täytämme automaattisesti järkevän mallin. Liitä API-avaimesi (tai jätä tyhjäksi käyttääksesi alustan oletusta). Yksi klikkaus — valmista. Voit hienosäätää alla.",
       "provider_label": "Tarjoaja",
       "provider_native": "Orrery natiivi (ei LLM:ää)",
+      "provider_gemini": "Google Gemini (ilmainen)",
+      "gemini_catalog": "Gemini-mallit",
       "model_label": "Malli",
       "manage_profiles": "Hallinnoi tallennettuja profiileja",
       "select_model": "Valitse malli",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Tarjoaja",
       "provider_native": "Orrery natiivi",
+      "provider_gemini": "Google Gemini (ilmainen)",
       "provider_custom": "Mukautettu sovitin",
       "quick_picks": "Nykyisen mallin pikavalinnat",
       "custom_model_id": "Mukautettu mallin tunnus",
@@ -2726,6 +2805,10 @@
         "selectPage": "Valitse sivu sivupalkista aloittaaksesi.",
         "noPages": "Tässä tilassa ei ole vielä sivuja.",
         "readOnly": "Vain luku -tila"
+      },
+      "accessDenied": {
+        "title": "Sinulla ei ole pääsyä tämän työtilan dokumentteihin",
+        "description": "Pyydä työtilan ylläpitäjää lisäämään sinut tai vaihda työtilaan, johon kuulut."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Ei vielä malleja",
+    "no_templates_yet_hint": "Luo malli, jotta voit käyttää työkohteita, projekteja ja sivuja uudelleen.",
+    "no_templates_yet_hint_member": "Pyydä työtilan ylläpitäjää lisäämään malleja."
   },
   "projectConfig": {
     "loading": "Ladataan…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3853,12 +3939,12 @@
         "sentry": "org:read project:read event:read"
       },
       "providerDescription": {
-        "slack": "OAuth-sovelluksen tunnistetiedot Slack-työtilojen yhdistämiseen TaskNebulaan.",
+        "slack": "OAuth-sovelluksen tunnistetiedot Slack-työtilojen yhdistämiseen Orreryyn.",
         "gitlab": "OAuth-sovellus yhdistämispyyntöjen ja putkistojen peilaamiseen.",
         "jira": "Atlassian 3LO -sovellus töiden ja projektien synkronointiin.",
         "github": "GitHub OAuth -sovellus kirjautumiseen sekä repon / töiden / vetopyyntöjen synkronointiin.",
         "google": "Google OAuth -asiakas kirjautumiseen ja työtilaintegraatioihin.",
-        "sentry": "OAuth-sovellus Sentry-töiden synkronointiin TaskNebula-työkohteiden kanssa."
+        "sentry": "OAuth-sovellus Sentry-töiden synkronointiin Orrery-työkohteiden kanssa."
       }
     },
     "platformAi": {
@@ -3879,7 +3965,8 @@
       "updated": "Päivitetty {date}",
       "hint": {
         "openai": "Käytetään, kun työtila ei ole syöttänyt omaa OpenAI-avaintaan. Alkaa sk-…",
-        "anthropic": "Käytetään, kun työtila ei ole syöttänyt omaa Anthropic-avaintaan. Alkaa sk-ant-…"
+        "anthropic": "Käytetään, kun työtila ei ole syöttänyt omaa Anthropic-avaintaan. Alkaa sk-ant-…",
+        "gemini": "Ilmainen avain Google AI Studiosta; käytössä jokaisessa työtilassa, jolla ei ole omaa avainta. Alkaa AIza…"
       },
       "saveFailedDescription": "Tunnistetietoa ei voitu tallentaa. Yritä uudelleen.",
       "removeFailedDescription": "Tunnistetietoa ei voitu poistaa. Yritä uudelleen.",
@@ -3930,7 +4017,7 @@
         "testSent": "Testisähköposti lähetetty",
         "testSentDescription": "Toimitettu osoitteeseen {recipient} käyttäen {source}-määritystä.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Isäntä",
         "port": "Portti",
         "username": "Käyttäjätunnus",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3-salaisuusavain",
         "s3SecretKeyStored": "S3-salaisuusavain (tallennettu: {preview})",
         "s3SecretPlaceholder": "S3-salaisuus",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Mukautettu S3-päätepiste",
@@ -4022,7 +4109,7 @@
     },
     "emailPreview": {
       "title": "Sähköpostin esikatselu",
-      "description": "Renderöi mikä tahansa TaskNebula-tapahtumasähköposti esimerkkimuuttujilla. Vain diagnostiikkaa varten — tästä näkymästä ei lähetetä sähköposteja.",
+      "description": "Renderöi mikä tahansa Orrery-tapahtumasähköposti esimerkkimuuttujilla. Vain diagnostiikkaa varten — tästä näkymästä ei lähetetä sähköposteja.",
       "template": "Malli",
       "pickTemplate": "Valitse malli",
       "openInNewTab": "Avaa uudessa välilehdessä",
@@ -4278,10 +4365,10 @@
     },
     "disclosure": {
       "title": "Olet vuorovaikutuksessa tekoälyn kanssa",
-      "description": "Jotkin TaskNebula-ominaisuudet käyttävät kolmannen osapuolen tekoälymalleja tekstin, ehdotusten ja yhteenvetojen luomiseen. Lue ennen jatkamista, mitä se sinulle tarkoittaa.",
+      "description": "Jotkin Orrery-ominaisuudet käyttävät kolmannen osapuolen tekoälymalleja tekstin, ehdotusten ja yhteenvetojen luomiseen. Lue ennen jatkamista, mitä se sinulle tarkoittaa.",
       "whatRunsTitle": "Mitä työtilassasi suoritetaan",
       "rightsTitle": "Mitä voit odottaa",
-      "rightLabelled": "TaskNebulassa tuetun, käyttäjille suunnatun tekoälyn luoman lähdön tunniste on <label>Luotu tekoälyllä</label>.",
+      "rightLabelled": "Orreryssa tuetun, käyttäjille suunnatun tekoälyn luoman lähdön tunniste on <label>Luotu tekoälyllä</label>.",
       "rightReview": "Hyväksynnän piiriin kuuluvat kirjoitustoiminnot pysyvät esikatselussa, kunnes valtuutettu henkilö hyväksyy ne.",
       "rightDisable": "Workspace-järjestelmänvalvojat voivat hallita tuettuja tekoälyominaisuuksia kohdassa Asetukset → AI Transparency.",
       "rightRetention": "Mallikortit kuvaavat dokumentoitua tietojen käsittelyä ja säilyttämistä; aktiivisen palveluntarjoajan ja käyttöönottoasetukset voivat vaihdella.",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Anonyymi",
     "initiative_detail_blockers_label": "Esteet:",
     "initiative_detail_next_label": "Seuraavaksi:",
-    "initiative_detail_error_load": "Aloitetta ei voitu ladata."
+    "initiative_detail_error_load": "Aloitetta ei voitu ladata.",
+    "initiative_form_edit_title": "Muokkaa aloitetta",
+    "initiative_form_dialog_description": "Kokoa toisiinsa liittyvät projektit yhdeksi työkokonaisuudeksi. Edistyminen kootaan jokaisesta linkitetystä projektista.",
+    "initiative_form_target_date": "Tavoitepäivä",
+    "initiative_form_parent": "Yläaloite",
+    "initiative_form_parent_none": "Ei mitään (ylin taso)",
+    "initiative_form_parent_hint": "Sijoita tämä aloite toisen alle, enintään 5 tason syvyyteen.",
+    "initiative_form_projects": "Projektit",
+    "initiative_form_projects_hint": "Edistyminen lasketaan näiden projektien tehtävistä.",
+    "initiative_form_projects_empty": "Tässä työtilassa ei ole vielä projekteja.",
+    "initiative_form_projects_create": "Luo projekti",
+    "initiative_form_save": "Tallenna muutokset",
+    "initiative_form_saving": "Tallennetaan...",
+    "initiative_form_saved_title": "Aloite päivitetty",
+    "initiative_form_saved_description": "Muutoksesi on tallennettu.",
+    "initiative_form_error_depth": "Aloitteita voi sisäkkäistää enintään 5 tasoa.",
+    "initiative_form_error_name_taken": "Tässä työtilassa on jo samanniminen aloite.",
+    "initiative_form_error_cycle": "Aloitetta ei voi siirtää oman alialoitteensa alle.",
+    "initiative_detail_edit": "Muokkaa",
+    "initiative_detail_delete": "Poista aloite",
+    "initiative_detail_delete_title": "Poistetaanko tämä aloite?",
+    "initiative_detail_delete_description": "”{name}” ja sen tilapäivitykset poistetaan pysyvästi. Linkitettyihin projekteihin tämä ei vaikuta.",
+    "initiative_detail_delete_has_children": "Siirrä tai poista sen alialoitteet ensin.",
+    "initiative_detail_deleted_title": "Aloite poistettu",
+    "initiative_detail_target": "Tavoite: {date}",
+    "initiative_detail_no_target": "Ei tavoitepäivää",
+    "initiative_detail_parent": "Osa aloitetta",
+    "initiative_detail_manage_projects": "Hallitse",
+    "initiative_detail_link_projects": "Linkitä projekteja",
+    "initiative_detail_add_sub_initiative": "Lisää alialoite",
+    "initiative_detail_no_sub_initiatives": "Ei vielä alialoitteita."
   },
   "pagesProjects": {
     "metaTitle": "Projektit | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {työ} other {työtä}}",
     "sprintLabel": "{count, plural, one {sprintti} other {sprinttiä}}",
     "dialogDescription": "Projektit perivät nykyisen organisaation ja voivat valinnaisesti sijaita tiimitilassa.",
-    "closeDialog": "Sulje valintaikkuna",
     "projectName": "Projektin nimi",
     "projectNamePlaceholder": "Mahtava projektini",
     "projectKey": "Projektin tunnus",
@@ -4770,7 +4886,7 @@
     },
     "apiDocs": {
       "title": "API-viite",
-      "description": "OpenAPI 3.1 -dokumentaatio TaskNebulan HTTP-API:lle. Määrittelyn lähde: <link>/openapi.json</link>",
+      "description": "OpenAPI 3.1 -dokumentaatio Orreryn HTTP-API:lle. Määrittelyn lähde: <link>/openapi.json</link>",
       "loading": "Ladataan API-viitettä…"
     }
   },
@@ -4820,12 +4936,12 @@
       "dataSentLabel": "Lähetetty data",
       "retentionLabel": "Säilytys",
       "readModelCard": "Lue koko mallikortti",
-      "footer": "<strong>{userFacing}</strong> {total} dokumentoidusta ominaisuudesta tuottaa tuloksia käyttäjille. TaskNebulassa tuetun tekoälyn luoman tulosteen nimi on <em>Luotu tekoälyllä</em>."
+      "footer": "<strong>{userFacing}</strong> {total} dokumentoidusta ominaisuudesta tuottaa tuloksia käyttäjille. Orreryssa tuetun tekoälyn luoman tulosteen nimi on <em>Luotu tekoälyllä</em>."
     },
     "import": {
       "metaTitle": "Tuo töitä · Orrery",
       "title": "Tuo töitä",
-      "subtitle": "Tuo töitä TaskNebulaan CSV-tiedostosta, Linearista, Jirasta tai GitHub Issuesista. CSV:tä tuetaan täysin tänään; muut lähteet ovat esikatselussa eivätkä välttämättä tuo jokaista kenttää."
+      "subtitle": "Tuo töitä Orreryyn CSV-tiedostosta, Linearista, Jirasta tai GitHub Issuesista. CSV:tä tuetaan täysin tänään; muut lähteet ovat esikatselussa eivätkä välttämättä tuo jokaista kenttää."
     },
     "intakeForms": {
       "metaTitle": "Vastaanottolomakkeet · Orrery",
@@ -5062,6 +5178,10 @@
       "body": "Lähetimme sinulle vahvistuslinkin. Napsauta sitä vahvistaaksesi sähköpostiosoitteesi ja jatkaaksesi. Linkki vanhenee 24 tunnin kuluttua.",
       "didntGet": "Etkö saanut sähköpostia? Tarkista roskapostikansio tai lähetä uudelleen.",
       "backToSignIn": "Takaisin kirjautumiseen"
+    },
+    "signOut": {
+      "title": "Kirjaudutaan ulos",
+      "description": "Sinut ohjataan hetken kuluttua kirjautumissivulle."
     }
   },
   "errorPages": {
@@ -5105,7 +5225,7 @@
     "setupFailed": "Käyttöönotto epäonnistui",
     "setupPasswordsMismatch": "Salasanat eivät täsmää",
     "setupPasswordTooShort": "Salasanan on oltava vähintään 8 merkkiä",
-    "setupWelcomeTitle": "Tervetuloa TaskNebulaan",
+    "setupWelcomeTitle": "Tervetuloa Orreryyn",
     "setupAdminSubtitle": "Luo ylläpitäjätili päästäksesi alkuun",
     "setupWorkspaceSubtitle": "Kerro meille projektistasi — laadimme sinulle työtilan luonnoksen",
     "setupComplete": "Käyttöönotto valmis",
@@ -5166,12 +5286,12 @@
     "sharePublishedFiles": "Julkaistut tiedostot",
     "sharePublicViewNotice": "Tämä julkinen näkymä piilottaa työtilan metatiedot ja julkaisemattomat tiedostot.",
     "trustMetaTitle": "Luottamuskeskus · Orrery",
-    "trustMetaDescription": "TaskNebulan tietoturvaohjelma, alikäsittelijät, vaatimustenmukaisuuden tila ja viimeaikaiset luotettavuushäiriöt.",
+    "trustMetaDescription": "Orreryn tietoturvaohjelma, alikäsittelijät, vaatimustenmukaisuuden tila ja viimeaikaiset luotettavuushäiriöt.",
     "trustEyebrow": "Luottamuskeskus",
     "trustLastReviewed": "Viimeksi tarkistettu: {date}",
     "trustSectionCompliance": "Vaatimustenmukaisuus",
     "trustSectionSubProcessors": "Alikäsittelijät",
-    "trustSubProcessorsIntro": "Käytämme seuraavia alikäsittelijöitä TaskNebulan pyörittämiseen. Olennaisista muutoksista ilmoitetaan 30 päivää ennen niiden voimaantuloa.",
+    "trustSubProcessorsIntro": "Käytämme seuraavia alikäsittelijöitä Orreryn pyörittämiseen. Olennaisista muutoksista ilmoitetaan 30 päivää ennen niiden voimaantuloa.",
     "trustColSubProcessor": "Alikäsittelijä",
     "trustColPurpose": "Tarkoitus",
     "trustColRegion": "Alue",
@@ -5230,7 +5350,7 @@
           "signIn": "Logga in",
           "createWorkspace": "Skapa workspace"
         },
-        "copyright": "© {year} Orrery. Kaikki oikeudet pidätetään.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear och Plane är varumärken som tillhör sina respektive ägare."
       },
       "finalCta": {
@@ -5769,7 +5889,7 @@
     },
     "stepStart": "Aloita",
     "setupImportRedirecting": "Uudelleenohjaus kirjautumiseen sitten{source}tuoda…",
-    "setupProductName": "TaskNebula-asennus",
+    "setupProductName": "Orrery-asennus",
     "setupProductSubtitle": "Ensimmäisen ajon työtilan bootstrap",
     "setupInstanceEmpty": "Tyhjä esiintymä",
     "setupKicker": "Ensimmäinen juoksu",
@@ -5783,7 +5903,7 @@
     "setupStartTitle": "Valitse, miten Orrery aloitetaan",
     "setupStartSubtitle": "Aloita puhtaasta työtilasta tai luo tuontikohde ja jatka Jira-, Linear-, Plane-, CSV- tai GitHub-sovelluksella sisäänkirjautumisen jälkeen.",
     "setupBlankTitle": "Aloita tyhjästä",
-    "setupBlankDescription": "Luo vain järjestelmänvalvoja ja organisaatio. Lisää projekteja, ryhmiä ja ongelmia TaskNebulain sisältä.",
+    "setupBlankDescription": "Luo vain järjestelmänvalvoja ja organisaatio. Lisää projekteja, ryhmiä ja ongelmia Orreryn sisältä.",
     "setupImportTitle": "Tuo olemassa oleva työ",
     "setupImportDescription": "Luo kohdeprojekti nyt ja jatka sitten maahantuojaan oikean lähteen ollessa valittuna.",
     "setupImportProjectName": "Kohdeprojektin nimi",
@@ -5809,7 +5929,7 @@
       },
       "plane": {
         "label": "Plane",
-        "description": "Aloita Plane CSV -viennistä ja yhdistä sarakkeet TaskNebula-kenttiin.",
+        "description": "Aloita Plane CSV -viennistä ja yhdistä sarakkeet Orrery-kenttiin.",
         "nextStep": "Plane hoidetaan nykyään CSV-tuojan kautta. Vie ongelmat Planeista, lataa CSV ja yhdistä kentät ennen tuonnin suorittamista."
       },
       "csv": {
@@ -5851,7 +5971,7 @@
       "loading": "Ladataan...",
       "preview": "Esikatsele",
       "columnMapping": "Sarakkeiden määritys",
-      "columnMappingHint": "Valitse CSV-sarake, joka vastaa kutakin TaskNebula-kenttää. Jätä tyhjäksi ohittaaksesi.",
+      "columnMappingHint": "Valitse CSV-sarake, joka vastaa kutakin Orrery-kenttää. Jätä tyhjäksi ohittaaksesi.",
       "none": "— ei mitään —",
       "previewCount": "Esikatselu ({shown} / {total})",
       "runImport": "Suorita tuonti",
@@ -5866,7 +5986,7 @@
       "source": {
         "csv": {
           "label": "CSV-tiedosto",
-          "description": "Lataa mistä tahansa työkalusta viety CSV-tiedosto. Määritä sarakkeet TaskNebula-kenttiin."
+          "description": "Lataa mistä tahansa työkalusta viety CSV-tiedosto. Määritä sarakkeet Orrery-kenttiin."
         },
         "linear": {
           "label": "Linear",
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Yhdistä Atlassian-sähköpostilla ja API-tunnisteella. Sprinttejä ja liitteitä ei vielä tueta."
+          "description": "Käyttää yhdistettyä Jira-sivustoa tai Atlassian-sähköpostia ja API-tunnusta. Tuo tehtävätyypit, kommentit, sprintit ja liitteet."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Valitse projekti",
       "noProjectsAvailable": "Luo projekti ennen tuonnin suorittamista.",
       "noPreviewRows": "Tästä lähteestä ei löytynyt tuodattavia tietueita.",
-      "networkError": "Verkkovirhe. Yritä uudelleen."
+      "networkError": "Verkkovirhe. Yritä uudelleen.",
+      "jiraUseConnection": "Käytä yhdistettyä Jira-sivustoa ({site})",
+      "jiraUseConnectionHint": "Tuo tiedot Jira-tilillä, joka on yhdistetty kohdassa Asetukset → Integraatiot. API-tunnusta ei tarvita.",
+      "errors": {
+        "invalid_request": "Tuontipyyntö oli puutteellinen. Lataa sivu uudelleen ja yritä uudestaan.",
+        "forbidden": "Sinulla ei ole oikeutta tuoda tähän työtilaan tai projektiin.",
+        "project_not_found": "Kohdeprojektia ei ole enää olemassa.",
+        "unknown_source": "Tätä tuontilähdettä ei tueta.",
+        "jira_not_connected": "Jira ei ole yhdistetty. Yhdistä se integraatioasetuksissa tai käytä API-tunnusta.",
+        "jira_connection_invalid": "Jira-yhteys on puutteellinen. Yhdistä Jira uudelleen integraatioasetuksissa.",
+        "jira_session_expired": "Jira-istunto vanheni. Yhdistä Jira uudelleen integraatioasetuksissa.",
+        "jira_settings_permission": "Vain työtilan ylläpitäjät voivat tuoda yhdistetyn Jira-sivuston kautta.",
+        "jira_credentials_missing": "Anna Atlassian-sivusto, sähköposti ja API-tunnus.",
+        "jira_auth_failed": "Jira hylkäsi tunnistetiedot. Tarkista sähköposti ja API-tunnus tai yhdistä Jira uudelleen.",
+        "jira_forbidden": "Jira-tili ei voi selata näitä projekteja.",
+        "jira_site_not_found": "Jira-sivustoa ei löytynyt. Tarkista osoite.",
+        "jira_query_invalid": "Jira hylkäsi haun. Tarkista JQL-kysely.",
+        "jira_rate_limited": "Jira rajoittaa pyyntöjä. Yritä uudelleen muutaman minuutin kuluttua.",
+        "jira_unavailable": "Jira ei ole juuri nyt käytettävissä. Yritä myöhemmin uudelleen.",
+        "jira_too_many_issues": "Yli 20 000 tehtävää vastaa hakua. Rajaa JQL-kyselyä.",
+        "source_request_failed": "Lähde hylkäsi pyynnön. Tarkista tunnistetiedot ja yritä uudelleen."
+      }
     },
     "members": {
       "kicker": "Käyttöoikeus",
@@ -6152,14 +6293,14 @@
     "typeToFilter": "Kirjoita suodattaaksesi…",
     "closeFacetPicker": "Sulje fasettivalitsin",
     "paletteTitle": "Komentopaletti",
-    "paletteDescription": "Hae töistä, dokumenteista ja henkilöistä sekä kysy TaskNebulan tekoälyltä.",
-    "askPlaceholder": "Kysy TaskNebulalta mitä tahansa…",
+    "paletteDescription": "Hae töistä, dokumenteista ja henkilöistä sekä kysy Orreryn tekoälyltä.",
+    "askPlaceholder": "Kysy Orrerylta mitä tahansa…",
     "searchPlaceholder": "Hae tai siirry… kokeile status:in_progress",
     "queryLabel": "Komentopaletin kysely",
     "noResults": "Tuloksia ei löytynyt.",
     "noResultsHint": "Kokeile poistaa suodatin tai paina 5 kysyäksesi tekoälyltä.",
     "aiHeading": "Tekoäly",
-    "askLabel": "Kysy TaskNebulalta:",
+    "askLabel": "Kysy Orrerylta:",
     "pinned": "Kiinnitetyt",
     "unpinQuery": "Poista kyselyn kiinnitys",
     "recents": "Viimeaikaiset",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "muokattu {count} h sitten",
     "editedDaysAgo": "muokattu {count} pv sitten",
     "keyboardShortcuts": "Pikanäppäimet",
-    "keyboardShortcutsDescription": "Liiku nopeammin taskNebulassa näiden pikanäppäinten avulla."
+    "keyboardShortcutsDescription": "Liiku nopeammin Orreryssa näiden pikanäppäinten avulla."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Lähetetään…",
         "edited": "muokattu",
         "delete": "Poista",
-        "messageDeleted": "Viesti poistettu"
+        "messageDeleted": "Viesti poistettu",
+        "edit": "Muokkaa",
+        "editLabel": "Muokkaa viestiä",
+        "editHint": "Enter tallentaa · Esc peruuttaa",
+        "save": "Tallenna",
+        "editFailed": "Viestin muokkaus epäonnistui",
+        "actions": "Viestin toiminnot",
+        "react": "Reagoi: {emoji}"
       },
       "moderation": {
         "deletedCleared": "Poistetut viestit tyhjennetty",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter lähettää · Vaihto+Enter uusi rivi · @ mainitsee",
+      "newMessages": "{count, plural, one {# uusi viesti} other {# uutta viestiä}}",
+      "typing": {
+        "someone": "Joku",
+        "one": "{name} kirjoittaa…",
+        "two": "{first} ja {second} kirjoittavat…",
+        "many": "Useat henkilöt kirjoittavat…"
+      },
+      "mentions": {
+        "listLabel": "Mainitse tiimiläinen",
+        "noMatches": "Ei vastaavia tiimiläisiä"
+      },
+      "day": {
+        "today": "Tänään",
+        "yesterday": "Eilen"
+      },
+      "notify": {
+        "newMessageIn": "Uusi viesti kohteessa {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {Lähetti liitteen} other {Lähetti # liitettä}}"
       }
     }
   },
@@ -6734,10 +6903,10 @@
     "errorDeleteLevel": "Tason poisto epäonnistui"
   },
   "aiModelCards": {
-    "back": "Takaisin TaskNebulaan",
+    "back": "Takaisin Orreryyn",
     "disclosureBadge": "AI läpinäkyvyystiedot",
     "title": "Tekoälymallikortit",
-    "intro": "Tällä sivulla kuvataan TaskNebulan dokumentoidut tekoälyominaisuudet ja oletuskokoonpano. Todelliset mallit, tietojen käsittely, säilytys- ja tarkistussäätimet voivat vaihdella työtilan ja käyttöönoton mukaan. vahvista aktiiviset asetukset järjestelmänvalvojaltasi. Läpinäkyvyysilmoituksen versio <version></version>.",
+    "intro": "Tällä sivulla kuvataan Orreryn dokumentoidut tekoälyominaisuudet ja oletuskokoonpano. Todelliset mallit, tietojen käsittely, säilytys- ja tarkistussäätimet voivat vaihdella työtilan ja käyttöönoton mukaan. vahvista aktiiviset asetukset järjestelmänvalvojaltasi. Läpinäkyvyysilmoituksen versio <version></version>.",
     "lastReviewed": "Viimeksi tarkistettu 2026-08-12.",
     "onThisPage": "Tällä sivulla",
     "model": "Malli",
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Tehtävää ei voitu päivittää"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7116,11 +7286,11 @@
     }
   },
   "slackCommands": {
-    "userUnmapped": "Slack-tiliäsi ei voitu yhdistää TaskNebula-käyttäjään. Pyydä järjestelmänvalvojaa yhdistämään Slack-profiilit TaskNebula-tileihin.",
+    "userUnmapped": "Slack-tiliäsi ei voitu yhdistää Orrery-käyttäjään. Pyydä järjestelmänvalvojaa yhdistämään Slack-profiilit Orrery-tileihin.",
     "statusUsage": "Käyttö: `/tn status TN-123 done`",
     "statusUnavailable": "Tämä tilan muutos ei ole käytettävissä. Tuetut tilat näet komennolla `/tn help`.",
-    "notInstalled": "TaskNebulaa ei ole vielä asennettu tähän Slack-työtilaan. Pyydä järjestelmänvalvojaa yhdistämään se kohdassa Asetukset → Integraatiot.",
-    "help": "*TaskNebula-komennot*\n`/tn new otsikko` — avaa uuden tehtävän ikkunan antamallasi otsikolla\n`/tn list` — näyttää sinulle osoitetut avoimet tehtävät\n`/tn search haku` — näyttää 5 parasta käytettävissä olevaa osumaa\n`/tn assign TN-123 @käyttäjä` — osoittaa tehtävän uudelleen\n`/tn status TN-123 done` — vaihtaa tehtävän tilan (backlog | in_progress | in_review | done | blocked)",
+    "notInstalled": "Orrerya ei ole vielä asennettu tähän Slack-työtilaan. Pyydä järjestelmänvalvojaa yhdistämään se kohdassa Asetukset → Integraatiot.",
+    "help": "*Orrery-komennot*\n`/tn new otsikko` — avaa uuden tehtävän ikkunan antamallasi otsikolla\n`/tn list` — näyttää sinulle osoitetut avoimet tehtävät\n`/tn search haku` — näyttää 5 parasta käytettävissä olevaa osumaa\n`/tn assign TN-123 @käyttäjä` — osoittaa tehtävän uudelleen\n`/tn status TN-123 done` — vaihtaa tehtävän tilan (backlog | in_progress | in_review | done | blocked)",
     "unknownCommand": "Tuntematon komento.",
     "noOpenAssigned": "Sinulle ei ole osoitettu avoimia tehtäviä.",
     "openIssuesHeader": "Avoimet tehtäväsi:",
@@ -7132,7 +7302,7 @@
     "assignUsage": "Käyttö: `/tn assign TN-123 @käyttäjä`",
     "invalidUserMention": "`{mention}` ei näytä Slack-käyttäjämaininnalta.",
     "issueNotFound": "Tehtävää `{issueKey}` ei löytynyt tästä työtilasta.",
-    "assigneeUnmapped": "Tätä Slack-käyttäjää ei voitu yhdistää TaskNebula-tiliin. Pyydä järjestelmänvalvojaa lisäämään yhdistäminen kohdassa Asetukset → Integraatiot.",
+    "assigneeUnmapped": "Tätä Slack-käyttäjää ei voitu yhdistää Orrery-tiliin. Pyydä järjestelmänvalvojaa lisäämään yhdistäminen kohdassa Asetukset → Integraatiot.",
     "assignmentSuccess": "*{issueKey}* osoitettiin uudelleen käyttäjälle <@{slackUserId}> (pyytäjä <@{requestedBy}>).",
     "statusSuccess": "*{issueKey}* siirrettiin tilaan *{statusName}* (pyytäjä <@{requestedBy}>).",
     "newUsage": "Käyttö: `/tn new otsikko` — avaa uuden tehtävän ikkunan.",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Luo organisaatiosi",
+    "description": "Organisaatio kokoaa projektisi, tehtäväsi ja tiimisi. Luo sellainen aloittaaksesi. Sinusta tulee sen omistaja ja voit kutsua tiimiläisiä.",
+    "create_button": "Luo organisaatio",
+    "invite_hint": "Liitytkö olemassa olevaan tiimiin? Pyydä sen ylläpitäjää lähettämään sinulle kutsu."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Tätä tehtävää ei enää ole tai sinulla ei ole siihen pääsyä",
+    "workflowNotFound": "Tällä projektilla ei ole työnkulkua tilamuutoksille",
+    "statusInvalid": "Tämä tila ei kuulu projektin työnkulkuun",
+    "notAllowed": "Projektin työnkulku ei salli tätä tilamuutosta",
+    "actorForbidden": "Sinulla ei ole oikeutta tehdä tätä tilamuutosta",
+    "approvalRequired": "Tämä tilamuutos vaatii hyväksynnän ennen käyttöönottoa",
+    "policyInvalid": "Tämä työnkulun siirtymä on määritetty väärin. Pyydä ylläpitäjää korjaamaan se.",
+    "policyUnsupported": "Tämä siirtymä käyttää sääntöjä, joita ei vielä voida soveltaa",
+    "relationshipInvalid": "Valittu vastuuhenkilö tai sprintti ei kuulu tähän projektiin",
+    "conflict": "Tehtävä muuttui sillä välin. Päivitä ja yritä uudelleen."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Projektiavustajasi",
+    "openButton": "Kysy Orreylta",
+    "openFullPage": "Avaa koko sivulle",
+    "emptyState": "Pyydä yleiskatsaus projekteistasi tai kerro, minkä tehtävän luon tai muutan.",
+    "placeholder": "Viesti Orreylle…",
+    "send": "Lähetä",
+    "thinking": "Mietitään…",
+    "errorGeneric": "Jokin meni vikaan. Yritä uudelleen.",
+    "rateLimited": "Lähetät viestejä liian nopeasti. Odota hetki ja yritä uudelleen.",
+    "budgetExhausted": "Tämän työtilan tekoälybudjetti on toistaiseksi käytetty. Lisää oma avaimesi jatkaaksesi keskustelua.",
+    "newChat": "Uusi keskustelu",
+    "conversations": "Keskustelut",
+    "noConversations": "Ei vielä keskusteluja.",
+    "untitledChat": "Nimetön keskustelu",
+    "suggestionOverview": "Anna yleiskatsaus kaikista projekteista",
+    "suggestionMine": "Mitä minulle on osoitettu?",
+    "suggestionUnassigned": "Mitkä tehtävät ovat osoittamatta?",
+    "freeRemaining": "Ilmaisia viestejä jäljellä: {remaining}/{limit}",
+    "freeResets": "Nollautuu {time}",
+    "freeLimitTitle": "Olet käyttänyt ilmaiset viestisi",
+    "freeLimitBody": "Lisää oma tekoälyavaimesi keskustellaksesi rajattomasti, tai odota, kunnes ilmaiset viestit nollautuvat.",
+    "noKeyTitle": "Orreyta ei ole vielä yhdistetty tekoälypalveluun",
+    "noKeyBody": "Lisää oma tekoälyavaimesi aloittaaksesi keskustelun.",
+    "addKey": "Lisää avaimesi",
+    "usingOwnKey": "Käytössä oma {provider}-avaimesi",
+    "usingWorkspaceKey": "Käytössä työtilan {provider}-avain",
+    "providerError": "Tekoälypalveluun ei saatu yhteyttä. Yritä hetken päästä uudelleen.",
+    "providerAuthError": "Tekoälypalvelu hylkäsi avaimen. Tarkista se kohdassa Malli ja avain.",
+    "providerBusy": "Tekoälypalvelu on juuri nyt kiireinen. Yritä hetken päästä uudelleen.",
+    "settingsButton": "Malli ja avain",
+    "settingsTitle": "Malli ja API-avain",
+    "settingsDescription": "Käytä omaa avaintasi rajattomiin keskusteluihin. Se tallennetaan salattuna eikä sitä näytetä enää tallennuksen jälkeen.",
+    "provider": "Palvelu",
+    "model": "Malli",
+    "modelHint": "Valitse ehdotus tai kirjoita mikä tahansa malli, jota avaimesi voi käyttää.",
+    "apiKey": "API-avain",
+    "apiKeyKeepHint": "Jätä tyhjäksi säilyttääksesi tallennetun avaimesi ({preview}).",
+    "getKey": "Hanki avain",
+    "save": "Tallenna",
+    "removeKey": "Poista avaimeni",
+    "saved": "Orreyn asetukset tallennettu",
+    "removed": "Avaimesi poistettiin",
+    "saveFailed": "Tallennus epäonnistui. Yritä uudelleen.",
+    "keyRequired": "Anna tämän palvelun API-avain.",
+    "actionCreate": "Luo tehtävä",
+    "actionUpdate": "Päivitä tehtävä",
+    "actionAssign": "Osoita tehtävä",
+    "actionTransition": "Vaihda tila",
+    "actionComment": "Lisää kommentti",
+    "confirm": "Vahvista",
+    "cancel": "Peruuta",
+    "actionDone": "Valmis",
+    "actionDoneKey": "Valmis · {key}",
+    "actionCancelled": "Peruttu",
+    "actionFailed": "Muutosta ei voitu tehdä",
+    "fieldProject": "Projekti",
+    "fieldTitle": "Otsikko",
+    "fieldPriority": "Prioriteetti",
+    "fieldAssignee": "Vastuuhenkilö",
+    "fieldStatus": "Tila",
+    "fieldIssue": "Tehtävä",
+    "fieldComment": "Kommentti",
+    "fieldDescription": "Kuvaus",
+    "unassigned": "Osoittamatta",
+    "notAllowedForRole": "Osa tästä pyynnöstä ei ole sallittu roolillesi.",
+    "priority": {
+      "critical": "Kriittinen",
+      "high": "Korkea",
+      "medium": "Keskitaso",
+      "low": "Matala",
+      "none": "Ei mitään"
+    }
   }
 }

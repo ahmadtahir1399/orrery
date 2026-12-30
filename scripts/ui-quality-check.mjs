@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * TaskNebula UI quality gate.
+ * Orrery UI quality gate.
  *
  * This script intentionally checks only deterministic design invariants.
  * Visual hierarchy, responsive composition, and state behavior still require
@@ -29,7 +29,7 @@ const GRADIENT_EXEMPTIONS = [
   '/components/marketing/',
   '/components/landing/',
   '/app/page.tsx',
-  '/components/branding/tasknebula-logo.tsx',
+  '/components/branding/orrery-logo.tsx',
 ];
 
 const LITERAL_PROP_EXEMPTIONS = [
@@ -79,7 +79,7 @@ const RULES = [
   {
     id: 'decorative-product-glass',
     description:
-      'Product overlays use opaque semantic surfaces instead of glassmorphism utilities.',
+      'Components use semantic surfaces and hook classes (surface-floating/overlay); glass is applied only by the opt-in Glass visual style on <html>.',
     pattern: /\b(?:glass-panel|surface-glass)\b/g,
     exemptions: ['/components/marketing/', '/components/landing/'],
   },
@@ -180,8 +180,9 @@ if (routeManifest) {
   );
   const routes = Array.isArray(routeManifest.routes) ? routeManifest.routes : [];
   const actualPages = files
-    .filter((file) => file.endsWith('/page.tsx'))
+    // Normalise separators before matching so Windows paths are recognised.
     .map((file) => relative(WEB_ROOT, file).replaceAll('\\', '/'))
+    .filter((file) => file.endsWith('/page.tsx'))
     .sort();
   const actualPageSet = new Set(actualPages);
   const manifestPageSet = new Set();

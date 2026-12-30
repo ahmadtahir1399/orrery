@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db, users, organizationMembers } from '@tasknebula/db';
+import { db, users, organizationMembers } from '@orrery/db';
 import { eq, and } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { createHash, timingSafeEqual } from 'crypto';
 import { getRegistrationPolicy } from '@/lib/auth/registration-policy';
+import {
+  createOrganizationWithOwner,
+  generatedOrganizationSlug,
+  personalOrganizationName,
+} from '@/lib/organizations/create-organization';
 import {
   createUserWithProjectInviteLink,
   isProjectInviteLinkUsable,
@@ -174,20 +179,34 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Create user
-    const [newUser] = await db
-      .insert(users)
-      .values({
-        name,
-        email,
-        password: hashedPassword,
-        status: 'active',
-      })
-      .returning();
+    // Direct sign-up (no invitation): create the account together with the
+    // user's own organization, owned by them, so they can start working and
+    // invite their team immediately. Invited users take the branches above and
+    // only join the organization or project they were invited to.
+    const { newUser, organization } = await db.transaction(async (tx) => {
+      const [createdUser] = await tx
+        .insert(users)
+        .values({
+          name,
+          email,
+          password: hashedPassword,
+          status: 'active',
+        })
+        .returning();
 
-    if (!newUser) {
-      throw new Error('Failed to create user');
-    }
+      if (!createdUser) {
+        throw new Error('Failed to create user');
+      }
+
+      const orgName = personalOrganizationName(createdUser.name, createdUser.email);
+      const createdOrganization = await createOrganizationWithOwner(tx, {
+        name: orgName,
+        slug: generatedOrganizationSlug(orgName),
+        ownerId: createdUser.id,
+      });
+
+      return { newUser: createdUser, organization: createdOrganization };
+    });
 
     // Fire-and-forget verification email. Dynamic import keeps this path
     // cheap when SMTP is unconfigured; errors are logged, not surfaced to
@@ -202,6 +221,7 @@ export async function POST(request: NextRequest) {
           name: newUser.name,
           email: newUser.email,
         },
+        organization: { id: organization.id, name: organization.name, slug: organization.slug },
       },
       { status: 201 }
     );

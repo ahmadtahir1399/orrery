@@ -7,8 +7,17 @@ jest.mock('@/auth', () => ({
   auth: jest.fn(),
 }));
 
+const getAuthEntryStateMock = jest.fn();
+jest.mock('@/lib/auth/auth-entry-state', () => ({
+  getAuthEntryState: () => getAuthEntryStateMock(),
+}));
+
 jest.mock('@/components/auth/signin-form', () => ({
-  SignInForm: () => <div data-testid="signin-form" />,
+  SignInForm: ({
+    initialOAuthProviders,
+  }: {
+    initialOAuthProviders?: { github: boolean; google: boolean };
+  }) => <div data-testid="signin-form">{JSON.stringify(initialOAuthProviders)}</div>,
 }));
 
 jest.mock('@/components/auth/auth-shell', () => ({
@@ -21,6 +30,10 @@ const redirectMock = redirect as unknown as jest.MockedFunction<(url: string) =>
 describe('SignInPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    getAuthEntryStateMock.mockResolvedValue({
+      setupRequired: false,
+      oauthProviders: { github: true, google: false },
+    });
   });
 
   it('renders sign in when durable authentication rejects a stale JWT', async () => {
@@ -28,8 +41,20 @@ describe('SignInPage', () => {
 
     render(await SignInPage());
 
-    expect(screen.getByTestId('signin-form')).toBeInTheDocument();
+    // Providers are resolved on the server so the form renders without a spinner.
+    expect(screen.getByTestId('signin-form')).toHaveTextContent('"github":true');
     expect(redirectMock).not.toHaveBeenCalled();
+  });
+
+  it('sends a fresh installation to setup before showing sign in', async () => {
+    authMock.mockResolvedValue(null);
+    getAuthEntryStateMock.mockResolvedValue({
+      setupRequired: true,
+      oauthProviders: { github: false, google: false },
+    });
+
+    await expect(SignInPage()).rejects.toThrow('NEXT_REDIRECT:/setup');
+    expect(redirectMock).toHaveBeenCalledWith('/setup');
   });
 
   it('redirects a durably active session to the dashboard', async () => {

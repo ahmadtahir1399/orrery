@@ -20,7 +20,7 @@ import {
   resolveResendSender,
   RESEND_SANDBOX_FROM,
   sendWithResend,
-} from '@tasknebula/db';
+} from '@orrery/db';
 import { resolveSmtpConfig, type ResolvedSmtpConfig } from '@/lib/admin/system-settings';
 
 export type EmailProvider = 'resend' | 'smtp';
@@ -170,7 +170,7 @@ export async function sendEmail(params: SendEmailParams): Promise<SendEmailResul
         ...(params.text ? { text: params.text } : {}),
         ...(params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : {}),
         tags: [
-          { name: 'app', value: 'tasknebula' },
+          { name: 'app', value: 'orrery' },
           ...(params.category ? [{ name: 'category', value: params.category }] : []),
         ],
       });

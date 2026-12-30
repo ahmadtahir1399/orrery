@@ -66,6 +66,16 @@ jest.mock('@/components/issues/create-issue-modal', () => ({
   CreateIssueModal: () => null,
 }));
 
+jest.mock('@/components/issues/bulk-operations-dialog', () => ({
+  BulkOperationsDialog: ({
+    open,
+    selectedIssueIds,
+  }: {
+    open: boolean;
+    selectedIssueIds: string[];
+  }) => (open ? <div data-testid="bulk-dialog">{selectedIssueIds.join(',')}</div> : null),
+}));
+
 jest.mock('@/components/issues/issue-detail-modal', () => ({
   IssueDetailModal: ({ issueId }: { issueId: string }) => (
     <div data-testid="issue-detail-modal">{issueId}</div>
@@ -173,6 +183,35 @@ describe('ProjectViewsShell', () => {
       ],
       isLoading: false,
     } as ReturnType<typeof useIssues>);
+  });
+
+  it('selects list rows and opens bulk operations for exactly the selected issues', async () => {
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = input.toString();
+      if (url.startsWith('/api/projects/project-1/views')) {
+        return {
+          ok: true,
+          json: async () => ({ viewerId: 'user-1', project: null, views: [] }),
+        } as Response;
+      }
+      return { ok: true, json: async () => [] } as unknown as Response;
+    });
+
+    const user = userEvent.setup();
+    renderWithQueryClient(<ProjectViewsShell projectId="project-1" />);
+
+    expect(screen.queryByRole('region', { name: 'Bulk Operations' })).not.toBeInTheDocument();
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Select API-2' }));
+
+    const bar = screen.getByRole('region', { name: 'Bulk Operations' });
+    expect(bar).toHaveTextContent('1 selected');
+
+    await user.click(screen.getByRole('button', { name: 'Bulk Operations' }));
+    expect(screen.getByTestId('bulk-dialog')).toHaveTextContent('issue-2');
+
+    await user.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(screen.queryByRole('region', { name: 'Bulk Operations' })).not.toBeInTheDocument();
   });
 
   it('renders unified view tabs and applies a saved view to filters and tab state', async () => {

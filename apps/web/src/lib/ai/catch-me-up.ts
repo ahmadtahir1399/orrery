@@ -10,6 +10,13 @@
  * banner still does something useful on day-1 deployments.
  */
 
+import {
+  chatCompletionsHeaders,
+  fetchChatCompletion,
+  isOpenAiCompatibleProvider,
+  resolveChatModel,
+  type OpenAiCompatibleProvider,
+} from '@/lib/ai/llm-providers';
 import { z } from 'zod';
 
 export const actionItemSchema = z.object({
@@ -45,7 +52,7 @@ export interface NotificationDigestInput {
 export interface CatchMeUpRequest {
   since: Date;
   notifications: NotificationDigestInput[];
-  provider: 'native' | 'anthropic' | 'openai';
+  provider: 'native' | 'anthropic' | 'openai' | 'gemini';
   apiKey?: string | null;
   model?: string | null;
 }
@@ -213,18 +220,17 @@ async function catchMeUpAnthropic(request: CatchMeUpRequest): Promise<CatchMeUpR
 async function catchMeUpOpenAi(request: CatchMeUpRequest): Promise<CatchMeUpResponse> {
   const apiKey = request.apiKey;
   if (!apiKey) {
-    throw new Error('No OpenAI key available.');
+    throw new Error('No AI key available.');
   }
-  const model = request.model || 'gpt-4o-mini';
+  const chatProvider: OpenAiCompatibleProvider =
+    request.provider === 'gemini' ? 'gemini' : 'openai';
+  const model = resolveChatModel(chatProvider, request.model);
   const system = buildSystemPrompt();
   const payload = buildUserPayload(request);
 
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+  const response = await fetchChatCompletion(chatProvider, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
+    headers: chatCompletionsHeaders(apiKey),
     body: JSON.stringify({
       model,
       messages: [
@@ -251,7 +257,7 @@ export async function catchMeUp(request: CatchMeUpRequest): Promise<CatchMeUpRes
     if (request.provider === 'anthropic' && request.apiKey) {
       return await catchMeUpAnthropic(request);
     }
-    if (request.provider === 'openai' && request.apiKey) {
+    if (isOpenAiCompatibleProvider(request.provider) && request.apiKey) {
       return await catchMeUpOpenAi(request);
     }
     return catchMeUpNative(request);

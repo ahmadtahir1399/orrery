@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["hnd1"],
+  "crons": [
+    { "path": "/api/cron/cycle-rollover", "schedule": "0 2 * * *" },
+    { "path": "/api/cron/agent-runs", "schedule": "0 3 * * *" },
+    { "path": "/api/cron/agent-approval-effects", "schedule": "15 3 * * *" },
+    { "path": "/api/cron/janitor", "schedule": "0 4 * * *" },
+    { "path": "/api/cron/embeddings", "schedule": "30 4 * * *" },
+    { "path": "/api/cron/version-check", "schedule": "0 5 * * *" },
+    { "path": "/api/cron/standup", "schedule": "0 8 * * *" }
+  ]
+}

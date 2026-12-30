@@ -42,6 +42,8 @@ export const agentProviderEnum = pgEnum('agent_provider', [
   'anthropic',
   'azure',
   'custom',
+  // Appended by 0068: ALTER TYPE ... ADD VALUE adds at the end.
+  'gemini',
 ]);
 
 export const agentRuns = pgTable(

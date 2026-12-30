@@ -25,6 +25,7 @@ import { DeliveryAnalysis } from '@/components/dashboard/delivery-analysis';
 import { AgentAttentionWidget } from '@/components/dashboard/agent-attention-widget';
 import { useOrganization } from '@/lib/hooks/use-organization';
 import { useProjects } from '@/lib/hooks/use-projects';
+import { useOrganizations } from '@/lib/hooks/use-organizations';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -162,18 +163,11 @@ export function DashboardClient() {
   const { data: projectsForCreate } = useProjects({
     organizationId: currentOrganizationId,
     teamId: currentTeamId,
+    enabled: Boolean(currentOrganizationId),
   });
   const firstProjectId = projectsForCreate?.[0]?.id ?? null;
 
-  const { data: orgsData } = useQuery({
-    queryKey: ['organizations'],
-    queryFn: async () => {
-      const response = await fetch('/api/organizations');
-      if (!response.ok) throw new Error(errorT('fetchOrganizations'));
-      return response.json();
-    },
-    enabled: !!session?.user?.id,
-  });
+  const { data: orgsData } = useOrganizations({ enabled: !!session?.user?.id });
 
   const firstOrganizationId = orgsData?.organizations?.[0]?.id ?? null;
   useEffect(() => {

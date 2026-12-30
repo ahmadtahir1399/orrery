@@ -1,12 +1,12 @@
-# TaskNebula Product Design
+# Orrery Product Design
 
-This document records product intent and the review loop for TaskNebula's web
+This document records product intent and the review loop for Orrery's web
 interface. `DESIGN_SYSTEM.md` remains the token and component contract; this
 file explains how those pieces compose into pages and how the result is proven.
 
 ## Product intent
 
-TaskNebula is a calm, dense workspace for engineers, product teams, and
+Orrery is a calm, dense workspace for engineers, product teams, and
 operators who spend hours in the product. It should feel fast, architectural,
 and trustworthy:
 
@@ -25,7 +25,7 @@ restates a heading.
 
 ## Product signature
 
-TaskNebula's distinctive visual language is **work topology**, not outer-space
+Orrery's distinctive visual language is **work topology**, not outer-space
 decoration. When a relationship helps someone act, the interface can expose the
 accountable path:
 
@@ -74,7 +74,7 @@ one-to-one shell anatomy are never implementation references.
 
 ## Agentic workbench operating model
 
-TaskNebula is not made agentic by placing a chat window beside every page.
+Orrery is not made agentic by placing a chat window beside every page.
 Agents participate in the same accountable work graph as people. The interface
 therefore optimizes for supervision, judgment, and handoff:
 
@@ -418,7 +418,7 @@ apply/revert state, cancellation/resume, and audit history. The UI must not
 invent confidence or imply an effect was applied before the durable runtime
 confirms it.
 
-The TaskNebula-specific representation is the evidence path:
+The Orrery-specific representation is the evidence path:
 
 ```text
 request -> evidence -> plan -> proposed effect -> review -> apply -> release
@@ -518,10 +518,10 @@ Run from the repository root:
 ```bash
 pnpm ui:check
 pnpm i18n:check
-pnpm --filter @tasknebula/web type-check
-pnpm --filter @tasknebula/web lint
-pnpm --filter @tasknebula/web test
-pnpm --filter @tasknebula/web tests:e2e:public
+pnpm --filter @orrery/web type-check
+pnpm --filter @orrery/web lint
+pnpm --filter @orrery/web test
+pnpm --filter @orrery/web tests:e2e:public
 ```
 
 `pnpm ui:check` enforces deterministic design invariants that are safe to check
@@ -537,7 +537,7 @@ and responsive composition cannot be proven by source scanning alone.
   2026-08-20): define the surface mode before designing, preserve the incumbent
   token/component system, remove unearned complexity, and combine deterministic
   anti-pattern checks with rendered judgment. Its visual world is not a
-  TaskNebula implementation reference.
+  Orrery implementation reference.
 
 - Linear,
   [“A calmer interface for a product in motion”](https://linear.app/now/behind-the-latest-design-refresh)

@@ -1,10 +1,10 @@
 # Release & Publishing Runbook
 
-How to cut a TaskNebula release and publish the Docker image. SemVer; the
+How to cut an Orrery release and publish the Docker image. SemVer; the
 source of truth for the version is the root `package.json` `version`.
 
 > Prerequisites: working tree clean, on `main` (or a release branch), `docker
-login` as the **`neuraparse`** Docker Hub account, and `pnpm install` run.
+login` to the Docker Hub account that owns the image, and `pnpm install` run.
 >
 > **Publication gate:** preparing or validating a release does not authorize an
 > outward-facing action. Push commits/tags, create a GitHub release, and publish
@@ -24,18 +24,18 @@ Update the version in every pinned location:
 
 - `package.json` → `"version"`
 - `apps/web/package.json` → `"version"`
-- `docker-compose.desktop.yml` → `neuraparse/tasknebula:<v>`
+- `docker-compose.desktop.yml` → `ahmadtahir1399/orrery:<v>`
 - any concrete version pin found with `rg '<current-version>'` (do not replace
   historical `CHANGELOG.md` entries)
 - Regenerate the web API spec:
   ```bash
-  pnpm --filter @tasknebula/web openapi:gen   # writes apps/web/public/openapi.json
+  pnpm --filter @orrery/web openapi:gen   # writes apps/web/public/openapi.json
   ```
   (Plain `pnpm openapi:gen` at the repo root fails with `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL` —
-  the script only exists in the `@tasknebula/web` workspace.)
+  the script only exists in the `@orrery/web` workspace.)
 
 > `docker-compose.yml` (production) keeps the web service at `:latest` and is
-> pinned at deploy time via `TASKNEBULA_IMAGE=neuraparse/tasknebula:<v>`, so it
+> pinned at deploy time via `ORRERY_IMAGE=ahmadtahir1399/orrery:<v>`, so it
 > does not need editing.
 
 ## 3. Update the changelog
@@ -59,36 +59,36 @@ the current task. Releases go straight to `main` for the maintainer:
 ```bash
 git pull --rebase
 git add -A
-git commit -m "chore(release): v<v>"   # author: Neura Parse <hello@neuraparse.com>
+git commit -m "chore(release): v<v>"
 git push origin main
-git tag -a v<v> -m "TaskNebula v<v>"
+git tag -a v<v> -m "Orrery v<v>"
 git push origin v<v>
 ```
 
 ## 6. Build & push the Docker image (registry authorization required)
 
 Only perform this section when Docker Hub publication was explicitly
-authorized, independently of GitHub. Image: `neuraparse/tasknebula`, platform
+authorized, independently of GitHub. Image: `ahmadtahir1399/orrery`, platform
 `linux/amd64`.
 
 ```bash
 # Build the web image (uses the multi-stage Dockerfile, standalone output)
 docker build \
-  -t neuraparse/tasknebula:<v> \
-  -t neuraparse/tasknebula:latest \
+  -t ahmadtahir1399/orrery:<v> \
+  -t ahmadtahir1399/orrery:latest \
   --build-arg NEXT_PUBLIC_APP_URL=http://localhost:3000 \
   .
 # (equivalently: docker compose build web)
 
 # Push both tags
-docker push neuraparse/tasknebula:<v>
-docker push neuraparse/tasknebula:latest
+docker push ahmadtahir1399/orrery:<v>
+docker push ahmadtahir1399/orrery:latest
 ```
 
 Confirm the published digest:
 
 ```bash
-docker buildx imagetools inspect neuraparse/tasknebula:<v>
+docker buildx imagetools inspect ahmadtahir1399/orrery:<v>
 ```
 
 ## 7. Publish release notes (GitHub authorization required)
@@ -104,15 +104,15 @@ gh release create v<v> --title "v<v>" --notes-file <(sed -n '/## \[<v>\]/,/## \[
 Operators pin a known-good tag without a rebuild:
 
 ```bash
-./scripts/tasknebula-backup.sh
-TASKNEBULA_IMAGE=neuraparse/tasknebula:<previous> docker compose up -d
+./scripts/orrery-backup.sh
+ORRERY_IMAGE=ahmadtahir1399/orrery:<previous> docker compose up -d
 ```
 
 ## Notes
 
 - The runtime image runs DB migrations on start (`docker-entrypoint.sh`) and
   serves on port `3000` with health at `GET /api/health`.
-- `scripts/tasknebula-backup.sh` writes a Postgres custom-format archive,
+- `scripts/orrery-backup.sh` writes a Postgres custom-format archive,
   uploads archive, manifest, and checksums before manual update or rollback
   work. Restore the database with `pg_restore` and restore `uploads.tar.gz` to
   the uploads volume before starting the target web image.

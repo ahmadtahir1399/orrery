@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { TaskNebulaLogo } from '@/components/branding/tasknebula-logo';
+import { OrreryWordmark } from '@/components/branding/orrery-logo';
+import { ScopedIntlProvider } from '@/lib/i18n/scoped-intl-provider';
 
 /**
  * Layout for public-facing pages (no auth required). Keeps the document
@@ -23,7 +24,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             aria-label={tLanding('homeAria')}
             className="focus-visible:ring-ring inline-flex min-w-0 items-center gap-2 rounded-sm text-sm font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 lg:border-e lg:pe-6"
           >
-            <TaskNebulaLogo compact className="text-primary h-6 w-6" />
+            <OrreryWordmark className="h-4 w-auto" />
           </Link>
 
           <nav aria-label={tLanding('primaryAria')} className="flex items-center lg:ps-6">
@@ -48,7 +49,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           </nav>
         </div>
       </header>
-      {children}
+      <ScopedIntlProvider area="public">{children}</ScopedIntlProvider>
     </div>
   );
 }

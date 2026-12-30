@@ -6,7 +6,7 @@ import {
   issueSecurityLevels,
   issueSecurityLevelMembers,
   projectSecuritySchemes,
-} from '@tasknebula/db';
+} from '@orrery/db';
 import { eq, desc, inArray } from 'drizzle-orm';
 import { hasPermission } from '@/lib/auth/permissions';
 

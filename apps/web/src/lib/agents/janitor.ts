@@ -16,6 +16,7 @@
  * test.
  */
 
+import { callChatCompletion, resolveChatModel, stripJsonFences } from '@/lib/ai/llm-providers';
 import { z } from 'zod';
 import { DEFAULT_HAIKU_MODEL } from './standup';
 import { commitUsage } from '@/lib/ai/budget';
@@ -60,6 +61,8 @@ export interface JanitorInput {
   /** Threshold in days for being considered stale. Defaults to 30. */
   staleThresholdDays?: number;
   anthropicApiKey?: string | null;
+  /** Google Gemini API key (free tier); preferred over Anthropic when set. */
+  geminiApiKey?: string | null;
   model?: string;
   /** Confidence floor below which we always pick ping_assignee. */
   confidenceFloor?: number;
@@ -180,6 +183,37 @@ function parseDecision(raw: string): DecisionShape {
   return result.data;
 }
 
+function janitorIssuePayload(issue: StaleIssue): string {
+  return JSON.stringify({
+    key: issue.key,
+    title: issue.title,
+    description: issue.description?.slice(0, 600) ?? null,
+    priority: issue.priority,
+    statusCategory: issue.statusCategory,
+    assignee: issue.assigneeId ? 'present' : 'none',
+    labels: issue.labels,
+    staleDays: issue.staleDays,
+  });
+}
+
+async function decideViaGemini(
+  issue: StaleIssue,
+  apiKey: string,
+  model: string
+): Promise<DecisionShape> {
+  const result = await callChatCompletion({
+    provider: 'gemini',
+    apiKey,
+    model,
+    system: JANITOR_SYSTEM_PROMPT,
+    user: janitorIssuePayload(issue),
+    json: true,
+    temperature: 0.1,
+    maxTokens: 512,
+  });
+  return parseDecision(stripJsonFences(result.text || '{}'));
+}
+
 async function decideViaHaiku(
   issue: StaleIssue,
   apiKey: string,
@@ -257,24 +291,31 @@ function finalizeDecision(raw: DecisionShape, issue: StaleIssue, floor: number):
  */
 export async function sweepStaleIssues(input: JanitorInput): Promise<JanitorDecision[]> {
   const floor = input.confidenceFloor ?? DEFAULT_CONFIDENCE_FLOOR;
-  const model = input.model ?? DEFAULT_HAIKU_MODEL;
+  const geminiApiKey = input.geminiApiKey;
+  const anthropicApiKey = input.anthropicApiKey;
+  const provider = geminiApiKey ? 'gemini' : 'anthropic';
+  const model = geminiApiKey
+    ? resolveChatModel('gemini', input.model)
+    : (input.model ?? DEFAULT_HAIKU_MODEL);
   const decisions: JanitorDecision[] = [];
 
   for (const issue of input.issues) {
-    if (!input.anthropicApiKey) {
+    if (!geminiApiKey && !anthropicApiKey) {
       decisions.push(decideJanitorActionHeuristic(issue));
       continue;
     }
     const startedAt = Date.now();
     const promptString = JSON.stringify({ issueKey: issue.key, staleDays: issue.staleDays });
     try {
-      const raw = await decideViaHaiku(issue, input.anthropicApiKey, model);
+      const raw = geminiApiKey
+        ? await decideViaGemini(issue, geminiApiKey, model)
+        : await decideViaHaiku(issue, anthropicApiKey as string, model);
       // Best-effort audit so admin/usage dashboards reflect janitor activity.
       // Token counts estimated (callsite doesn't surface provider usage yet).
       commitUsage({
         organizationId: input.workspaceId,
         userId: null,
-        provider: 'anthropic',
+        provider,
         model,
         prompt: promptString,
         inputTokens: Math.ceil(promptString.length / 4),
@@ -290,7 +331,7 @@ export async function sweepStaleIssues(input: JanitorInput): Promise<JanitorDeci
       commitUsage({
         organizationId: input.workspaceId,
         userId: null,
-        provider: 'anthropic',
+        provider,
         model,
         prompt: promptString,
         inputTokens: Math.ceil(promptString.length / 4),

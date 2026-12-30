@@ -12,36 +12,18 @@ import {
   workflowStatuses,
   workflowTransitions,
   type ProjectRole,
-} from '@tasknebula/db';
+} from '@orrery/db';
 import { and, eq, inArray } from 'drizzle-orm';
+import {
+  WORKFLOW_TRANSITION_ERROR_STATUS,
+  type WorkflowTransitionErrorCode,
+} from '@/lib/workflows/transition-error-codes';
 
 export type WorkflowPolicyRole = 'admin' | 'member' | 'guest';
 export type IssueTransitionDbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-export type WorkflowTransitionErrorCode =
-  | 'workflow_transition_issue_not_found'
-  | 'workflow_transition_workflow_not_found'
-  | 'workflow_transition_status_invalid'
-  | 'workflow_transition_not_allowed'
-  | 'workflow_transition_actor_forbidden'
-  | 'workflow_transition_approval_required'
-  | 'workflow_transition_policy_invalid'
-  | 'workflow_transition_policy_unsupported'
-  | 'workflow_transition_relationship_invalid'
-  | 'workflow_transition_conflict';
-
-const ERROR_STATUS: Record<WorkflowTransitionErrorCode, number> = {
-  workflow_transition_issue_not_found: 404,
-  workflow_transition_workflow_not_found: 409,
-  workflow_transition_status_invalid: 400,
-  workflow_transition_not_allowed: 409,
-  workflow_transition_actor_forbidden: 403,
-  workflow_transition_approval_required: 409,
-  workflow_transition_policy_invalid: 422,
-  workflow_transition_policy_unsupported: 422,
-  workflow_transition_relationship_invalid: 400,
-  workflow_transition_conflict: 409,
-};
+export type { WorkflowTransitionErrorCode };
+const ERROR_STATUS: Record<WorkflowTransitionErrorCode, number> = WORKFLOW_TRANSITION_ERROR_STATUS;
 
 export class WorkflowTransitionError extends Error {
   readonly code: WorkflowTransitionErrorCode;
@@ -202,6 +184,171 @@ export async function resolveProjectWorkflowStatusByCategory(
   return status?.id ?? null;
 }
 
+type TransitionPolicyExecutor = Pick<IssueTransitionDbTransaction, 'select'>;
+
+/**
+ * Resolve the workflow policy role an actor transitions issues with in a
+ * project, or null when they may not transition issues there at all.
+ *
+ * When `allowedRoles` is given (a single transition is being prepared), a role
+ * outside that list also resolves to null before the project-permission query.
+ */
+async function resolveTransitionActorRole(
+  executor: TransitionPolicyExecutor,
+  input: {
+    organizationId: string;
+    projectId: string;
+    actorUserId: string;
+    actorKind?: 'user' | 'system';
+    allowedRoles?: readonly string[];
+  }
+): Promise<WorkflowPolicyRole | null> {
+  const [actor] = await executor
+    .select({ id: users.id, isSuperAdmin: users.isSuperAdmin, status: users.status })
+    .from(users)
+    .where(eq(users.id, input.actorUserId))
+    .limit(1);
+  if (!actor || actor.status !== 'active') {
+    return null;
+  }
+
+  const isSystemActor = input.actorKind === 'system';
+  let actorRole: WorkflowPolicyRole | null = actor.isSuperAdmin || isSystemActor ? 'admin' : null;
+  let organizationRole: typeof organizationMembers.$inferSelect.role | null = null;
+  if (!actorRole) {
+    const [membership] = await executor
+      .select({ role: organizationMembers.role })
+      .from(organizationMembers)
+      .where(
+        and(
+          eq(organizationMembers.userId, input.actorUserId),
+          eq(organizationMembers.organizationId, input.organizationId),
+          eq(organizationMembers.status, 'active')
+        )
+      )
+      .limit(1);
+    organizationRole = membership?.role ?? null;
+    actorRole = membership ? policyRoleForOrganizationRole(membership.role) : null;
+  }
+  if (!actorRole || (input.allowedRoles && !input.allowedRoles.includes(actorRole))) {
+    return null;
+  }
+
+  // The persisted workflow role is an additional policy layer, not a
+  // substitute for project authorization. Human actors must either be an
+  // organization owner/admin or hold canTransitionIssues in this project.
+  // Trusted internal jobs and superadmins are explicit service-level escapes;
+  // they still have to satisfy the transition's persisted `admin` role.
+  if (
+    !actor.isSuperAdmin &&
+    !isSystemActor &&
+    organizationRole !== 'owner' &&
+    organizationRole !== 'admin'
+  ) {
+    const [projectMembership] = await executor
+      .select({
+        role: projectMembers.role,
+        canTransitionIssues: projectMembers.canTransitionIssues,
+      })
+      .from(projectMembers)
+      .where(
+        and(
+          eq(projectMembers.userId, input.actorUserId),
+          eq(projectMembers.projectId, input.projectId)
+        )
+      )
+      .limit(1);
+    if (!projectMembership) {
+      return null;
+    }
+    const roleDefaults =
+      ROLE_DEFAULT_PERMISSIONS[projectMembership.role as ProjectRole] ??
+      ROLE_DEFAULT_PERMISSIONS.viewer;
+    if (!permissionValue(projectMembership.canTransitionIssues, roleDefaults.canTransitionIssues)) {
+      return null;
+    }
+  }
+  return actorRole;
+}
+
+type WorkflowTransitionRow = typeof workflowTransitions.$inferSelect;
+
+function isEmptyPolicyCollection(value: unknown): boolean {
+  return Array.isArray(value) && value.length === 0;
+}
+
+/**
+ * Whether `prepareIssueStatusTransition` would apply this edge directly for an
+ * actor holding `actorRole`. Edges that need approval, or carry conditions,
+ * validators or post-actions the policy cannot execute yet, are rejected by
+ * the gate, so they are not offered as direct moves either.
+ */
+export function isTransitionDirectlyExecutable(
+  transition: Pick<
+    WorkflowTransitionRow,
+    | 'allowedRoles'
+    | 'requiresApproval'
+    | 'approvedTargetStatusId'
+    | 'rejectedTargetStatusId'
+    | 'conditions'
+    | 'validators'
+    | 'postActions'
+  >,
+  actorRole: WorkflowPolicyRole
+): boolean {
+  const roles: unknown = transition.allowedRoles;
+  return (
+    Array.isArray(roles) &&
+    roles.length > 0 &&
+    roles.every((role) => role === 'admin' || role === 'member' || role === 'guest') &&
+    roles.includes(actorRole) &&
+    !transition.requiresApproval &&
+    !transition.approvedTargetStatusId &&
+    !transition.rejectedTargetStatusId &&
+    isEmptyPolicyCollection(transition.conditions) &&
+    isEmptyPolicyCollection(transition.validators) &&
+    isEmptyPolicyCollection(transition.postActions)
+  );
+}
+
+export type AllowedWorkflowTransition = {
+  id: string;
+  fromStatusId: string;
+  toStatusId: string;
+};
+
+/**
+ * The edges of `workflowId` the actor can move issues along directly in this
+ * project. UI menus use this to offer only legal targets; the server still
+ * re-checks every move through `prepareIssueStatusTransition`. Callers must
+ * already have authorized the actor to read the project and resolved
+ * `workflowId` through the project's organization.
+ */
+export async function listAllowedIssueTransitions(
+  executor: TransitionPolicyExecutor,
+  input: {
+    organizationId: string;
+    projectId: string;
+    workflowId: string;
+    actorUserId: string;
+    transitions: readonly WorkflowTransitionRow[];
+  }
+): Promise<AllowedWorkflowTransition[]> {
+  const actorRole = await resolveTransitionActorRole(executor, input);
+  if (!actorRole) return [];
+  return input.transitions
+    .filter(
+      (transition) =>
+        transition.workflowId === input.workflowId &&
+        isTransitionDirectlyExecutable(transition, actorRole)
+    )
+    .map((transition) => ({
+      id: transition.id,
+      fromStatusId: transition.fromStatusId,
+      toStatusId: transition.toStatusId,
+    }));
+}
+
 /**
  * Canonical, tenant-scoped transition policy gate. The issue row is locked so
  * the returned preparation remains valid until the caller's transaction ends.
@@ -286,70 +433,15 @@ export async function prepareIssueStatusTransition(
   const policyRoles = new Set(['admin', 'member', 'guest']);
   assertRoleList(transition.allowedRoles, policyRoles);
 
-  const [actor] = await tx
-    .select({ id: users.id, isSuperAdmin: users.isSuperAdmin, status: users.status })
-    .from(users)
-    .where(eq(users.id, input.actorUserId))
-    .limit(1);
-  if (!actor || actor.status !== 'active') {
-    throw new WorkflowTransitionError('workflow_transition_actor_forbidden');
-  }
-
-  const isSystemActor = input.actorKind === 'system';
-  let actorRole: WorkflowPolicyRole | null = actor.isSuperAdmin || isSystemActor ? 'admin' : null;
-  let organizationRole: typeof organizationMembers.$inferSelect.role | null = null;
+  const actorRole = await resolveTransitionActorRole(tx, {
+    organizationId: input.organizationId,
+    projectId: input.projectId,
+    actorUserId: input.actorUserId,
+    actorKind: input.actorKind,
+    allowedRoles: transition.allowedRoles,
+  });
   if (!actorRole) {
-    const [membership] = await tx
-      .select({ role: organizationMembers.role })
-      .from(organizationMembers)
-      .where(
-        and(
-          eq(organizationMembers.userId, input.actorUserId),
-          eq(organizationMembers.organizationId, input.organizationId),
-          eq(organizationMembers.status, 'active')
-        )
-      )
-      .limit(1);
-    organizationRole = membership?.role ?? null;
-    actorRole = membership ? policyRoleForOrganizationRole(membership.role) : null;
-  }
-  if (!actorRole || !transition.allowedRoles.includes(actorRole)) {
     throw new WorkflowTransitionError('workflow_transition_actor_forbidden');
-  }
-
-  // The persisted workflow role is an additional policy layer, not a
-  // substitute for project authorization. Human actors must either be an
-  // organization owner/admin or hold canTransitionIssues in this project.
-  // Trusted internal jobs and superadmins are explicit service-level escapes;
-  // they still have to satisfy the transition's persisted `admin` role.
-  if (
-    !actor.isSuperAdmin &&
-    !isSystemActor &&
-    organizationRole !== 'owner' &&
-    organizationRole !== 'admin'
-  ) {
-    const [projectMembership] = await tx
-      .select({
-        role: projectMembers.role,
-        canTransitionIssues: projectMembers.canTransitionIssues,
-      })
-      .from(projectMembers)
-      .where(
-        and(
-          eq(projectMembers.userId, input.actorUserId),
-          eq(projectMembers.projectId, input.projectId)
-        )
-      )
-      .limit(1);
-    if (!projectMembership) {
-      throw new WorkflowTransitionError('workflow_transition_actor_forbidden');
-    }
-    const roleDefaults =
-      ROLE_DEFAULT_PERMISSIONS[projectMembership.role as ProjectRole] ??
-      ROLE_DEFAULT_PERMISSIONS.viewer;
-    if (!permissionValue(projectMembership.canTransitionIssues, roleDefaults.canTransitionIssues)) {
-      throw new WorkflowTransitionError('workflow_transition_actor_forbidden');
-    }
   }
 
   // Conditions, validators and post-actions have no typed execution language

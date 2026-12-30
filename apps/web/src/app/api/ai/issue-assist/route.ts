@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { desc, eq } from 'drizzle-orm';
-import { createAuditLog, db, issueComments, organizations, users } from '@tasknebula/db';
+import { createAuditLog, db, issueComments, organizations, users } from '@orrery/db';
 import { auth } from '@/auth';
 import { aiDisabledResponse, isAiFeatureEnabled } from '@/lib/ai/feature-gate';
 import { AiDraftError, type DraftProvider } from '@/lib/ai/draft-issue';
@@ -24,7 +24,7 @@ const bodySchema = z.object({
   issueId: z.string().min(1),
   action: z.enum(ISSUE_ASSIST_ACTIONS),
   customPrompt: z.string().max(2000).nullable().optional(),
-  provider: z.enum(['native', 'openai', 'anthropic']).optional(),
+  provider: z.enum(['native', 'openai', 'anthropic', 'gemini']).optional(),
 });
 
 async function resolveProviderAndKey(
@@ -43,7 +43,9 @@ async function resolveProviderAndKey(
     (orgSettings as { aiAgents?: unknown })?.aiAgents
   );
   const workspaceDefault: DraftProvider =
-    workspace.provider === 'anthropic' || workspace.provider === 'openai'
+    workspace.provider === 'anthropic' ||
+    workspace.provider === 'openai' ||
+    workspace.provider === 'gemini'
       ? workspace.provider
       : 'native';
   const tryProvider = (p: DraftProvider): string | null => {
@@ -51,7 +53,7 @@ async function resolveProviderAndKey(
     return resolveProviderApiKeyFromSettings(orgSettings, p, platformStore);
   };
   if (requested === 'native') return { provider: 'native', apiKey: null };
-  if (requested === 'openai' || requested === 'anthropic') {
+  if (requested === 'openai' || requested === 'anthropic' || requested === 'gemini') {
     const key = tryProvider(requested);
     if (key) return { provider: requested, apiKey: key };
   }
@@ -59,6 +61,8 @@ async function resolveProviderAndKey(
     const key = tryProvider(workspaceDefault);
     if (key) return { provider: workspaceDefault, apiKey: key };
   }
+  const g = tryProvider('gemini');
+  if (g) return { provider: 'gemini', apiKey: g };
   const a = tryProvider('anthropic');
   if (a) return { provider: 'anthropic', apiKey: a };
   const o = tryProvider('openai');

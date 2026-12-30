@@ -37,7 +37,12 @@ jest.mock('@/lib/workflows/issue-transition-policy', () => ({
     constructor(code: string) {
       super(code);
       this.code = code;
-      this.httpStatus = code === 'workflow_transition_relationship_invalid' ? 400 : 404;
+      this.httpStatus =
+        (
+          jest.requireActual('@/lib/workflows/transition-error-codes') as {
+            WORKFLOW_TRANSITION_ERROR_STATUS: Record<string, number>;
+          }
+        ).WORKFLOW_TRANSITION_ERROR_STATUS[code] ?? 500;
     }
   },
 }));
@@ -47,7 +52,7 @@ jest.mock('@/lib/auth/project-access', () => ({
     resolveProjectCapabilityAccessMock(...args),
 }));
 
-jest.mock('@tasknebula/db', () => {
+jest.mock('@orrery/db', () => {
   const table = (name: string) =>
     new Proxy({ __name: name } as Record<string, string>, {
       get(target, property: string) {
@@ -329,4 +334,85 @@ it('rejects more than 100 issue ids before authorization or mutation', async () 
   expect(response.status).toBe(400);
   expect(mockSelect).not.toHaveBeenCalled();
   expect(mockTransaction).not.toHaveBeenCalled();
+});
+
+it('applies a bulk status change through the two-phase transition policy in one transaction', async () => {
+  allowAsSuperAdmin(['issue-a', 'issue-b']);
+  const tx = transactionSelectQueue([
+    [
+      { issueId: 'issue-a', organizationId: 'org-a', projectId: 'project-a' },
+      { issueId: 'issue-b', organizationId: 'org-a', projectId: 'project-a' },
+    ],
+  ]);
+  mockTransaction.mockImplementationOnce(async (callback) => callback(tx));
+  const before = ['issue-a', 'issue-b'].map((id) => ({
+    id,
+    organizationId: 'org-a',
+    projectId: 'project-a',
+    statusId: 'status-a',
+    sprintId: null,
+  }));
+  mockApplyBulk.mockResolvedValueOnce({
+    before,
+    after: before.map((issue) => ({ ...issue, statusId: 'status-b' })),
+  });
+
+  const response = await POST(
+    request({
+      action: 'update',
+      issueIds: ['issue-a', 'issue-b'],
+      updates: { statusId: 'status-b' },
+    }) as never
+  );
+
+  expect(response.status).toBe(200);
+  expect(mockApplyBulk).toHaveBeenCalledWith(
+    tx,
+    expect.objectContaining({
+      toStatusId: 'status-b',
+      actorUserId: 'user-a',
+      reason: 'user_bulk',
+      issues: [
+        { issueId: 'issue-a', organizationId: 'org-a', projectId: 'project-a' },
+        { issueId: 'issue-b', organizationId: 'org-a', projectId: 'project-a' },
+      ],
+    })
+  );
+  // Status never goes through the unguarded multi-row update.
+  expect(tx.update).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['workflow_transition_not_allowed', 409],
+  ['workflow_transition_actor_forbidden', 403],
+  ['workflow_transition_approval_required', 409],
+  ['workflow_transition_policy_unsupported', 422],
+  ['workflow_transition_conflict', 409],
+])('rolls back the whole batch and returns %s as HTTP %i', async (code, status) => {
+  allowAsSuperAdmin(['issue-a', 'issue-b']);
+  const tx = transactionSelectQueue([
+    [
+      { issueId: 'issue-a', organizationId: 'org-a', projectId: 'project-a' },
+      { issueId: 'issue-b', organizationId: 'org-a', projectId: 'project-a' },
+    ],
+  ]);
+  mockTransaction.mockImplementationOnce(async (callback) => callback(tx));
+  const { WorkflowTransitionError } = jest.requireMock(
+    '@/lib/workflows/issue-transition-policy'
+  ) as { WorkflowTransitionError: new (code: string) => Error };
+  mockApplyBulk.mockRejectedValueOnce(new WorkflowTransitionError(code));
+  const { createAuditLog } = jest.requireMock('@orrery/db') as { createAuditLog: jest.Mock };
+
+  const response = await POST(
+    request({
+      action: 'update',
+      issueIds: ['issue-a', 'issue-b'],
+      updates: { statusId: 'status-b' },
+    }) as never
+  );
+
+  expect(response.status).toBe(status);
+  await expect(response.json()).resolves.toEqual({ error: code, code });
+  expect(tx.update).not.toHaveBeenCalled();
+  expect(createAuditLog).not.toHaveBeenCalled();
 });

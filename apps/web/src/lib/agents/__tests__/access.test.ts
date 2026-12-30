@@ -1,6 +1,6 @@
 /** @jest-environment node */
 
-jest.mock('@tasknebula/db', () => ({
+jest.mock('@orrery/db', () => ({
   db: {},
   organizationMembers: {},
   projectMembers: {},

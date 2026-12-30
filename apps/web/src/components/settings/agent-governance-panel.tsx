@@ -48,9 +48,9 @@ function effectLabelKey(effect: PolicyRule['effect']) {
 }
 
 function effectBadgeClass(effect: PolicyRule['effect']) {
-  if (effect === 'allow') return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
-  if (effect === 'deny') return 'bg-rose-500/10 text-rose-700 dark:text-rose-300';
-  return 'bg-amber-500/10 text-amber-700 dark:text-amber-300';
+  if (effect === 'allow') return 'bg-success-soft text-success';
+  if (effect === 'deny') return 'bg-destructive-soft text-destructive';
+  return 'bg-warning-soft text-warning';
 }
 
 export function AgentGovernancePanel({ organizationId }: { organizationId: string }) {

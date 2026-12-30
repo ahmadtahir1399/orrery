@@ -63,7 +63,7 @@ database dumps, or live URLs.
 The root Compose stack runs Postgres, Redis, the web app, and a small
 approval-effect reconciler. The web image is built from the checkout on every
 `docker compose up` (`pull_policy: build`), so deploying an update is
-`git pull` followed by `docker compose up -d`; `TASKNEBULA_IMAGE` only names
+`git pull` followed by `docker compose up -d`; `ORRERY_IMAGE` only names
 the local tag. The separate `voice` and scheduled-product `cron` profiles are
 opt-in.
 
@@ -164,11 +164,16 @@ For a non-Compose Node deployment:
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm --filter @tasknebula/mcp-server build
+pnpm --filter @orrery/mcp-server build
 pnpm build
 pnpm db:migrate
-pnpm --filter @tasknebula/web start
+pnpm --filter @orrery/web start
 ```
+
+`pnpm build` emits a regular `.next` build for `next start`. Set
+`NEXT_OUTPUT_STANDALONE=1` to also emit `.next/standalone/server.js` (the
+Docker image does); standalone output cannot be produced on Windows because
+its pnpm symlink copy fails with EPERM.
 
 Supply `DATABASE_URL`, auth/app URL, and optional service credentials through
 the process manager. The deployment is responsible for Postgres backups,
@@ -179,6 +184,14 @@ The repository also supports a Next.js/Vercel-style web deployment, but it does
 not provision the Postgres, collaboration, voice, worker, or deployment
 secrets automatically. Validate long-running/streaming behavior against the
 chosen platform limits.
+
+Behind Supabase's transaction pooler (port 6543) the database client never
+pipelines queries (`max_pipeline: 0` in `postgresPoolOptions`,
+`packages/db/src/utils/connection-string.ts`): the pooler never answers a
+query sent down a busy connection. postgres.js needs
+`patches/postgres@3.4.7.patch` for that setting to keep transactions working;
+`pnpm --filter @orrery/db test:integration:no-pipelining` verifies both
+against a real database or pooler (`TEST_DATABASE_URL`, read-only).
 
 ## Database safety
 

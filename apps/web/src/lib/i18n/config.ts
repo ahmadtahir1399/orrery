@@ -1,5 +1,5 @@
 /**
- * Central i18n configuration for TaskNebula.
+ * Central i18n configuration for Orrery.
  *
  * 30 locales ship out of the box. English (`en`) is the default and the
  * source catalog; every other `messages/<locale>.json` is translated from it.
@@ -52,7 +52,7 @@ export const defaultLocale: Locale = 'en';
 export const rtlLocales: readonly string[] = ['ar', 'he', 'fa', 'ur'];
 
 /** Cookie used by the language switcher and middleware to persist a choice. */
-export const LOCALE_COOKIE = 'tasknebula-locale';
+export const LOCALE_COOKIE = 'orrery-locale';
 
 export function isSupportedLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (locales as readonly string[]).includes(value);

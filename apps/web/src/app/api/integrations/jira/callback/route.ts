@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import { db, integrationConnections } from '@tasknebula/db';
+import { db, integrationConnections } from '@orrery/db';
 import {
   JIRA_PROVIDER,
   JIRA_SCOPES,
@@ -45,6 +45,7 @@ function redirectToSettings(message?: { status: 'connected' | 'error'; reason?: 
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.AUTH_URL ||
     process.env.NEXTAUTH_URL ||
+    process.env.APP_URL ||
     'http://localhost:3000';
   const url = new URL('/settings/integrations', base);
   if (message) {

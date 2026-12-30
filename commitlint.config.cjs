@@ -1,5 +1,5 @@
 /**
- * Commitlint configuration for TaskNebula.
+ * Commitlint configuration for Orrery.
  *
  * Extends @commitlint/config-conventional and customizes the type-enum
  * to include repo-specific types (`infra`, `ai`, `integrations`) used
@@ -24,7 +24,7 @@ module.exports = {
         'ci',
         'chore',
         'revert',
-        // TaskNebula-specific types
+        // Orrery-specific types
         'infra',
         'ai',
         'integrations',

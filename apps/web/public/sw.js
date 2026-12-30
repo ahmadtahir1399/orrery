@@ -1,6 +1,6 @@
-// Service Worker for TaskNebula PWA
-const CACHE_NAME = 'tasknebula-offline-v3';
-const RUNTIME_CACHE = 'tasknebula-static-v3';
+// Service Worker for the Orrery PWA
+const CACHE_NAME = 'orrery-offline-v3';
+const RUNTIME_CACHE = 'orrery-static-v3';
 
 // Assets to cache on install
 const PRECACHE_URLS = ['/offline', '/manifest.json'];
@@ -40,10 +40,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter(
-            (name) =>
-              name.startsWith('tasknebula-') && name !== CACHE_NAME && name !== RUNTIME_CACHE
-          )
+          .filter((name) => name !== CACHE_NAME && name !== RUNTIME_CACHE)
           .map((name) => caches.delete(name))
       );
     })
@@ -123,7 +120,7 @@ self.addEventListener('fetch', (event) => {
 // Push notification event
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};
-  const title = data.title || 'TaskNebula';
+  const title = data.title || 'Orrery';
   const options = {
     body: data.body || 'You have a new notification',
     icon: '/icon.svg',

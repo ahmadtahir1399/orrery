@@ -44,7 +44,10 @@
     "audit_logs": "Одитни записи",
     "system": "Система",
     "updates": "Актуализации",
-    "ai_transparency": "AI прозрачност"
+    "ai_transparency": "AI прозрачност",
+    "all_projects": "Всички проекти",
+    "initiatives": "Инициативи",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Създаване на задача",
@@ -410,6 +413,9 @@
       "openInNewTab": "Отвори в нов раздел",
       "more": "Още действия",
       "duplicate": "Дублиране",
+      "duplicateTitle": "{title} (копие)",
+      "duplicated": "Създадено {key}",
+      "duplicateFailed": "Неуспешно дублиране на задачата",
       "archive": "Архивиране",
       "delete": "Изтриване",
       "deleteConfirm": "Изтриване на тази задача? Това не може да бъде отменено.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Виж Docker тага",
     "published": "Публикувана на {date}",
     "lastChecked": "Последна проверка {time}",
-    "checksDisabledHint": "Проверките за актуализации са изключени. Задайте TASKNEBULA_ENABLE_UPDATE_CHECK=true, за да виждате новите издания тук.",
+    "checksDisabledHint": "Проверките за актуализации са изключени. Задайте ORRERY_ENABLE_UPDATE_CHECK=true, за да виждате новите издания тук.",
     "notCheckedHint": "Все още няма информация за издания. Стартирайте проверка, за да сравните с най-новото публикувано издание.",
     "releaseNotes": "Бележки към изданието",
     "viewRelease": "Преглед на изданието в GitHub",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Премахни маркировката",
     "copyMarkdown": "Копирай като Markdown",
     "copied": "Копирано в клипборда",
-    "comingSoon": "Очаквайте скоро",
-    "flagFailed": "Маркировката не можа да бъде обновена"
+    "comingSoon": "Очаквайте скоро"
   },
   "issueHeaderExtra": {
     "flagged": "Маркирана",
@@ -713,7 +718,10 @@
         "voiceRoom": "Гласова стая"
       },
       "live": "на живо",
-      "offline": "офлайн"
+      "offline": "офлайн",
+      "callControls": "Контроли на разговора",
+      "openCall": "Отвори {room}",
+      "muteShortcut": "{shortcut} за заглушаване или включване"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "Все още няма споменавания",
           "hint": "Когато колеги ви @споменат или коментират, те се появяват тук."
         }
-      }
+      },
+      "mute_sounds": "Заглуши звуците на известията",
+      "unmute_sounds": "Включи звуците на известията"
     },
     "filter": {
       "search_placeholder": "Търсене на известия…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "Отложено",
         "snooze_description": "Отложи до утре (заместител на бекенда)."
       }
+    },
+    "realtime": {
+      "someone": "Някой",
+      "mentionTitle": "{name} ви спомена",
+      "mentionTitleIn": "{name} ви спомена в {place}",
+      "mentionFallbackBody": "Отворете разговора, за да отговорите.",
+      "open": "Отвори",
+      "callStartedTitle": "{name} започна разговор в {place}",
+      "callStartedBody": "{project} · Присъединете се, за да говорите на живо.",
+      "joinCall": "Присъедини се"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} избрани",
+      "select_issue": "Избери {key}",
+      "clear_selection": "Изчисти избора",
       "update": "Обнови",
       "change_status": "Промени състоянието",
       "change_priority": "Промени приоритета",
@@ -1463,7 +1485,9 @@
     "log_work": "Отчети работа",
     "add_log_work": "+ Отчети работа",
     "no_work_logged": "Все още няма отчетена работа.",
-    "anon_user_name": "Вие"
+    "anon_user_name": "Вие",
+    "status_transition_not_allowed": "Работният процес на този проект не позволява преминаване към този статус от текущия",
+    "status_transition_not_allowed_short": "Не е разрешено"
   },
   "kanban": {
     "loadFailed": "Задачите не можаха да бъдат заредени",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "Тук още няма задачи",
       "emptyBody": "Пуснете работа в <strong>{name}</strong> или създайте задача.",
       "newIssue": "Нова задача",
-      "generateWithAi": "Генерирай с AI"
+      "generateWithAi": "Генерирай с AI",
+      "dropNotAllowed": "Не е разрешено от работния процес"
     },
     "card": {
       "urgentPriority": "Спешен приоритет",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Организацията е създадена",
     "org_created_description": "{name} беше създадена успешно.",
     "org_create_error_title": "Организацията не можа да бъде създадена",
+    "org_create_error_description": "Нещо се обърка. Опитайте отново.",
+    "org_slug_taken": "Този URL идентификатор вече е зает. Опитайте друг.",
+    "org_create_limit": "Достигнахте максималния брой организации, които можете да притежавате.",
+    "org_create_disabled": "Създаването на организации е изключено на този сървър. Поискайте покана от администратор.",
     "org_switch_aria": "Смяна на организация",
     "org_select": "Изберете организация",
     "org_none": "Няма организации",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Очаквайте скоро",
       "connect": "Свържи",
       "connect_jira": "Свържи Jira",
+      "connect_slack": "Свържи Slack",
+      "slack_workspace": "Работно пространство: {label}",
+      "slack_disconnect_confirm": "Да се прекъсне ли връзката на Slack с това работно пространство?",
+      "slack_not_configured": "Не е настроено на този сървър. Администратор на платформата може да добави данни за Slack в Администрация → Интеграции.",
+      "jira_not_configured": "Не е настроено на този сървър. Администратор на платформата може да добави данни за Jira в Администрация → Интеграции.",
       "connect_github": "Свържи GitHub",
       "connect_sentry": "Свържи Sentry",
       "disconnect": "Прекъсни връзката",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Настройките на webhook-а бяха запазени успешно.",
       "created_toast_desc": "Webhook-ът е създаден успешно.",
       "save_failed_title": "Запазването е неуспешно",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "През тези часове няма да изпращаме имейли. Поддържа нощни диапазони като 22:00–08:00.",
       "working": "Обработка…",
       "save_changes": "Запази промените",
-      "skeleton_loading": "Зареждане на настройките за известия..."
+      "skeleton_loading": "Зареждане на настройките за известия...",
+      "alerts_heading": "Звукови и настолни сигнали",
+      "alerts_desc": "Тези настройки важат само за този браузър и се запазват веднага.",
+      "alerts_sound_title": "Звуци на известията",
+      "alerts_sound_desc": "Възпроизвеждане на сигнал, когато някой ви спомене.",
+      "alerts_test_sound": "Тест на звука",
+      "alerts_chat_title": "Звуци за съобщения в чата",
+      "alerts_chat_desc": "Тих сигнал за нови съобщения в отворения чат на проекта.",
+      "alerts_volume_title": "Сила на звука",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "Настолни известия",
+      "alerts_desktop_desc": "Показване на системни известия, докато Orrery е във фонов режим.",
+      "alerts_desktop_denied": "Известията са блокирани за този сайт. Разрешете ги в настройките на сайта в браузъра и опитайте отново.",
+      "alerts_desktop_unsupported": "Този браузър не поддържа настолни известия.",
+      "alerts_desktop_test_title": "Настолните известия са включени",
+      "alerts_desktop_test_body": "Тук ще виждате споменаванията, докато Orrery е във фонов режим.",
+      "alerts_call_title": "Сигнали за входящи разговори",
+      "alerts_call_desc": "Звънене и покана за присъединяване, когато колега започне разговор в стая, до която имате достъп.",
+      "alerts_call_sounds_title": "Звуци при влизане и излизане от разговора",
+      "alerts_call_sounds_desc": "Тих сигнал, когато някой влезе или излезе от разговора ви.",
+      "alerts_test_call_sound": "Тест на звука за разговор"
     },
     "appearance": {
       "load_failed": "Настройките за външен вид не можаха да бъдат заредени",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Тъмен",
       "mode_system": "Системен",
       "palette_kicker": "Палитра",
-      "color_theme_heading": "Цветова тема",
-      "color_theme_desc": "Основен нюанс, използван за интерактивни и фирмени акценти.",
-      "accent_label": "Акцент",
-      "color_theme_sr": "Избор на цветова тема",
       "appearance_kicker": "Външен вид",
       "visual_style_heading": "Визуален стил",
       "visual_style_desc": "Цялостно третиране на повърхностите в работното пространство.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Компактен геометричен шрифт от предишни версии.",
       "font_sample": "Aa",
-      "theme_default": "Синьо",
-      "theme_ocean": "Синьо-зелено",
-      "theme_forest": "Зелено",
-      "theme_sunset": "Оранжево",
-      "theme_purple": "Лилаво",
-      "theme_rose": "Розово",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Персонализиране на темата",
+      "themes_desc": "Изберете една тема за светъл режим и една за тъмен. Цветовият режим определя коя се показва.",
+      "light_themes_heading": "Светли теми",
+      "dark_themes_heading": "Тъмни теми",
+      "themes_on_screen": "На екрана",
+      "switch_to_light": "Превключване към светъл режим",
+      "switch_to_dark": "Превключване към тъмен режим",
+      "style_modern_desc": "Непрозрачни многослойни повърхности с мека дълбочина.",
+      "style_glass_desc": "Полупрозрачни размити повърхности над фонова светлина.",
+      "style_minimal_desc": "Плоски повърхности с по-остри ъгли.",
+      "animations_desc": "Движение в интерфейса и плавна смяна на темите.",
+      "gradients_desc": "Мек фонов цвят зад работното пространство.",
+      "theme_name_orrery_light": "Orrery светла",
+      "theme_name_porcelain": "Порцелан",
+      "theme_name_linen": "Лен",
+      "theme_name_sage": "Салвия",
+      "theme_name_lavender": "Лавандула",
+      "theme_name_blush": "Руменина",
+      "theme_name_glacier": "Ледник",
+      "theme_name_dune": "Дюна",
+      "theme_name_slate": "Шисти",
+      "theme_name_plum": "Слива",
+      "theme_name_orrery_dark": "Orrery тъмна",
+      "theme_name_midnight": "Полунощ",
+      "theme_name_obsidian": "Обсидиан",
+      "theme_name_carbon": "Карбон",
+      "theme_name_ember": "Жарава",
+      "theme_name_fjord": "Фиорд",
+      "theme_name_evergreen": "Вечнозелена",
+      "theme_name_nebula": "Мъглявина",
+      "theme_name_merlot": "Мерло",
+      "theme_name_abyss": "Бездна"
     },
     "orgComms": {
       "toggle_enabled_label": "Включи модула",
@@ -2218,6 +2294,8 @@
       "intro": "Изберете доставчик и ще попълним подходящ модел автоматично. Поставете API ключа си (или оставете празно, за да използвате стойността по подразбиране на платформата). Едно кликване — готово. Може да настроите фино по-долу.",
       "provider_label": "Доставчик",
       "provider_native": "Orrery native (без LLM)",
+      "provider_gemini": "Google Gemini (безплатно)",
+      "gemini_catalog": "Модели Gemini",
       "model_label": "Модел",
       "manage_profiles": "Управление на запазените профили",
       "select_model": "Изберете модел",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Доставчик",
       "provider_native": "Orrery native",
+      "provider_gemini": "Google Gemini (безплатно)",
       "provider_custom": "Персонализиран адаптер",
       "quick_picks": "Бързи избори за текущ модел",
       "custom_model_id": "Персонализиран ID на модел",
@@ -2726,6 +2805,10 @@
         "selectPage": "Изберете страница от страничната лента, за да започнете.",
         "noPages": "Все още няма страници в това пространство.",
         "readOnly": "Пространство само за четене"
+      },
+      "accessDenied": {
+        "title": "Нямате достъп до документите на това работно пространство",
+        "description": "Помолете администратор на пространството да ви добави или превключете към пространство, в което членувате."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Все още няма шаблони",
+    "no_templates_yet_hint": "Създайте шаблон, за да използвате повторно работни елементи, проекти и страници.",
+    "no_templates_yet_hint_member": "Помолете администратор на работното пространство да добави шаблони."
   },
   "projectConfig": {
     "loading": "Зареждане…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "Обновено {date}",
       "hint": {
         "openai": "Използва се, когато работно пространство не е въвело собствен OpenAI ключ. Започва с sk-…",
-        "anthropic": "Използва се, когато работно пространство не е въвело собствен Anthropic ключ. Започва с sk-ant-…"
+        "anthropic": "Използва се, когато работно пространство не е въвело собствен Anthropic ключ. Започва с sk-ant-…",
+        "gemini": "Безплатен ключ от Google AI Studio, използван от всяко работно пространство без собствен ключ. Започва с AIza…"
       },
       "saveFailedDescription": "Идентификационните данни не можаха да бъдат запазени. Моля, опитайте отново.",
       "removeFailedDescription": "Идентификационните данни не можаха да бъдат премахнати. Моля, опитайте отново.",
@@ -3930,7 +4017,7 @@
         "testSent": "Тестовият имейл е изпратен",
         "testSentDescription": "Доставен до {recipient} чрез {source} конфигурация.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Хост",
         "port": "Порт",
         "username": "Потребителско име",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3 таен ключ",
         "s3SecretKeyStored": "S3 таен ключ (съхранен: {preview})",
         "s3SecretPlaceholder": "S3 тайна",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Персонализирана крайна точка за S3",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Анонимен",
     "initiative_detail_blockers_label": "Пречки:",
     "initiative_detail_next_label": "Следва:",
-    "initiative_detail_error_load": "Инициативата не можа да се зареди."
+    "initiative_detail_error_load": "Инициативата не можа да се зареди.",
+    "initiative_form_edit_title": "Редактиране на инициатива",
+    "initiative_form_dialog_description": "Групирайте свързани проекти в един работен поток. Напредъкът се обобщава от всеки свързан проект.",
+    "initiative_form_target_date": "Целева дата",
+    "initiative_form_parent": "Родителска инициатива",
+    "initiative_form_parent_none": "Няма (най-горно ниво)",
+    "initiative_form_parent_hint": "Вложете тази инициатива в друга, до 5 нива дълбочина.",
+    "initiative_form_projects": "Проекти",
+    "initiative_form_projects_hint": "Напредъкът се обобщава от задачите в тези проекти.",
+    "initiative_form_projects_empty": "В това работно пространство все още няма проекти.",
+    "initiative_form_projects_create": "Създайте проект",
+    "initiative_form_save": "Запази промените",
+    "initiative_form_saving": "Запазване...",
+    "initiative_form_saved_title": "Инициативата е обновена",
+    "initiative_form_saved_description": "Промените ви са запазени.",
+    "initiative_form_error_depth": "Инициативите могат да се влагат най-много на 5 нива.",
+    "initiative_form_error_name_taken": "В това работно пространство вече има инициатива с това име.",
+    "initiative_form_error_cycle": "Инициатива не може да бъде преместена под своя подинициатива.",
+    "initiative_detail_edit": "Редактиране",
+    "initiative_detail_delete": "Изтрий инициативата",
+    "initiative_detail_delete_title": "Да се изтрие ли тази инициатива?",
+    "initiative_detail_delete_description": "„{name}“ и нейните актуализации на статуса ще бъдат изтрити окончателно. Свързаните проекти не се засягат.",
+    "initiative_detail_delete_has_children": "Първо преместете или изтрийте подинициативите ѝ.",
+    "initiative_detail_deleted_title": "Инициативата е изтрита",
+    "initiative_detail_target": "Цел: {date}",
+    "initiative_detail_no_target": "Няма целева дата",
+    "initiative_detail_parent": "Част от",
+    "initiative_detail_manage_projects": "Управление",
+    "initiative_detail_link_projects": "Свържи проекти",
+    "initiative_detail_add_sub_initiative": "Добави подинициатива",
+    "initiative_detail_no_sub_initiatives": "Все още няма подинициативи."
   },
   "pagesProjectTabs": {
     "modules": {
@@ -4685,7 +4802,6 @@
     "issueLabel": "{count, plural, one {задача} other {задачи}}",
     "sprintLabel": "{count, plural, one {спринт} other {спринта}}",
     "dialogDescription": "Проектите наследяват текущата организация и по избор могат да се намират в екипно пространство.",
-    "closeDialog": "Затвори диалога",
     "projectName": "Име на проекта",
     "projectNamePlaceholder": "Моят страхотен проект",
     "projectKey": "Ключ на проекта",
@@ -5062,6 +5178,10 @@
       "body": "Изпратихме ви линк за потвърждение. Кликнете върху него, за да потвърдите имейл адреса си и да продължите. Линкът изтича след 24 часа.",
       "didntGet": "Не получихте имейла? Проверете папката със спам или изпратете отново.",
       "backToSignIn": "Обратно към входа"
+    },
+    "signOut": {
+      "title": "Излизане от профила",
+      "description": "След малко ще бъдете пренасочени към страницата за вход."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Войти",
           "createWorkspace": "Создать workspace"
         },
-        "copyright": "© {year} Orrery. Всички права запазени.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear и Plane являются товарными знаками их владельцев."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Свържете се с Atlassian имейл + API токен. Спринтове и прикачени файлове все още не се поддържат."
+          "description": "Използва свързания сайт на Jira или имейл и API токен на Atlassian. Импортира типове задачи, коментари, спринтове и прикачени файлове."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Изберете проект",
       "noProjectsAvailable": "Създайте проект, преди да стартирате импортиране.",
       "noPreviewRows": "В този източник не бяха намерени записи за импортиране.",
-      "networkError": "Мрежова грешка. Моля, опитайте отново."
+      "networkError": "Мрежова грешка. Моля, опитайте отново.",
+      "jiraUseConnection": "Използване на свързания сайт на Jira ({site})",
+      "jiraUseConnectionHint": "Импортира чрез акаунта в Jira, свързан в Настройки → Интеграции. Не е нужен API токен.",
+      "errors": {
+        "invalid_request": "Заявката за импорт е непълна. Презаредете страницата и опитайте отново.",
+        "forbidden": "Нямате разрешение за импорт в това работно пространство или проект.",
+        "project_not_found": "Целевият проект вече не съществува.",
+        "unknown_source": "Този източник за импорт не се поддържа.",
+        "jira_not_connected": "Jira не е свързан. Свържете го от настройките за интеграции или използвайте API токен.",
+        "jira_connection_invalid": "Връзката с Jira е непълна. Свържете Jira отново от настройките за интеграции.",
+        "jira_session_expired": "Сесията на Jira изтече. Свържете Jira отново от настройките за интеграции.",
+        "jira_settings_permission": "Само администраторите на работното пространство могат да импортират чрез свързания сайт на Jira.",
+        "jira_credentials_missing": "Въведете сайта на Atlassian, имейла и API токена.",
+        "jira_auth_failed": "Jira отхвърли идентификационните данни. Проверете имейла и API токена или свържете Jira отново.",
+        "jira_forbidden": "Акаунтът в Jira няма достъп до тези проекти.",
+        "jira_site_not_found": "Този сайт на Jira не е намерен. Проверете адреса.",
+        "jira_query_invalid": "Jira отхвърли търсенето. Проверете JQL заявката.",
+        "jira_rate_limited": "Jira ограничава заявките. Опитайте отново след няколко минути.",
+        "jira_unavailable": "Jira в момента не е достъпен. Опитайте отново по-късно.",
+        "jira_too_many_issues": "Съвпадат над 20 000 задачи. Стеснете JQL заявката.",
+        "source_request_failed": "Източникът отхвърли заявката. Проверете идентификационните данни и опитайте отново."
+      }
     },
     "members": {
       "kicker": "Достъп",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "редактирано преди {count}ч",
     "editedDaysAgo": "редактирано преди {count}д",
     "keyboardShortcuts": "Клавишни комбинации",
-    "keyboardShortcutsDescription": "Движете се по-бързо в taskNebula с тези клавишни комбинации."
+    "keyboardShortcutsDescription": "Движете се по-бързо в Orrery с тези клавишни комбинации."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Изпращане…",
         "edited": "редактирано",
         "delete": "Изтрий",
-        "messageDeleted": "Съобщението е изтрито"
+        "messageDeleted": "Съобщението е изтрито",
+        "edit": "Редактиране",
+        "editLabel": "Редактиране на съобщението",
+        "editHint": "Enter за запазване · Esc за отказ",
+        "save": "Запази",
+        "editFailed": "Съобщението не можа да бъде редактирано",
+        "actions": "Действия със съобщението",
+        "react": "Реагирай с {emoji}"
       },
       "moderation": {
         "deletedCleared": "Изтритите съобщения са изчистени",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter за изпращане · Shift+Enter за нов ред · @ за споменаване",
+      "newMessages": "{count, plural, one {# ново съобщение} other {# нови съобщения}}",
+      "typing": {
+        "someone": "Някой",
+        "one": "{name} пише…",
+        "two": "{first} и {second} пишат…",
+        "many": "Няколко души пишат…"
+      },
+      "mentions": {
+        "listLabel": "Споменете колега",
+        "noMatches": "Няма съвпадащи колеги"
+      },
+      "day": {
+        "today": "Днес",
+        "yesterday": "Вчера"
+      },
+      "notify": {
+        "newMessageIn": "Ново съобщение в {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {Изпрати прикачен файл} other {Изпрати # прикачени файла}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Задачата не можа да бъде обновена"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Създайте своята организация",
+    "description": "Организацията съдържа вашите проекти, задачи и екип. Създайте такава, за да започнете. Ще бъдете неин собственик и ще можете да каните колеги.",
+    "create_button": "Създай организация",
+    "invite_hint": "Присъединявате се към съществуващ екип? Помолете администратора му да ви изпрати покана."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Тази задача вече не съществува или нямате достъп до нея",
+    "workflowNotFound": "Този проект няма работен процес за промяна на състоянието",
+    "statusInvalid": "Това състояние не е част от работния процес на проекта",
+    "notAllowed": "Работният процес на проекта не позволява тази промяна на състоянието",
+    "actorForbidden": "Нямате права да направите тази промяна на състоянието",
+    "approvalRequired": "Тази промяна на състоянието изисква одобрение, преди да бъде приложена",
+    "policyInvalid": "Този преход в работния процес е конфигуриран неправилно. Помолете администратор да го поправи.",
+    "policyUnsupported": "Този преход използва правила, които все още не могат да се прилагат",
+    "relationshipInvalid": "Избраният изпълнител или спринт не принадлежи към този проект",
+    "conflict": "Задачата е променена междувременно. Опреснете и опитайте отново."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Вашият асистент за проекти",
+    "openButton": "Попитайте Orrey",
+    "openFullPage": "Отвори на цяла страница",
+    "emptyState": "Поискайте преглед на проектите си или ми кажете коя задача да създам или променя.",
+    "placeholder": "Съобщение до Orrey…",
+    "send": "Изпрати",
+    "thinking": "Мисля…",
+    "errorGeneric": "Нещо се обърка. Опитайте отново.",
+    "rateLimited": "Изпращате съобщения твърде бързо. Изчакайте малко и опитайте отново.",
+    "budgetExhausted": "AI бюджетът на това работно пространство е изчерпан засега. Добавете собствен ключ, за да продължите.",
+    "newChat": "Нов чат",
+    "conversations": "Чатове",
+    "noConversations": "Все още няма чатове.",
+    "untitledChat": "Чат без заглавие",
+    "suggestionOverview": "Дай ми преглед на всички проекти",
+    "suggestionMine": "Какво е възложено на мен?",
+    "suggestionUnassigned": "Кои задачи не са възложени?",
+    "freeRemaining": "Оставащи безплатни съобщения: {remaining}/{limit}",
+    "freeResets": "Нулира се {time}",
+    "freeLimitTitle": "Използвахте безплатните си съобщения",
+    "freeLimitBody": "Добавете собствен AI ключ, за да чатите без ограничения, или изчакайте безплатните съобщения да се нулират.",
+    "noKeyTitle": "Orrey все още не е свързан с AI доставчик",
+    "noKeyBody": "Добавете собствен AI ключ, за да започнете да чатите.",
+    "addKey": "Добавете ключ",
+    "usingOwnKey": "Използва вашия ключ за {provider}",
+    "usingWorkspaceKey": "Използва ключа за {provider} на работното пространство",
+    "providerError": "AI доставчикът не е достъпен. Опитайте отново след малко.",
+    "providerAuthError": "AI доставчикът отхвърли ключа. Проверете го в Модел и ключ.",
+    "providerBusy": "AI доставчикът е зает в момента. Опитайте отново след малко.",
+    "settingsButton": "Модел и ключ",
+    "settingsTitle": "Модел и API ключ",
+    "settingsDescription": "Използвайте собствен ключ за неограничени чатове. Съхранява се криптиран и никога не се показва отново след запазване.",
+    "provider": "Доставчик",
+    "model": "Модел",
+    "modelHint": "Изберете предложение или въведете всеки модел, който ключът ви може да използва.",
+    "apiKey": "API ключ",
+    "apiKeyKeepHint": "Оставете празно, за да запазите записания ключ ({preview}).",
+    "getKey": "Вземете ключ",
+    "save": "Запази",
+    "removeKey": "Премахни моя ключ",
+    "saved": "Настройките на Orrey са запазени",
+    "removed": "Ключът ви беше премахнат",
+    "saveFailed": "Запазването не бе успешно. Опитайте отново.",
+    "keyRequired": "Въведете API ключ за този доставчик.",
+    "actionCreate": "Създай задача",
+    "actionUpdate": "Обнови задача",
+    "actionAssign": "Възложи задача",
+    "actionTransition": "Смени статуса",
+    "actionComment": "Добави коментар",
+    "confirm": "Потвърди",
+    "cancel": "Отказ",
+    "actionDone": "Готово",
+    "actionDoneKey": "Готово · {key}",
+    "actionCancelled": "Отменено",
+    "actionFailed": "Промяната не можа да бъде изпълнена",
+    "fieldProject": "Проект",
+    "fieldTitle": "Заглавие",
+    "fieldPriority": "Приоритет",
+    "fieldAssignee": "Отговорник",
+    "fieldStatus": "Статус",
+    "fieldIssue": "Задача",
+    "fieldComment": "Коментар",
+    "fieldDescription": "Описание",
+    "unassigned": "Невъзложена",
+    "notAllowedForRole": "Част от тази заявка не е разрешена за вашата роля.",
+    "priority": {
+      "critical": "Критичен",
+      "high": "Висок",
+      "medium": "Среден",
+      "low": "Нисък",
+      "none": "Няма"
+    }
   }
 }

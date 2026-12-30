@@ -20,6 +20,8 @@ interface KanbanColumnProps {
   projectId: string;
   statusId?: string;
   issueIds?: string[];
+  /** True while a card is dragged that the workflow cannot move here. */
+  dropDisabled?: boolean;
   children: React.ReactNode;
 }
 
@@ -29,12 +31,14 @@ export function KanbanColumn({
   projectId,
   statusId = column.id,
   issueIds = [],
+  dropDisabled = false,
   children,
 }: KanbanColumnProps) {
   const t = useTranslations('kanban');
   const { setNodeRef, isOver } = useDroppable({
     id: column.id,
     data: { type: 'column', statusId, category: column.category },
+    disabled: dropDisabled,
   });
   const [createModalOpen, setCreateModalOpen] = useState(false);
 
@@ -44,8 +48,11 @@ export function KanbanColumn({
         ref={setNodeRef}
         className={cn(
           'kanban-column group flex h-full min-h-[28rem] w-[calc(100vw-1.5rem)] max-w-72 shrink-0 touch-manipulation flex-col overflow-hidden sm:w-72',
-          isOver && 'kanban-column-drop-active'
+          isOver && !dropDisabled && 'kanban-column-drop-active',
+          dropDisabled && 'opacity-50 transition-opacity duration-150'
         )}
+        aria-disabled={dropDisabled || undefined}
+        data-drop-disabled={dropDisabled ? 'true' : undefined}
       >
         {/* Header: name + count + add */}
         <div className="kanban-column-header border-border/70 bg-surface/80 flex min-h-10 items-center justify-between gap-2 border-b px-3 py-1.5">
@@ -54,6 +61,11 @@ export function KanbanColumn({
               {column.name}
             </h3>
             <span className="chip tabular-nums">{issueCount}</span>
+            {dropDisabled ? (
+              <span className="text-muted-foreground truncate text-[11px]">
+                {t('column.dropNotAllowed')}
+              </span>
+            ) : null}
           </div>
 
           <Button

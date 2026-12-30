@@ -303,6 +303,14 @@ export function TemplatesGrid({
           <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
           {t('loading_templates')}
         </div>
+      ) : allCards.length === 0 ? (
+        // Nothing exists yet — "try a different search" made no sense here.
+        <div className="border-border bg-card/50 flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
+          <p className="text-foreground text-sm font-medium">{t('no_templates_yet')}</p>
+          <p className="text-muted-foreground mt-1 text-xs">
+            {canAdminister ? t('no_templates_yet_hint') : t('no_templates_yet_hint_member')}
+          </p>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="border-border bg-card/50 flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
           <p className="text-foreground text-sm font-medium">{t('no_templates_match')}</p>

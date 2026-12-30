@@ -40,7 +40,7 @@ jest.mock('nodemailer', () => ({
     })),
   },
 }));
-jest.mock('@tasknebula/db', () => ({
+jest.mock('@orrery/db', () => ({
   sendWithResend: (message: Record<string, unknown>) => {
     auditEvents.push('send');
     return sendWithResendMock(message);

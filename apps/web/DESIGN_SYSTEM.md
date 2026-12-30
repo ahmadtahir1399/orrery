@@ -1,8 +1,8 @@
-# TaskNebula Design System
+# Orrery Design System
 
 **Verified:** 2026-09-17
 
-This is the implementation contract for TaskNebula's web UI. Read
+This is the implementation contract for Orrery's web UI. Read
 [`DESIGN.md`](DESIGN.md) first: it owns product intent, page archetypes, flow
 evidence, and acceptance. This document owns reusable visual and interaction
 decisions.
@@ -23,14 +23,16 @@ wins silently.
 
 ## Core language
 
-The public product name is **Orrery**; code, packages, storage keys, and these
-documents keep the `TaskNebula` identifiers.
+The product name is **Orrery**; code, packages, and storage keys use `orrery`.
 
-The Workbench is calm and precise: white cards on a near-white neutral canvas,
-near-black ink, and one emerald green for action. Dark mode is a neutral
-near-black (`#1c1c1c` canvas), never navy or pure black. At the owner's
-direction the palette follows Supabase's public design language; only the
-color and type approach is borrowed, never its assets, logos, icons, or copy.
+The Workbench is calm and precise. Its **default** palettes (Orrery Light and
+Orrery Dark) are white cards on a near-white neutral canvas, near-black ink,
+and one emerald green for action; dark mode is a neutral near-black
+(`#1c1c1c` canvas). At the owner's direction the defaults follow Supabase's
+public design language; only the color and type approach is borrowed, never
+its assets, logos, icons, or copy. Users can choose any of twenty palettes
+(see [Themes](#themes)); everything below describes intent that holds for all
+of them, with the default values given as examples.
 
 - Typography and spacing establish hierarchy before color or shadow.
 - One primary emerald (`#3ecf8e`) communicates action. It is a **fill** color:
@@ -40,16 +42,68 @@ color and type approach is borrowed, never its assets, logos, icons, or copy.
   `--primary-emphasis`, and `ring-primary` to `--primary-ring`. Never set
   emerald text on a light surface with an arbitrary value.
 - Semantic color communicates real state, priority, risk, or category. Every
-  text pairing in `globals.css` is checked against WCAG AA (4.5:1) in light
-  and dark mode.
+  text pairing in every palette is checked against WCAG AA (4.5:1; 3:1 for
+  rings and emphasized borders) by `src/lib/theme/__tests__/palettes.test.ts`.
 - No decorative "AI" palettes: no blue-to-violet gradients, neon accents, or
   glow. The logo mark is flat: an emerald check and orbit on a near-black tile.
 - Navigation recedes; work, ownership, provenance, and the next handoff lead.
 - Use fewer surfaces and borders. Avoid nested generic cards.
 - Dark mode and keyboard behavior are first-class.
 - Gradients, glass, dot grids, glows, and ornamental icon tiles are not product
-  decoration. The public landing has a bounded exception documented under
+  decoration in components. Ambient light and glass exist only as the
+  user-chosen visual styles under [Themes](#themes), applied globally from
+  `<html>`; the public landing has a bounded exception documented under
   [Public landing](#public-landing-landing-dark).
+
+## Themes
+
+Appearance is two independent preferences:
+
+1. **Color mode** — light, dark, or system (next-themes, the `dark` class on
+   `<html>`, stored as `orrery-color-mode`).
+2. **Palettes and style** — one light palette, one dark palette, a visual
+   style, font, motion, and ambient gradients (persisted Zustand store
+   `orrery-theme`, synced to `user_appearance_settings`, written to
+   `<html data-light-theme data-dark-theme data-visual data-animations
+data-gradients>`).
+
+The color mode decides which palette is on screen. Switching is a class or
+attribute change — instant, no reload — and Settings crossfades it with the
+View Transitions API (reduced motion and the animations switch make it
+instant). An inline script in the root layout applies the stored attributes
+before first paint.
+
+**Palettes.** `src/lib/theme/palettes.ts` is the single source of truth: ten
+light palettes (Orrery Light, Porcelain, Linen, Sage, Lavender, Blush, Glacier,
+Dune, Slate, Plum) and ten dark (Orrery Dark, Midnight, Obsidian, Carbon,
+Ember, Fjord, Evergreen, Nebula, Merlot, Abyss). Each is built from a few seeds
+(neutral tint, action fill, secondary accent, rail) and the builder derives the
+full surface ladder and repairs every text pairing to AA. Never edit
+`src/app/themes.generated.css` by hand; change the seeds and run
+`pnpm --filter @orrery/web themes:gen`. The palette contract test fails
+when the file drifts or a pairing drops below its floor.
+
+Palette selectors are zero-specificity (`:where()`), so the visual styles and
+`[data-theme-scope]` can override them. `[data-theme-scope="<id>"]` paints a
+subtree with any palette regardless of mode; Settings uses it for live,
+token-accurate previews.
+
+**Visual styles** (`data-visual`):
+
+- **Solid** (`modern`, default) — opaque layered surfaces, a hairline top
+  highlight (`--surface-highlight`), and, with gradients on, a faint wash of
+  the palette's two accents on the workbench backdrop.
+- **Glass** (`glass`) — the ambient light layer (three palette-tinted orbs,
+  radial gradients rather than `filter: blur`) shows behind frosted chrome
+  and canvas; cards become tinted panes; floating layers (`surface-floating`,
+  `surface-overlay`) are the most opaque. Text never sits on less than ~60%
+  surface, and browsers without `backdrop-filter` fall back to near-opaque.
+- **Minimal** (`minimal`) — flat elevation, no highlight, tighter radii.
+
+Components never opt into glass themselves: they use semantic tokens and the
+hook classes `surface-card`, `surface-floating` (popover, menu, select,
+tooltip, toast), `surface-overlay` (dialog, sheet), and `surface-scrim`
+(overlay backdrop); the visual style restyles those hooks globally.
 
 ### Workbench shell
 
@@ -90,6 +144,14 @@ exists.
 | Soft status tint           | `bg-primary-soft`, `bg-success-soft`, `bg-warning-soft`, `bg-destructive-soft` + matching text |
 | Category                   | `accent-blue`, `accent-violet`, `accent-cyan`, `accent-emerald`, `accent-amber`, `accent-rose` |
 | Edge and focus             | `border-border`, `border-border-strong`, `ring-ring`                                           |
+| Workbench chrome           | `bg-rail` + `text-rail-foreground`/`text-rail-active`, `bg-rail-hover`, `bg-rail-selected`     |
+| Interaction state          | `bg-state-hover`, `bg-state-active`, `bg-state-selected` + `text-state-selected-foreground`    |
+| Secondary accent           | `bg-highlight`, `bg-highlight-soft` (ambient light, secondary emphasis)                        |
+| Always-dark band           | `bg-band`, `text-band-foreground`, `text-band-muted`, `text-band-accent`, `border-band-border` |
+
+The rail may be dark or light depending on the palette, so rail content uses
+the `rail-*` tokens, never `text-white`. Sections that must stay dark in every
+theme (auth aside, offline aside, marketing night bands) use `band-*`.
 
 Accent hues are semantic and sparse. They do not create a rainbow navigation
 or a grid of interchangeable colored cards.
@@ -207,9 +269,9 @@ Use the primitives in `src/components/ui` before writing custom markup.
   nesting.
 - `surface-card`, `surface-inset`, and `row-interactive` are implementation
   helpers, not permission to make every page a card grid.
-- The existing user-selectable glass appearance is legacy compatibility. New
-  components must remain legible without relying on blur and should not add
-  new glass-only treatment.
+- Glass is a user-selected visual style (see [Themes](#themes)). Components
+  must remain legible without relying on blur and should not add glass-only
+  treatment; they inherit it through the surface hook classes.
 - Workbench surfaces use quiet tonal separation: page canvas, primary data
   surface, then inset/selected state. Do not give every widget its own shadow.
 - Dense cards and rows show identity and state first. Optional metadata yields
@@ -439,9 +501,9 @@ Run from the repository root:
 ```bash
 pnpm ui:check
 pnpm i18n:check
-pnpm --filter @tasknebula/web type-check
-pnpm --filter @tasknebula/web lint
-pnpm --filter @tasknebula/web test
+pnpm --filter @orrery/web type-check
+pnpm --filter @orrery/web lint
+pnpm --filter @orrery/web test
 ```
 
 For visible changes, also exercise the real route with keyboard and pointer in

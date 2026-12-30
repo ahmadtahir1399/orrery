@@ -44,7 +44,10 @@
     "audit_logs": "יומני ביקורת",
     "system": "מערכת",
     "updates": "עדכונים",
-    "ai_transparency": "שקיפות AI"
+    "ai_transparency": "שקיפות AI",
+    "all_projects": "כל הפרויקטים",
+    "initiatives": "יוזמות",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "יצירת משימה",
@@ -410,6 +413,9 @@
       "openInNewTab": "פתיחה בכרטיסייה חדשה",
       "more": "פעולות נוספות",
       "duplicate": "שכפול",
+      "duplicateTitle": "{title} (עותק)",
+      "duplicated": "{key} נוצר",
+      "duplicateFailed": "שכפול הפריט נכשל",
       "archive": "העברה לארכיון",
       "delete": "מחיקה",
       "deleteConfirm": "למחוק משימה זו? לא ניתן לבטל פעולה זו.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "הצג תג Docker",
     "published": "פורסם ב-{date}",
     "lastChecked": "נבדק לאחרונה {time}",
-    "checksDisabledHint": "בדיקות העדכונים כבויות. הגדירו TASKNEBULA_ENABLE_UPDATE_CHECK=true כדי לראות כאן גרסאות חדשות.",
+    "checksDisabledHint": "בדיקות העדכונים כבויות. הגדירו ORRERY_ENABLE_UPDATE_CHECK=true כדי לראות כאן גרסאות חדשות.",
     "notCheckedHint": "אין עדיין מידע על גרסאות. הריצו בדיקה כדי להשוות מול הגרסה האחרונה שפורסמה.",
     "releaseNotes": "הערות גרסה",
     "viewRelease": "הצגת הגרסה ב-GitHub",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "הסרת דגל",
     "copyMarkdown": "העתקה כ-Markdown",
     "copied": "הועתק ללוח",
-    "comingSoon": "בקרוב",
-    "flagFailed": "עדכון הדגל נכשל"
+    "comingSoon": "בקרוב"
   },
   "issueHeaderExtra": {
     "flagged": "מסומן בדגל",
@@ -692,7 +697,7 @@
       "leave": "עזיבה",
       "endRoom": "סיום החדר",
       "microphone": "מיקרופון",
-      "chooseInputDevice": "בחרו את התקן הקלט שתרצו ש-TaskNebula ישתמש בו עבור שיחה זו.",
+      "chooseInputDevice": "בחרו את התקן הקלט שתרצו ש-Orrery ישתמש בו עבור שיחה זו.",
       "level": "עוצמה",
       "inputDevice": "התקן קלט",
       "currentSelection": "בחירה נוכחית:",
@@ -713,7 +718,10 @@
         "voiceRoom": "חדר קולי"
       },
       "live": "פעיל",
-      "offline": "לא מקוון"
+      "offline": "לא מקוון",
+      "callControls": "פקדי שיחה",
+      "openCall": "פתיחת {room}",
+      "muteShortcut": "{shortcut} להשתקה או לביטול השתקה"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "אין עדיין אזכורים",
           "hint": "כאשר חברי צוות יאזכרו אתכם ב-@ או יגיבו לכם, הם יופיעו כאן."
         }
-      }
+      },
+      "mute_sounds": "השתקת צלילי התראות",
+      "unmute_sounds": "הפעלת צלילי התראות"
     },
     "filter": {
       "search_placeholder": "חיפוש התראות…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "בנודניק",
         "snooze_description": "נודניק עד מחר (קצה עורפי זמני)."
       }
+    },
+    "realtime": {
+      "someone": "מישהו",
+      "mentionTitle": "{name} הזכיר/ה אותך",
+      "mentionTitleIn": "{name} הזכיר/ה אותך ב{place}",
+      "mentionFallbackBody": "פתחו את השיחה כדי להשיב.",
+      "open": "פתיחה",
+      "callStartedTitle": "{name} התחיל/ה שיחה ב{place}",
+      "callStartedBody": "{project} · הצטרפו כדי לדבר בשידור חי.",
+      "joinCall": "הצטרפות"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} נבחרו",
+      "select_issue": "בחר את {key}",
+      "clear_selection": "נקה בחירה",
       "update": "עדכון",
       "change_status": "שינוי מצב",
       "change_priority": "שינוי עדיפות",
@@ -1324,7 +1346,9 @@
     "log_work": "תיעוד עבודה",
     "add_log_work": "+ תיעוד עבודה",
     "no_work_logged": "אין עדיין עבודה שתועדה.",
-    "anon_user_name": "אתם"
+    "anon_user_name": "אתם",
+    "status_transition_not_allowed": "תהליך העבודה של הפרויקט אינו מאפשר מעבר לסטטוס זה מהסטטוס הנוכחי",
+    "status_transition_not_allowed_short": "לא מורשה"
   },
   "kanban": {
     "loadFailed": "טעינת המשימות נכשלה",
@@ -1365,7 +1389,8 @@
       "emptyTitle": "אין עדיין משימות כאן",
       "emptyBody": "שחררו עבודה לתוך <strong>{name}</strong> או צרו אחת.",
       "newIssue": "משימה חדשה",
-      "generateWithAi": "יצירה באמצעות AI"
+      "generateWithAi": "יצירה באמצעות AI",
+      "dropNotAllowed": "לא מורשה בתהליך העבודה"
     },
     "card": {
       "urgentPriority": "עדיפות דחופה",
@@ -1550,6 +1575,10 @@
     "org_created_title": "הארגון נוצר",
     "org_created_description": "{name} נוצר בהצלחה.",
     "org_create_error_title": "יצירת הארגון נכשלה",
+    "org_create_error_description": "משהו השתבש. נסו שוב.",
+    "org_slug_taken": "מזהה ה-URL הזה כבר תפוס. נסו מזהה אחר.",
+    "org_create_limit": "הגעתם למספר המרבי של ארגונים שבבעלותכם.",
+    "org_create_disabled": "יצירת ארגונים מושבתת בשרת זה. בקשו הזמנה ממנהל.",
     "org_switch_aria": "החלפת ארגון",
     "org_select": "בחירת ארגון",
     "org_none": "אין ארגונים",
@@ -1800,6 +1829,11 @@
       "coming_soon": "בקרוב",
       "connect": "חיבור",
       "connect_jira": "חיבור Jira",
+      "connect_slack": "חיבור Slack",
+      "slack_workspace": "סביבת עבודה: {label}",
+      "slack_disconnect_confirm": "לנתק את Slack מסביבת העבודה הזו?",
+      "slack_not_configured": "לא הוגדר בשרת זה. מנהל פלטפורמה יכול להוסיף פרטי התחברות ל-Slack בניהול ← אינטגרציות.",
+      "jira_not_configured": "לא הוגדר בשרת זה. מנהל פלטפורמה יכול להוסיף פרטי התחברות ל-Jira בניהול ← אינטגרציות.",
       "connect_github": "חיבור GitHub",
       "connect_sentry": "חיבור Sentry",
       "disconnect": "ניתוק",
@@ -1831,7 +1865,7 @@
       "desc_slack": "הפכו שיחות לעבודה הניתנת למעקב",
       "desc_sentry": "סנכרון משימות Sentry עם פריטי עבודה",
       "desc_claude": "סוכני AI המופעלים על ידי Orrery MCP",
-      "desc_jira": "העברת פרויקטים ומשימות ל-TaskNebula",
+      "desc_jira": "העברת פרויקטים ומשימות ל-Orrery",
       "desc_vscode": "ניהול Orrery מתוך VS Code",
       "desc_raycast": "ניהול Orrery מכל מקום ב-macOS",
       "desc_drawio": "תרשימים ולוחות לבנים בתוך Pages"
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "הגדרות ה-webhook נשמרו בהצלחה.",
       "created_toast_desc": "ה-webhook נוצר בהצלחה.",
       "save_failed_title": "השמירה נכשלה",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "בשעות אלו, לא נשלח אימיילים. תומך בטווחים חוצי-לילה כמו 22:00–08:00.",
       "working": "עובד…",
       "save_changes": "שמירת שינויים",
-      "skeleton_loading": "טוען הגדרות התראות..."
+      "skeleton_loading": "טוען הגדרות התראות...",
+      "alerts_heading": "התראות קול ושולחן עבודה",
+      "alerts_desc": "הגדרות אלה חלות על דפדפן זה בלבד ונשמרות מיד.",
+      "alerts_sound_title": "צלילי התראות",
+      "alerts_sound_desc": "השמעת צליל כשמישהו מזכיר אותך.",
+      "alerts_test_sound": "בדיקת צליל",
+      "alerts_chat_title": "צלילי הודעות צ׳אט",
+      "alerts_chat_desc": "השמעת צליל עדין להודעות חדשות בצ׳אט הפרויקט הפתוח.",
+      "alerts_volume_title": "עוצמת קול",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "התראות שולחן עבודה",
+      "alerts_desktop_desc": "הצגת התראות מערכת כש-Orrery פועל ברקע.",
+      "alerts_desktop_denied": "ההתראות חסומות עבור אתר זה. אפשרו אותן בהגדרות האתר בדפדפן ונסו שוב.",
+      "alerts_desktop_unsupported": "דפדפן זה אינו תומך בהתראות שולחן עבודה.",
+      "alerts_desktop_test_title": "התראות שולחן העבודה פועלות",
+      "alerts_desktop_test_body": "אזכורים יופיעו כאן כש-Orrery פועל ברקע.",
+      "alerts_call_title": "התראות על שיחות נכנסות",
+      "alerts_call_desc": "צלצול והצעה להצטרף כשחבר צוות מתחיל שיחה בחדר שיש לך גישה אליו.",
+      "alerts_call_sounds_title": "צלילי הצטרפות ועזיבה של שיחה",
+      "alerts_call_sounds_desc": "השמעת צליל עדין כשמישהו מצטרף לשיחה שלך או עוזב אותה.",
+      "alerts_test_call_sound": "בדיקת צליל שיחה"
     },
     "appearance": {
       "load_failed": "טעינת הגדרות המראה נכשלה",
@@ -2110,10 +2164,6 @@
       "mode_dark": "כהה",
       "mode_system": "מערכת",
       "palette_kicker": "פלטה",
-      "color_theme_heading": "ערכת צבע",
-      "color_theme_desc": "גוון ראשי המשמש להדגשות אינטראקטיביות ומותגיות.",
-      "accent_label": "הדגשה",
-      "color_theme_sr": "בחירת ערכת צבע",
       "appearance_kicker": "מראה",
       "visual_style_heading": "סגנון חזותי",
       "visual_style_desc": "טיפול כולל במשטחים ברחבי סביבת העבודה.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "גופן גאומטרי קומפקטי מגרסאות קודמות.",
       "font_sample": "Aa",
-      "theme_default": "כחול",
-      "theme_ocean": "טורקיז כהה",
-      "theme_forest": "ירוק",
-      "theme_sunset": "כתום",
-      "theme_purple": "סגול",
-      "theme_rose": "ורוד",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "התאמה אישית של ערכת נושא",
+      "themes_desc": "בחרו ערכת נושא אחת למצב בהיר ואחת למצב כהה. מצב הצבע קובע איזו מהן מוצגת.",
+      "light_themes_heading": "ערכות בהירות",
+      "dark_themes_heading": "ערכות כהות",
+      "themes_on_screen": "מוצג כעת",
+      "switch_to_light": "מעבר למצב בהיר",
+      "switch_to_dark": "מעבר למצב כהה",
+      "style_modern_desc": "משטחים אטומים ומרובדים עם עומק עדין.",
+      "style_glass_desc": "משטחים שקופים למחצה ומטושטשים מעל אור סביבה.",
+      "style_minimal_desc": "משטחים שטוחים עם פינות חדות יותר.",
+      "animations_desc": "תנועה בממשק ומעברים חלקים בין ערכות נושא.",
+      "gradients_desc": "צבע סביבה עדין מאחורי סביבת העבודה.",
+      "theme_name_orrery_light": "Orrery בהיר",
+      "theme_name_porcelain": "חרסינה",
+      "theme_name_linen": "פשתן",
+      "theme_name_sage": "מרווה",
+      "theme_name_lavender": "לבנדר",
+      "theme_name_blush": "סומק",
+      "theme_name_glacier": "קרחון",
+      "theme_name_dune": "דיונה",
+      "theme_name_slate": "צפחה",
+      "theme_name_plum": "שזיף",
+      "theme_name_orrery_dark": "Orrery כהה",
+      "theme_name_midnight": "חצות",
+      "theme_name_obsidian": "אובסידיאן",
+      "theme_name_carbon": "פחמן",
+      "theme_name_ember": "גחלים",
+      "theme_name_fjord": "פיורד",
+      "theme_name_evergreen": "ירוק־עד",
+      "theme_name_nebula": "ערפילית",
+      "theme_name_merlot": "מרלו",
+      "theme_name_abyss": "תהום"
     },
     "orgComms": {
       "toggle_enabled_label": "הפעלת המודול",
@@ -2218,6 +2294,8 @@
       "intro": "בחרו ספק, ואנחנו נמלא אוטומטית מודל הגיוני. הדביקו את מפתח ה-API שלכם (או השאירו ריק כדי להשתמש בברירת המחדל של הפלטפורמה). לחיצה אחת — סיימתם. תוכלו לכוונן למטה.",
       "provider_label": "ספק",
       "provider_native": "Orrery מקומי (ללא LLM)",
+      "provider_gemini": "Google Gemini (חינם)",
+      "gemini_catalog": "מודלים של Gemini",
       "model_label": "מודל",
       "manage_profiles": "ניהול פרופילים שמורים",
       "select_model": "בחרו מודל",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "ספק",
       "provider_native": "Orrery מקומי",
+      "provider_gemini": "Google Gemini (חינם)",
       "provider_custom": "מתאם מותאם אישית",
       "quick_picks": "בחירות מהירות של המודל הנוכחי",
       "custom_model_id": "מזהה מודל מותאם אישית",
@@ -2726,6 +2805,10 @@
         "selectPage": "בחרו עמוד מסרגל הצד כדי להתחיל.",
         "noPages": "אין עדיין עמודים במרחב זה.",
         "readOnly": "מרחב לקריאה בלבד"
+      },
+      "accessDenied": {
+        "title": "אין לך גישה למסמכים של סביבת העבודה הזו",
+        "description": "בקשו ממנהל סביבת העבודה להוסיף אתכם, או עברו לסביבת עבודה שאתם חברים בה."
       }
     },
     "editor": {
@@ -2876,7 +2959,7 @@
         "pageLink": "קישור לעמוד",
         "publicLink": "קישור ציבורי",
         "workspaceMarkdownLink": "קישור Markdown של סביבת העבודה",
-        "nativeShareText": "שותף מ-TaskNebula Docs",
+        "nativeShareText": "שותף מ-Orrery Docs",
         "promptCopyShareLink": "העתיקו קישור שיתוף זה",
         "toast": {
           "markdownCopied": "קישור Markdown הועתק",
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "עדיין אין תבניות",
+    "no_templates_yet_hint": "צרו תבנית כדי לעשות שימוש חוזר בפריטי עבודה, פרויקטים ודפים.",
+    "no_templates_yet_hint_member": "בקשו ממנהל סביבת העבודה להוסיף תבניות."
   },
   "projectConfig": {
     "loading": "טוען…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3853,7 +3939,7 @@
         "sentry": "org:read project:read event:read"
       },
       "providerDescription": {
-        "slack": "אישורי אפליקציית OAuth לחיבור סביבות עבודה של Slack ל-TaskNebula.",
+        "slack": "אישורי אפליקציית OAuth לחיבור סביבות עבודה של Slack ל-Orrery.",
         "gitlab": "אפליקציית OAuth למשקוף בקשות מיזוג וצינורות.",
         "jira": "אפליקציית Atlassian 3LO לסנכרון משימות ופרויקטים.",
         "github": "אפליקציית OAuth של GitHub להתחברות וסנכרון מאגר / משימות / בקשות משיכה.",
@@ -3879,7 +3965,8 @@
       "updated": "עודכן {date}",
       "hint": {
         "openai": "משמש כאשר סביבת עבודה לא הזינה מפתח OpenAI משלה. מתחיל ב-sk-…",
-        "anthropic": "משמש כאשר סביבת עבודה לא הזינה מפתח Anthropic משלה. מתחיל ב-sk-ant-…"
+        "anthropic": "משמש כאשר סביבת עבודה לא הזינה מפתח Anthropic משלה. מתחיל ב-sk-ant-…",
+        "gemini": "מפתח חינמי מ-Google AI Studio, שמשמש כל סביבת עבודה ללא מפתח משלה. מתחיל ב-AIza…"
       },
       "saveFailedDescription": "לא ניתן היה לשמור את האישור. נסו שוב.",
       "removeFailedDescription": "לא ניתן היה להסיר את האישור. נסו שוב.",
@@ -3930,7 +4017,7 @@
         "testSent": "אימייל הבדיקה נשלח",
         "testSentDescription": "נמסר אל {recipient} באמצעות תצורת {source}.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "מארח",
         "port": "פורט",
         "username": "שם משתמש",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "מפתח סודי של S3",
         "s3SecretKeyStored": "מפתח סודי של S3 (מאוחסן: {preview})",
         "s3SecretPlaceholder": "סוד S3",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "נקודת קצה מותאמת של S3",
@@ -4347,7 +4434,7 @@
       "description": "חלק מתכונות Orrery משתמשות במודלי AI של צד שלישי כדי ליצור טקסט, הצעות וסיכומים. לפני שתמשיכו, אנא קראו מה המשמעות עבורכם.",
       "whatRunsTitle": "מה רץ בסביבת העבודה שלכם",
       "rightsTitle": "מה אתה יכול לצפות",
-      "rightLabelled": "ב-TaskNebula, פלט הנתמך הפונה למשתמש של AI נושא את התווית <label>נוצר באמצעות AI</label>.",
+      "rightLabelled": "ב-Orrery, פלט הנתמך הפונה למשתמש של AI נושא את התווית <label>נוצר באמצעות AI</label>.",
       "rightReview": "פעולות כתיבה מבוססות אישור נשארות בתצוגה מקדימה עד שאדם מורשה יאשר אותן.",
       "rightDisable": "מנהלי סביבת עבודה יכולים לנהל תכונות AI נתמכות בהגדרות ← AI שקיפות.",
       "rightRetention": "כרטיסי דגם מתארים טיפול ושימור נתונים מתועדים; הגדרות הספק הפעיל והגדרות הפריסה עשויות להשתנות.",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "אנונימי",
     "initiative_detail_blockers_label": "מכשולים:",
     "initiative_detail_next_label": "הבא:",
-    "initiative_detail_error_load": "לא ניתן היה לטעון את היוזמה."
+    "initiative_detail_error_load": "לא ניתן היה לטעון את היוזמה.",
+    "initiative_form_edit_title": "עריכת יוזמה",
+    "initiative_form_dialog_description": "קבצו פרויקטים קשורים למסלול עבודה אחד. ההתקדמות מסוכמת מכל פרויקט מקושר.",
+    "initiative_form_target_date": "תאריך יעד",
+    "initiative_form_parent": "יוזמת אב",
+    "initiative_form_parent_none": "ללא (רמה עליונה)",
+    "initiative_form_parent_hint": "מקמו את היוזמה הזו תחת יוזמה אחרת, עד 5 רמות עומק.",
+    "initiative_form_projects": "פרויקטים",
+    "initiative_form_projects_hint": "ההתקדמות מחושבת מהמשימות בפרויקטים האלה.",
+    "initiative_form_projects_empty": "אין עדיין פרויקטים בסביבת העבודה הזו.",
+    "initiative_form_projects_create": "יצירת פרויקט",
+    "initiative_form_save": "שמירת שינויים",
+    "initiative_form_saving": "שומר...",
+    "initiative_form_saved_title": "היוזמה עודכנה",
+    "initiative_form_saved_description": "השינויים שלך נשמרו.",
+    "initiative_form_error_depth": "ניתן לקנן יוזמות עד 5 רמות לכל היותר.",
+    "initiative_form_error_name_taken": "כבר קיימת יוזמה בשם הזה בסביבת העבודה.",
+    "initiative_form_error_cycle": "לא ניתן להעביר יוזמה אל מתחת לאחת מתת-היוזמות שלה.",
+    "initiative_detail_edit": "עריכה",
+    "initiative_detail_delete": "מחיקת יוזמה",
+    "initiative_detail_delete_title": "למחוק את היוזמה הזו?",
+    "initiative_detail_delete_description": "״{name}״ ועדכוני הסטטוס שלה יימחקו לצמיתות. פרויקטים מקושרים לא יושפעו.",
+    "initiative_detail_delete_has_children": "העבירו או מחקו קודם את תת-היוזמות שלה.",
+    "initiative_detail_deleted_title": "היוזמה נמחקה",
+    "initiative_detail_target": "יעד: {date}",
+    "initiative_detail_no_target": "אין תאריך יעד",
+    "initiative_detail_parent": "חלק מ",
+    "initiative_detail_manage_projects": "ניהול",
+    "initiative_detail_link_projects": "קישור פרויקטים",
+    "initiative_detail_add_sub_initiative": "הוספת תת-יוזמה",
+    "initiative_detail_no_sub_initiatives": "אין עדיין תת-יוזמות."
   },
   "pagesProjectTabs": {
     "modules": {
@@ -4638,7 +4755,6 @@
     "issueLabel": "{count, plural, one {משימה} other {משימות}}",
     "sprintLabel": "{count, plural, one {ספרינט} other {ספרינטים}}",
     "dialogDescription": "פרויקטים יורשים את הארגון הנוכחי ויכולים אופציונלית להתקיים במרחב צוות.",
-    "closeDialog": "סגירת הדו-שיח",
     "projectName": "שם הפרויקט",
     "projectNamePlaceholder": "הפרויקט המדהים שלי",
     "projectKey": "מפתח הפרויקט",
@@ -4770,7 +4886,7 @@
     },
     "apiDocs": {
       "title": "תיעוד API",
-      "description": "תיעוד OpenAPI 3.1 עבור ה-API של HTTP ב-TaskNebula. מקור המפרט: <link>/openapi.json</link>",
+      "description": "תיעוד OpenAPI 3.1 עבור ה-API של HTTP ב-Orrery. מקור המפרט: <link>/openapi.json</link>",
       "loading": "טוען תיעוד API…"
     }
   },
@@ -4820,12 +4936,12 @@
       "dataSentLabel": "נתונים נשלחים",
       "retentionLabel": "שמירה",
       "readModelCard": "קריאת כרטיס המודל המלא",
-      "footer": "<strong>{userFacing}</strong> מתוך {total} תכונות מתועדות מייצרות פלט למשתמשים. ב-TaskNebula, פלט נתמך שנוצר על ידי AI נושא את התווית <em>נוצר באמצעות AI</em>."
+      "footer": "<strong>{userFacing}</strong> מתוך {total} תכונות מתועדות מייצרות פלט למשתמשים. ב-Orrery, פלט נתמך שנוצר על ידי AI נושא את התווית <em>נוצר באמצעות AI</em>."
     },
     "import": {
       "metaTitle": "ייבוא משימות · Orrery",
       "title": "ייבוא משימות",
-      "subtitle": "הביאו עבודה ל-TaskNebula מקובץ CSV, Linear, Jira או GitHub Issues. CSV נתמך במלואו היום; המקורות האחרים בתצוגה מקדימה ועשויים לא לייבא כל שדה."
+      "subtitle": "הביאו עבודה ל-Orrery מקובץ CSV, Linear, Jira או GitHub Issues. CSV נתמך במלואו היום; המקורות האחרים בתצוגה מקדימה ועשויים לא לייבא כל שדה."
     },
     "intakeForms": {
       "metaTitle": "טופסי קליטה · Orrery",
@@ -5062,6 +5178,10 @@
       "body": "שלחנו לכם קישור אימות. לחצו עליו כדי לאשר את כתובת האימייל שלכם ולהמשיך. תוקף הקישור פג בעוד 24 שעות.",
       "didntGet": "לא קיבלתם את האימייל? בדקו את תיקיית הספאם או שלחו שוב.",
       "backToSignIn": "חזרה להתחברות"
+    },
+    "signOut": {
+      "title": "מתבצעת יציאה",
+      "description": "בעוד רגע תועבר לדף הכניסה."
     }
   },
   "errorPages": {
@@ -5105,7 +5225,7 @@
     "setupFailed": "ההגדרה נכשלה",
     "setupPasswordsMismatch": "הסיסמאות אינן תואמות",
     "setupPasswordTooShort": "הסיסמה חייבת להכיל לפחות 8 תווים",
-    "setupWelcomeTitle": "ברוכים הבאים ל-TaskNebula",
+    "setupWelcomeTitle": "ברוכים הבאים ל-Orrery",
     "setupAdminSubtitle": "צרו את חשבון המנהל שלכם כדי להתחיל",
     "setupWorkspaceSubtitle": "ספרו לנו על הפרויקט שלכם — אנחנו נכין עבורכם טיוטה של מרחב עבודה",
     "setupComplete": "ההגדרה הושלמה",
@@ -5230,7 +5350,7 @@
           "signIn": "Sign in",
           "createWorkspace": "Create workspace"
         },
-        "copyright": "© {year} Orrery. כל הזכויות שמורות.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear, and Plane are trademarks of their respective owners."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "התחברו באמצעות אימייל ואסימון API של Atlassian. ספרינטים וקבצים מצורפים אינם נתמכים עדיין."
+          "description": "משתמש באתר Jira המחובר, או בדוא״ל Atlassian עם אסימון API. מייבא סוגי משימות, תגובות, ספרינטים וקבצים מצורפים."
         },
         "github": {
           "label": "משימות GitHub",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "בחר פרויקט",
       "noProjectsAvailable": "צור פרויקט לפני הפעלת ייבוא.",
       "noPreviewRows": "לא נמצאו רשומות לייבוא ​​במקור זה.",
-      "networkError": "שגיאת רשת. אנא נסה שוב."
+      "networkError": "שגיאת רשת. אנא נסה שוב.",
+      "jiraUseConnection": "שימוש באתר Jira המחובר ({site})",
+      "jiraUseConnectionHint": "הייבוא מתבצע עם חשבון Jira שחובר בהגדרות ← שילובים. אין צורך באסימון API.",
+      "errors": {
+        "invalid_request": "בקשת הייבוא לא הייתה שלמה. טען מחדש את הדף ונסה שוב.",
+        "forbidden": "אין לך הרשאה לייבא לסביבת העבודה או לפרויקט הזה.",
+        "project_not_found": "פרויקט היעד כבר לא קיים.",
+        "unknown_source": "מקור הייבוא הזה אינו נתמך.",
+        "jira_not_connected": "Jira אינו מחובר. חבר אותו בהגדרות האינטגרציות, או השתמש באסימון API.",
+        "jira_connection_invalid": "החיבור ל-Jira אינו שלם. חבר מחדש את Jira בהגדרות האינטגרציות.",
+        "jira_session_expired": "תוקף ההפעלה של Jira פג. חבר מחדש את Jira בהגדרות האינטגרציות.",
+        "jira_settings_permission": "רק מנהלי סביבת העבודה יכולים לייבא דרך אתר Jira המחובר.",
+        "jira_credentials_missing": "הזן את אתר Atlassian, הדוא״ל ואסימון ה-API.",
+        "jira_auth_failed": "Jira דחה את פרטי ההתחברות. בדוק את הדוא״ל ואסימון ה-API, או חבר מחדש את Jira.",
+        "jira_forbidden": "לחשבון Jira אין גישה לפרויקטים האלה.",
+        "jira_site_not_found": "אתר Jira הזה לא נמצא. בדוק את הכתובת.",
+        "jira_query_invalid": "Jira דחה את החיפוש. בדוק את שאילתת ה-JQL.",
+        "jira_rate_limited": "Jira מגביל בקשות. נסה שוב בעוד כמה דקות.",
+        "jira_unavailable": "Jira אינו זמין כרגע. נסה שוב מאוחר יותר.",
+        "jira_too_many_issues": "יותר מ-20,000 משימות תואמות. צמצם את שאילתת ה-JQL.",
+        "source_request_failed": "המקור דחה את הבקשה. בדוק את פרטי ההתחברות ונסה שוב."
+      }
     },
     "members": {
       "kicker": "גישה",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "נערך לפני {count} שעות",
     "editedDaysAgo": "נערך לפני {count} ימים",
     "keyboardShortcuts": "קיצורי מקלדת",
-    "keyboardShortcutsDescription": "נועו מהר יותר ברחבי taskNebula בעזרת הקיצורים האלה."
+    "keyboardShortcutsDescription": "נועו מהר יותר ברחבי Orrery בעזרת הקיצורים האלה."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "שולח…",
         "edited": "נערך",
         "delete": "מחק",
-        "messageDeleted": "ההודעה נמחקה"
+        "messageDeleted": "ההודעה נמחקה",
+        "edit": "עריכה",
+        "editLabel": "עריכת הודעה",
+        "editHint": "Enter לשמירה · Esc לביטול",
+        "save": "שמירה",
+        "editFailed": "עריכת ההודעה נכשלה",
+        "actions": "פעולות הודעה",
+        "react": "תגובה עם {emoji}"
       },
       "moderation": {
         "deletedCleared": "הודעות שנמחקו נוקו",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter לשליחה · Shift+Enter לשורה חדשה · @ לאזכור",
+      "newMessages": "{count, plural, one {הודעה חדשה אחת} two {שתי הודעות חדשות} other {# הודעות חדשות}}",
+      "typing": {
+        "someone": "מישהו",
+        "one": "{name} מקליד/ה…",
+        "two": "{first} ו{second} מקלידים…",
+        "many": "כמה אנשים מקלידים…"
+      },
+      "mentions": {
+        "listLabel": "אזכור חבר צוות",
+        "noMatches": "אין חברי צוות תואמים"
+      },
+      "day": {
+        "today": "היום",
+        "yesterday": "אתמול"
+      },
+      "notify": {
+        "newMessageIn": "הודעה חדשה ב{place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {שלח/ה קובץ מצורף} two {שלח/ה שני קבצים מצורפים} other {שלח/ה # קבצים מצורפים}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "לא ניתן לעדכן את הפריט"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "צרו את הארגון שלכם",
+    "description": "ארגון מרכז את הפרויקטים, המשימות והצוות שלכם. צרו ארגון כדי להתחיל. תהיו הבעלים שלו ותוכלו להזמין את חברי הצוות.",
+    "create_button": "יצירת ארגון",
+    "invite_hint": "מצטרפים לצוות קיים? בקשו ממנהל הצוות לשלוח לכם הזמנה."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "המשימה הזו כבר לא קיימת או שאין לך גישה אליה",
+    "workflowNotFound": "לפרויקט הזה אין תהליך עבודה לשינויי מצב",
+    "statusInvalid": "המצב הזה אינו חלק מתהליך העבודה של הפרויקט",
+    "notAllowed": "תהליך העבודה של הפרויקט אינו מאפשר את שינוי המצב הזה",
+    "actorForbidden": "אין לך הרשאה לבצע את שינוי המצב הזה",
+    "approvalRequired": "שינוי המצב הזה דורש אישור לפני שיוחל",
+    "policyInvalid": "המעבר הזה בתהליך העבודה מוגדר באופן שגוי. בקשו ממנהל לתקן אותו.",
+    "policyUnsupported": "המעבר הזה משתמש בכללים שעדיין לא ניתן להחיל",
+    "relationshipInvalid": "האחראי או הספרינט שנבחרו אינם שייכים לפרויקט הזה",
+    "conflict": "המשימה השתנתה בינתיים. רעננו ונסו שוב."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "עוזר הפרויקטים שלך",
+    "openButton": "שאל את Orrey",
+    "openFullPage": "פתח בעמוד מלא",
+    "emptyState": "בקש סקירה של הפרויקטים שלך, או אמור לי איזו משימה ליצור או לשנות.",
+    "placeholder": "הודעה ל-Orrey…",
+    "send": "שלח",
+    "thinking": "חושב…",
+    "errorGeneric": "משהו השתבש. נסה שוב.",
+    "rateLimited": "אתה שולח הודעות מהר מדי. המתן רגע ונסה שוב.",
+    "budgetExhausted": "תקציב הבינה המלאכותית של סביבת העבודה הזו נוצל לעת עתה. הוסף מפתח משלך כדי להמשיך.",
+    "newChat": "צ׳אט חדש",
+    "conversations": "צ׳אטים",
+    "noConversations": "אין עדיין צ׳אטים.",
+    "untitledChat": "צ׳אט ללא כותרת",
+    "suggestionOverview": "תן לי סקירה של כל הפרויקטים",
+    "suggestionMine": "מה מוקצה אליי?",
+    "suggestionUnassigned": "אילו משימות לא מוקצות?",
+    "freeRemaining": "הודעות חינם שנותרו: {remaining}/{limit}",
+    "freeResets": "מתאפס {time}",
+    "freeLimitTitle": "ניצלת את הודעות החינם שלך",
+    "freeLimitBody": "הוסף מפתח בינה מלאכותית משלך כדי לשוחח ללא הגבלה, או המתן עד שהודעות החינם יתאפסו.",
+    "noKeyTitle": "Orrey עדיין לא מחובר לספק בינה מלאכותית",
+    "noKeyBody": "הוסף מפתח בינה מלאכותית משלך כדי להתחיל לשוחח.",
+    "addKey": "הוסף מפתח",
+    "usingOwnKey": "משתמש במפתח {provider} שלך",
+    "usingWorkspaceKey": "משתמש במפתח {provider} של סביבת העבודה",
+    "providerError": "לא ניתן להגיע לספק הבינה המלאכותית. נסה שוב בעוד רגע.",
+    "providerAuthError": "ספק הבינה המלאכותית דחה את המפתח. בדוק אותו בהגדרות מודל ומפתח.",
+    "providerBusy": "ספק הבינה המלאכותית עמוס כרגע. נסה שוב בעוד רגע.",
+    "settingsButton": "מודל ומפתח",
+    "settingsTitle": "מודל ומפתח API",
+    "settingsDescription": "השתמש במפתח משלך לשיחות ללא הגבלה. הוא נשמר מוצפן ולא מוצג שוב לאחר השמירה.",
+    "provider": "ספק",
+    "model": "מודל",
+    "modelHint": "בחר הצעה או הקלד כל מודל שהמפתח שלך יכול להשתמש בו.",
+    "apiKey": "מפתח API",
+    "apiKeyKeepHint": "השאר ריק כדי לשמור את המפתח השמור ({preview}).",
+    "getKey": "קבל מפתח",
+    "save": "שמור",
+    "removeKey": "הסר את המפתח שלי",
+    "saved": "הגדרות Orrey נשמרו",
+    "removed": "המפתח שלך הוסר",
+    "saveFailed": "השמירה נכשלה. נסה שוב.",
+    "keyRequired": "הזן מפתח API עבור ספק זה.",
+    "actionCreate": "צור משימה",
+    "actionUpdate": "עדכן משימה",
+    "actionAssign": "הקצה משימה",
+    "actionTransition": "שנה סטטוס",
+    "actionComment": "הוסף תגובה",
+    "confirm": "אשר",
+    "cancel": "ביטול",
+    "actionDone": "בוצע",
+    "actionDoneKey": "בוצע · {key}",
+    "actionCancelled": "בוטל",
+    "actionFailed": "לא ניתן היה להשלים את השינוי",
+    "fieldProject": "פרויקט",
+    "fieldTitle": "כותרת",
+    "fieldPriority": "עדיפות",
+    "fieldAssignee": "אחראי",
+    "fieldStatus": "סטטוס",
+    "fieldIssue": "משימה",
+    "fieldComment": "תגובה",
+    "fieldDescription": "תיאור",
+    "unassigned": "לא מוקצה",
+    "notAllowedForRole": "חלק מהבקשה הזו אינו מותר לתפקיד שלך.",
+    "priority": {
+      "critical": "קריטית",
+      "high": "גבוהה",
+      "medium": "בינונית",
+      "low": "נמוכה",
+      "none": "ללא"
+    }
   }
 }

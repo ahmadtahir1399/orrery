@@ -44,7 +44,10 @@
     "audit_logs": "Denetim günlükleri",
     "system": "Sistem",
     "updates": "Güncellemeler",
-    "ai_transparency": "AI Şeffaflığı"
+    "ai_transparency": "AI Şeffaflığı",
+    "all_projects": "Tüm projeler",
+    "initiatives": "İnisiyatifler",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Konu oluştur",
@@ -410,6 +413,9 @@
       "openInNewTab": "Yeni sekmede aç",
       "more": "Diğer eylemler",
       "duplicate": "Yinele",
+      "duplicateTitle": "{title} (kopya)",
+      "duplicated": "{key} oluşturuldu",
+      "duplicateFailed": "Kayıt çoğaltılamadı",
       "archive": "Arşivle",
       "delete": "Sil",
       "deleteConfirm": "Bu iş silinsin mi? Bu işlem geri alınamaz.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Docker tagini görüntüle",
     "published": "{date} tarihinde yayınlandı",
     "lastChecked": "Son denetim {time}",
-    "checksDisabledHint": "Güncelleme denetimleri kapalı. Yeni sürümleri burada görmek için TASKNEBULA_ENABLE_UPDATE_CHECK=true ayarlayın.",
+    "checksDisabledHint": "Güncelleme denetimleri kapalı. Yeni sürümleri burada görmek için ORRERY_ENABLE_UPDATE_CHECK=true ayarlayın.",
     "notCheckedHint": "Henüz sürüm bilgisi yok. En son yayınlanan sürümle karşılaştırmak için denetim çalıştırın.",
     "releaseNotes": "Sürüm notları",
     "viewRelease": "Sürümü GitHub'da görüntüle",
@@ -519,10 +525,10 @@
       "jobTitle": "Son güncelleme isteği: {version}",
       "jobUpdated": "Son güncelleme {time}",
       "blocked": {
-        "disabled": "Kendini güncelleme kapalı. Etkinleştirmek için TASKNEBULA_SELF_UPDATE_ENABLED=true ayarlayın ve updater webhookunu yapılandırın.",
-        "missing_webhook": "Kendini güncelleme açık, ancak TASKNEBULA_SELF_UPDATE_WEBHOOK_URL eksik veya geçersiz.",
-        "missing_secret": "Kendini güncelleme açık, ancak TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET eksik.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET en az 32 bayt öngörülemez gizli değer içermelidir.",
+        "disabled": "Kendini güncelleme kapalı. Etkinleştirmek için ORRERY_SELF_UPDATE_ENABLED=true ayarlayın ve updater webhookunu yapılandırın.",
+        "missing_webhook": "Kendini güncelleme açık, ancak ORRERY_SELF_UPDATE_WEBHOOK_URL eksik veya geçersiz.",
+        "missing_secret": "Kendini güncelleme açık, ancak ORRERY_SELF_UPDATE_WEBHOOK_SECRET eksik.",
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET en az 32 bayt öngörülemez gizli değer içermelidir.",
         "checks_disabled": "Güncelleme kontrolleri kapalı olduğu için uygulama güvenli şekilde hedef Docker imajı seçemez.",
         "no_update": "Daha yeni Docker imajı yok.",
         "missing_docker_image": "Docker Hub kurulacak semver imaj tagi döndürmedi.",
@@ -644,8 +650,7 @@
     "unflag": "İşareti kaldır",
     "copyMarkdown": "Markdown olarak kopyala",
     "copied": "Panoya kopyalandı",
-    "comingSoon": "Yakında",
-    "flagFailed": "İşaret güncellenemedi"
+    "comingSoon": "Yakında"
   },
   "issueHeaderExtra": {
     "flagged": "İşaretli",
@@ -692,7 +697,7 @@
       "leave": "Ayrıl",
       "endRoom": "Odayı sonlandır",
       "microphone": "Mikrofon",
-      "chooseInputDevice": "Orrery'nın bu görüşme için kullanmasını istediğiniz giriş aygıtını seçin.",
+      "chooseInputDevice": "Orrery'nin bu görüşme için kullanmasını istediğiniz giriş aygıtını seçin.",
       "level": "Düzey",
       "inputDevice": "Giriş aygıtı",
       "currentSelection": "Mevcut seçim:",
@@ -713,7 +718,10 @@
         "voiceRoom": "Sesli oda"
       },
       "live": "canlı",
-      "offline": "çevrimdışı"
+      "offline": "çevrimdışı",
+      "callControls": "Arama kontrolleri",
+      "openCall": "{room} aç",
+      "muteShortcut": "Sesi kapatmak veya açmak için {shortcut}"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "Henüz bahsetme yok",
           "hint": "Ekip arkadaşlarınız sizi @bahsettiğinde veya size yorum yaptığında burada görünürler."
         }
-      }
+      },
+      "mute_sounds": "Bildirim seslerini kapat",
+      "unmute_sounds": "Bildirim seslerini aç"
     },
     "filter": {
       "search_placeholder": "Bildirimlerde ara…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "Ertelendi",
         "snooze_description": "Yarına kadar ertele (arka uç taslağı)."
       }
+    },
+    "realtime": {
+      "someone": "Biri",
+      "mentionTitle": "{name} senden bahsetti",
+      "mentionTitleIn": "{name} {place} içinde senden bahsetti",
+      "mentionFallbackBody": "Yanıtlamak için konuşmayı aç.",
+      "open": "Aç",
+      "callStartedTitle": "{name}, {place} içinde bir arama başlattı",
+      "callStartedBody": "{project} · Canlı konuşmak için katıl.",
+      "joinCall": "Katıl"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} seçildi",
+      "select_issue": "{key} öğesini seç",
+      "clear_selection": "Seçimi temizle",
       "update": "Güncelle",
       "change_status": "Durumu Değiştir",
       "change_priority": "Önceliği Değiştir",
@@ -1463,7 +1485,9 @@
     "log_work": "İş kaydet",
     "add_log_work": "+ İş kaydet",
     "no_work_logged": "Henüz iş kaydedilmedi.",
-    "anon_user_name": "Sen"
+    "anon_user_name": "Sen",
+    "status_transition_not_allowed": "Bu projenin iş akışı mevcut durumdan bu duruma geçişe izin vermiyor",
+    "status_transition_not_allowed_short": "İzin verilmiyor"
   },
   "kanban": {
     "loadFailed": "İşler yüklenemedi",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "Burada henüz iş yok",
       "emptyBody": "İşleri <strong>{name}</strong> sütununa bırakın veya yeni bir iş oluşturun.",
       "newIssue": "Yeni iş",
-      "generateWithAi": "AI ile oluştur"
+      "generateWithAi": "AI ile oluştur",
+      "dropNotAllowed": "İş akışı izin vermiyor"
     },
     "card": {
       "urgentPriority": "Acil öncelik",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Kuruluş oluşturuldu",
     "org_created_description": "{name} başarıyla oluşturuldu.",
     "org_create_error_title": "Kuruluş oluşturulamadı",
+    "org_create_error_description": "Bir şeyler ters gitti. Lütfen tekrar dene.",
+    "org_slug_taken": "Bu URL kısa adı zaten alınmış. Başka bir tane dene.",
+    "org_create_limit": "Sahip olabileceğin en fazla kuruluş sayısına ulaştın.",
+    "org_create_disabled": "Bu sunucuda kuruluş oluşturma kapalı. Bir yöneticiden davet iste.",
     "org_switch_aria": "Kuruluş değiştir",
     "org_select": "Kuruluş seç",
     "org_none": "Kuruluş yok",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Yakında",
       "connect": "Bağlan",
       "connect_jira": "Jira'ya bağlan",
+      "connect_slack": "Slack’i bağla",
+      "slack_workspace": "Çalışma alanı: {label}",
+      "slack_disconnect_confirm": "Slack bu çalışma alanından ayrılsın mı?",
+      "slack_not_configured": "Bu sunucuda yapılandırılmamış. Platform yöneticisi Slack kimlik bilgilerini Yönetim → Entegrasyonlar bölümünden ekleyebilir.",
+      "jira_not_configured": "Bu sunucuda yapılandırılmamış. Platform yöneticisi Jira kimlik bilgilerini Yönetim → Entegrasyonlar bölümünden ekleyebilir.",
       "connect_github": "GitHub'a bağlan",
       "connect_sentry": "Sentry'ye bağlan",
       "disconnect": "Bağlantıyı kes",
@@ -1831,9 +1865,9 @@
       "desc_slack": "Konuşmaları izlenebilir işlere dönüştürün",
       "desc_sentry": "Sentry işlerini iş öğeleriyle senkronize edin",
       "desc_claude": "Orrery MCP destekli AI aracıları",
-      "desc_jira": "Projeleri ve işleri Orrery'ya taşıyın",
-      "desc_vscode": "Orrery'yı VS Code içinden yönetin",
-      "desc_raycast": "Orrery'yı macOS'ta her yerden yönetin",
+      "desc_jira": "Projeleri ve işleri Orrery'ye taşıyın",
+      "desc_vscode": "Orrery'yi VS Code içinden yönetin",
+      "desc_raycast": "Orrery'yi macOS'ta her yerden yönetin",
       "desc_drawio": "Pages içinde diyagramlar ve beyaz tahtalar"
     },
     "apiKeys": {
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Web kancası ayarları başarıyla kaydedildi.",
       "created_toast_desc": "Web kancası başarıyla oluşturuldu.",
       "save_failed_title": "Kaydetme başarısız",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "Bu saatlerde e-posta göndermeyeceğiz. 22:00–08:00 gibi gece boyu süren aralıkları destekler.",
       "working": "Çalışıyor…",
       "save_changes": "Değişiklikleri kaydet",
-      "skeleton_loading": "Bildirim ayarları yükleniyor..."
+      "skeleton_loading": "Bildirim ayarları yükleniyor...",
+      "alerts_heading": "Ses ve masaüstü uyarıları",
+      "alerts_desc": "Bu ayarlar yalnızca bu tarayıcıda geçerlidir ve anında kaydedilir.",
+      "alerts_sound_title": "Bildirim sesleri",
+      "alerts_sound_desc": "Biri senden bahsettiğinde zil sesi çal.",
+      "alerts_test_sound": "Sesi test et",
+      "alerts_chat_title": "Sohbet mesajı sesleri",
+      "alerts_chat_desc": "Açık proje sohbetindeki yeni mesajlar için yumuşak bir ses çal.",
+      "alerts_volume_title": "Ses düzeyi",
+      "alerts_volume_desc": "%{percent}",
+      "alerts_desktop_title": "Masaüstü bildirimleri",
+      "alerts_desktop_desc": "Orrery arka plandayken sistem bildirimlerini göster.",
+      "alerts_desktop_denied": "Bu site için bildirimler engellendi. Tarayıcının site ayarlarından izin verip tekrar dene.",
+      "alerts_desktop_unsupported": "Bu tarayıcı masaüstü bildirimlerini desteklemiyor.",
+      "alerts_desktop_test_title": "Masaüstü bildirimleri açık",
+      "alerts_desktop_test_body": "Orrery arka plandayken bahsedilmeler burada görünecek.",
+      "alerts_call_title": "Gelen arama uyarıları",
+      "alerts_call_desc": "Bir ekip arkadaşı erişebildiğin bir odada arama başlattığında çal ve katılma daveti göster.",
+      "alerts_call_sounds_title": "Aramaya katılma ve ayrılma sesleri",
+      "alerts_call_sounds_desc": "Biri aramana katıldığında veya ayrıldığında yumuşak bir ses çal.",
+      "alerts_test_call_sound": "Arama sesini test et"
     },
     "appearance": {
       "load_failed": "Görünüm ayarları yüklenemedi",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Koyu",
       "mode_system": "Sistem",
       "palette_kicker": "Palet",
-      "color_theme_heading": "Renk teması",
-      "color_theme_desc": "Etkileşimli ve marka vurguları için kullanılan birincil renk tonu.",
-      "accent_label": "Vurgu",
-      "color_theme_sr": "Renk teması seçimi",
       "appearance_kicker": "Görünüm",
       "visual_style_heading": "Görsel stil",
       "visual_style_desc": "Çalışma alanı genelindeki genel yüzey işlemi.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery klasik",
       "font_brand_desc": "Önceki sürümlerden kompakt geometrik yazı tipi.",
       "font_sample": "Aa",
-      "theme_default": "Mavi",
-      "theme_ocean": "Deniz mavisi",
-      "theme_forest": "Yeşil",
-      "theme_sunset": "Turuncu",
-      "theme_purple": "Mor",
-      "theme_rose": "Pembe",
-      "save_failed": "Görünüm ayarları kaydedilemedi"
+      "save_failed": "Görünüm ayarları kaydedilemedi",
+      "themes_heading": "Tema özelleştirme",
+      "themes_desc": "Açık mod için bir tema, koyu mod için bir tema seçin. Hangisinin görüneceğine renk modunuz karar verir.",
+      "light_themes_heading": "Açık temalar",
+      "dark_themes_heading": "Koyu temalar",
+      "themes_on_screen": "Ekranda",
+      "switch_to_light": "Açık moda geç",
+      "switch_to_dark": "Koyu moda geç",
+      "style_modern_desc": "Yumuşak derinliğe sahip opak, katmanlı yüzeyler.",
+      "style_glass_desc": "Ortam ışığı üzerinde yarı saydam, bulanık yüzeyler.",
+      "style_minimal_desc": "Daha dar köşeli düz yüzeyler.",
+      "animations_desc": "Arayüz hareketi ve akıcı tema geçişleri.",
+      "gradients_desc": "Çalışma alanının arkasında yumuşak ortam rengi.",
+      "theme_name_orrery_light": "Orrery Açık",
+      "theme_name_porcelain": "Porselen",
+      "theme_name_linen": "Keten",
+      "theme_name_sage": "Adaçayı",
+      "theme_name_lavender": "Lavanta",
+      "theme_name_blush": "Allık",
+      "theme_name_glacier": "Buzul",
+      "theme_name_dune": "Kum Tepesi",
+      "theme_name_slate": "Arduvaz",
+      "theme_name_plum": "Erik",
+      "theme_name_orrery_dark": "Orrery Koyu",
+      "theme_name_midnight": "Gece Yarısı",
+      "theme_name_obsidian": "Obsidyen",
+      "theme_name_carbon": "Karbon",
+      "theme_name_ember": "Kor",
+      "theme_name_fjord": "Fiyort",
+      "theme_name_evergreen": "Yaprak Dökmeyen",
+      "theme_name_nebula": "Bulutsu",
+      "theme_name_merlot": "Merlot",
+      "theme_name_abyss": "Uçurum"
     },
     "orgComms": {
       "toggle_enabled_label": "Modülü etkinleştir",
@@ -2218,6 +2294,8 @@
       "intro": "Bir sağlayıcı seçin, mantıklı bir modeli otomatik dolduralım. API anahtarınızı yapıştırın (veya platform varsayılanını kullanmak için boş bırakın). Tek tıklama — bitti. Aşağıda ince ayar yapabilirsiniz.",
       "provider_label": "Sağlayıcı",
       "provider_native": "Orrery yerel (LLM yok)",
+      "provider_gemini": "Google Gemini (ücretsiz)",
+      "gemini_catalog": "Gemini modelleri",
       "model_label": "Model",
       "manage_profiles": "Kayıtlı profilleri yönet",
       "select_model": "Bir model seçin",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Sağlayıcı",
       "provider_native": "Orrery yerel",
+      "provider_gemini": "Google Gemini (ücretsiz)",
       "provider_custom": "Özel adaptör",
       "quick_picks": "Mevcut model hızlı seçimleri",
       "custom_model_id": "Özel model kimliği",
@@ -2726,6 +2805,10 @@
         "selectPage": "Başlamak için kenar çubuğundan bir sayfa seçin.",
         "noPages": "Bu alanda henüz sayfa yok.",
         "readOnly": "Salt okunur alan"
+      },
+      "accessDenied": {
+        "title": "Bu çalışma alanının belgelerine erişiminiz yok",
+        "description": "Sizi eklemesi için bir çalışma alanı yöneticisine başvurun veya üyesi olduğunuz bir çalışma alanına geçin."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Bir yapısal değişikliği gerekçesi, alternatifleri ve geçiş planıyla önerin.",
         "body": "## Gerekçe\n{{motivation}}\n\n## Mevcut durum\n{{current}}\n\n## Önerilen durum\n{{proposed}}\n\n## Değerlendirilen alternatifler\n- \n\n## Geçiş planı\n1. \n2. \n3. \n\n## Geri alma planı\n- "
       }
-    }
+    },
+    "no_templates_yet": "Henüz şablon yok",
+    "no_templates_yet_hint": "İş öğelerini, projeleri ve sayfaları yeniden kullanmak için bir şablon oluşturun.",
+    "no_templates_yet_hint_member": "Şablon eklemesi için bir çalışma alanı yöneticisine başvurun."
   },
   "projectConfig": {
     "loading": "Yükleniyor…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Yerel CLI gönderimi kapalı. Sağlayıcıyı buradan açın veya sunucu genelinde varsayılan olarak TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true ayarlayın.",
+          "disabled": "Yerel CLI gönderimi kapalı. Sağlayıcıyı buradan açın veya sunucu genelinde varsayılan olarak ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true ayarlayın.",
           "cwd_missing": "Çalışma dizini bulunamadı: {value}",
           "command_missing": "Komut PATH üzerinde bulunamadı: {value}"
         }
@@ -3853,7 +3939,7 @@
         "sentry": "org:read project:read event:read"
       },
       "providerDescription": {
-        "slack": "Slack çalışma alanlarını Orrery'ya bağlamak için OAuth uygulama kimlik bilgileri.",
+        "slack": "Slack çalışma alanlarını Orrery'ye bağlamak için OAuth uygulama kimlik bilgileri.",
         "gitlab": "Birleştirme isteklerini ve işlem hatlarını yansıtmak için OAuth uygulaması.",
         "jira": "İşleri ve projeleri senkronize etmek için Atlassian 3LO uygulaması.",
         "github": "Oturum açma ve depo / iş / çekme isteği senkronizasyonu için GitHub OAuth uygulaması.",
@@ -3879,7 +3965,8 @@
       "updated": "Güncellendi {date}",
       "hint": {
         "openai": "Bir çalışma alanı kendi OpenAI anahtarını girmediğinde kullanılır. sk-… ile başlar",
-        "anthropic": "Bir çalışma alanı kendi Anthropic anahtarını girmediğinde kullanılır. sk-ant-… ile başlar"
+        "anthropic": "Bir çalışma alanı kendi Anthropic anahtarını girmediğinde kullanılır. sk-ant-… ile başlar",
+        "gemini": "Google AI Studio’dan ücretsiz anahtar; kendi anahtarı olmayan her çalışma alanı bunu kullanır. AIza… ile başlar"
       },
       "saveFailedDescription": "Kimlik bilgisi kaydedilemedi. Lütfen tekrar deneyin.",
       "removeFailedDescription": "Kimlik bilgisi kaldırılamadı. Lütfen tekrar deneyin.",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3 gizli anahtarı",
         "s3SecretKeyStored": "S3 gizli anahtarı (saklanan: {preview})",
         "s3SecretPlaceholder": "S3 gizli anahtarı",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Özel S3 uç noktası",
@@ -4281,7 +4368,7 @@
       "description": "Bazı Orrery özellikleri metin, öneri ve özet oluşturmak için üçüncü taraf AI modelleri kullanır. Devam etmeden önce lütfen bunun sizin için ne anlama geldiğini okuyun.",
       "whatRunsTitle": "Çalışma alanınızda neler çalışıyor",
       "rightsTitle": "Ne bekleyebilirsiniz?",
-      "rightLabelled": "Orrery'da, kullanıcıya yönelik yapay zeka tarafından oluşturulan desteklenen çıktı <label>AI ile oluşturuldu</label> etiketini taşır.",
+      "rightLabelled": "Orrery'de, kullanıcıya yönelik yapay zeka tarafından oluşturulan desteklenen çıktı <label>AI ile oluşturuldu</label> etiketini taşır.",
       "rightReview": "Onay geçişli yazma eylemleri, yetkili bir kişi bunları onaylayana kadar önizlemede kalır.",
       "rightDisable": "Çalışma alanı yöneticileri, desteklenen AI özelliklerini Ayarlar → AI Şeffaflığı bölümünden yönetebilir.",
       "rightRetention": "Model kartları belgelenmiş veri işleme ve saklamayı açıklar; etkin sağlayıcı ve dağıtım ayarları farklılık gösterebilir.",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Anonim",
     "initiative_detail_blockers_label": "Engeller:",
     "initiative_detail_next_label": "Sonraki:",
-    "initiative_detail_error_load": "İnisiyatif yüklenemedi."
+    "initiative_detail_error_load": "İnisiyatif yüklenemedi.",
+    "initiative_form_edit_title": "İnisiyatifi düzenle",
+    "initiative_form_dialog_description": "İlgili projeleri tek bir çalışma akışında toplayın. İlerleme, bağlı her projeden toplanır.",
+    "initiative_form_target_date": "Hedef tarih",
+    "initiative_form_parent": "Üst inisiyatif",
+    "initiative_form_parent_none": "Yok (en üst seviye)",
+    "initiative_form_parent_hint": "Bu inisiyatifi başka birinin altına yerleştirin; en fazla 5 seviye derinlik.",
+    "initiative_form_projects": "Projeler",
+    "initiative_form_projects_hint": "İlerleme bu projelerdeki işlerden hesaplanır.",
+    "initiative_form_projects_empty": "Bu çalışma alanında henüz proje yok.",
+    "initiative_form_projects_create": "Proje oluştur",
+    "initiative_form_save": "Değişiklikleri kaydet",
+    "initiative_form_saving": "Kaydediliyor...",
+    "initiative_form_saved_title": "İnisiyatif güncellendi",
+    "initiative_form_saved_description": "Değişiklikleriniz kaydedildi.",
+    "initiative_form_error_depth": "İnisiyatifler en fazla 5 seviye iç içe olabilir.",
+    "initiative_form_error_name_taken": "Bu çalışma alanında bu ada sahip bir inisiyatif zaten var.",
+    "initiative_form_error_cycle": "Bir inisiyatif kendi alt inisiyatiflerinden birinin altına taşınamaz.",
+    "initiative_detail_edit": "Düzenle",
+    "initiative_detail_delete": "İnisiyatifi sil",
+    "initiative_detail_delete_title": "Bu inisiyatif silinsin mi?",
+    "initiative_detail_delete_description": "“{name}” ve durum güncellemeleri kalıcı olarak silinecek. Bağlı projeler etkilenmez.",
+    "initiative_detail_delete_has_children": "Önce alt inisiyatiflerini taşıyın veya silin.",
+    "initiative_detail_deleted_title": "İnisiyatif silindi",
+    "initiative_detail_target": "Hedef: {date}",
+    "initiative_detail_no_target": "Hedef tarih yok",
+    "initiative_detail_parent": "Bağlı olduğu",
+    "initiative_detail_manage_projects": "Yönet",
+    "initiative_detail_link_projects": "Proje bağla",
+    "initiative_detail_add_sub_initiative": "Alt inisiyatif ekle",
+    "initiative_detail_no_sub_initiatives": "Henüz alt inisiyatif yok."
   },
   "pagesProjects": {
     "metaTitle": "Projeler | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {iş} other {iş}}",
     "sprintLabel": "{count, plural, one {sprint} other {sprint}}",
     "dialogDescription": "Projeler mevcut kuruluşu devralır ve isteğe bağlı olarak bir ekip alanında yer alabilir.",
-    "closeDialog": "İletişim kutusunu kapat",
     "projectName": "Proje Adı",
     "projectNamePlaceholder": "Harika Projem",
     "projectKey": "Proje Anahtarı",
@@ -4820,12 +4936,12 @@
       "dataSentLabel": "Gönderilen veri",
       "retentionLabel": "Saklama",
       "readModelCard": "Tam model kartını oku",
-      "footer": "{total} belgelenen özelliklerin <strong>{userFacing}</strong>'i kullanıcılar için çıktı üretir. Orrery'da, desteklenen AI tarafından oluşturulan çıktı <em>AI ile oluşturuldu</em> etiketini taşır."
+      "footer": "{total} belgelenen özelliklerin <strong>{userFacing}</strong>'i kullanıcılar için çıktı üretir. Orrery'de, desteklenen AI tarafından oluşturulan çıktı <em>AI ile oluşturuldu</em> etiketini taşır."
     },
     "import": {
       "metaTitle": "İşleri içe aktar · Orrery",
       "title": "İşleri içe aktar",
-      "subtitle": "Bir CSV dosyasından, Linear'dan, Jira'dan veya GitHub Issues'tan Orrery'ya iş aktarın. CSV bugün tamamen desteklenmektedir; diğer kaynaklar önizleme aşamasındadır ve her alanı içe aktarmayabilir."
+      "subtitle": "Bir CSV dosyasından, Linear'dan, Jira'dan veya GitHub Issues'tan Orrery'ye iş aktarın. CSV bugün tamamen desteklenmektedir; diğer kaynaklar önizleme aşamasındadır ve her alanı içe aktarmayabilir."
     },
     "intakeForms": {
       "metaTitle": "Giriş formları · Orrery",
@@ -4838,7 +4954,7 @@
     "integrations": {
       "metaTitle": "Entegrasyonlar · Orrery",
       "title": "Entegrasyonlar",
-      "subtitle": "Orrery'yı ekibinizin her gün kullandığı araçlara bağlayın."
+      "subtitle": "Orrery'yi ekibinizin her gün kullandığı araçlara bağlayın."
     },
     "labels": {
       "metaTitle": "Etiketler · Orrery"
@@ -5062,6 +5178,10 @@
       "body": "Size bir doğrulama bağlantısı gönderdik. E-posta adresinizi onaylamak ve devam etmek için tıklayın. Bağlantının süresi 24 saat içinde dolar.",
       "didntGet": "E-posta gelmedi mi? Spam klasörünüzü kontrol edin veya yeniden gönderin.",
       "backToSignIn": "Oturum açmaya dön"
+    },
+    "signOut": {
+      "title": "Oturumunuz kapatılıyor",
+      "description": "Birazdan oturum açma sayfasına yönlendirileceksiniz."
     }
   },
   "errorPages": {
@@ -5105,7 +5225,7 @@
     "setupFailed": "Kurulum başarısız oldu",
     "setupPasswordsMismatch": "Parolalar eşleşmiyor",
     "setupPasswordTooShort": "Parola en az 8 karakter olmalıdır",
-    "setupWelcomeTitle": "Orrery'ya hoş geldiniz",
+    "setupWelcomeTitle": "Orrery'ye hoş geldiniz",
     "setupAdminSubtitle": "Başlamak için yönetici hesabınızı oluşturun",
     "setupWorkspaceSubtitle": "Bize projenizden bahsedin — sizin için bir çalışma alanı taslağı hazırlayalım",
     "setupComplete": "Kurulum tamamlandı",
@@ -5171,7 +5291,7 @@
     "trustLastReviewed": "Son inceleme: {date}",
     "trustSectionCompliance": "Uyumluluk",
     "trustSectionSubProcessors": "Alt işleyiciler",
-    "trustSubProcessorsIntro": "Orrery'yı çalıştırmak için aşağıdaki alt işleyicileri kullanıyoruz. Önemli değişiklikler yürürlüğe girmeden 30 gün önce duyurulur.",
+    "trustSubProcessorsIntro": "Orrery'yi çalıştırmak için aşağıdaki alt işleyicileri kullanıyoruz. Önemli değişiklikler yürürlüğe girmeden 30 gün önce duyurulur.",
     "trustColSubProcessor": "Alt işleyici",
     "trustColPurpose": "Amaç",
     "trustColRegion": "Bölge",
@@ -5230,7 +5350,7 @@
           "signIn": "Giriş yap",
           "createWorkspace": "Çalışma alanı oluştur"
         },
-        "copyright": "© {year} Orrery. Tüm hakları saklıdır.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear ve Plane kendi sahiplerinin ticari markalarıdır."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Bir Atlassian e-postası + API jetonuyla bağlanın. Sprintler ve ekler henüz desteklenmiyor."
+          "description": "Bağlı Jira sitenizi veya bir Atlassian e-postası + API belirtecini kullanır. Talep türlerini, yorumları, sprintleri ve ekleri içe aktarır."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Bir proje seçin",
       "noProjectsAvailable": "İçe aktarma çalıştırmadan önce bir proje oluşturun.",
       "noPreviewRows": "Bu kaynakta içe aktarılabilir kayıt bulunamadı.",
-      "networkError": "Ağ hatası. Lütfen tekrar deneyin."
+      "networkError": "Ağ hatası. Lütfen tekrar deneyin.",
+      "jiraUseConnection": "Bağlı Jira sitesini kullan ({site})",
+      "jiraUseConnectionHint": "Ayarlar → Entegrasyonlar bölümünde bağlanan Jira hesabıyla içe aktarır. API belirteci gerekmez.",
+      "errors": {
+        "invalid_request": "İçe aktarma isteği eksikti. Sayfayı yenileyip tekrar deneyin.",
+        "forbidden": "Bu çalışma alanına veya projeye içe aktarma izniniz yok.",
+        "project_not_found": "Hedef proje artık mevcut değil.",
+        "unknown_source": "Bu içe aktarma kaynağı desteklenmiyor.",
+        "jira_not_connected": "Jira bağlı değil. Entegrasyon ayarlarından bağlayın veya bir API belirteci kullanın.",
+        "jira_connection_invalid": "Jira bağlantısı eksik. Jira'yı entegrasyon ayarlarından yeniden bağlayın.",
+        "jira_session_expired": "Jira oturumunun süresi doldu. Jira'yı entegrasyon ayarlarından yeniden bağlayın.",
+        "jira_settings_permission": "Bağlı Jira sitesi üzerinden yalnızca çalışma alanı yöneticileri içe aktarabilir.",
+        "jira_credentials_missing": "Atlassian sitesini, e-postayı ve API belirtecini girin.",
+        "jira_auth_failed": "Jira kimlik bilgilerini reddetti. E-postayı ve API belirtecini kontrol edin veya Jira'yı yeniden bağlayın.",
+        "jira_forbidden": "Jira hesabı bu projelere göz atamıyor.",
+        "jira_site_not_found": "Bu Jira sitesi bulunamadı. Site adresini kontrol edin.",
+        "jira_query_invalid": "Jira aramayı reddetti. JQL sorgusunu kontrol edin.",
+        "jira_rate_limited": "Jira istekleri sınırlıyor. Birkaç dakika sonra tekrar deneyin.",
+        "jira_unavailable": "Jira şu anda kullanılamıyor. Daha sonra tekrar deneyin.",
+        "jira_too_many_issues": "20.000'den fazla talep eşleşiyor. JQL sorgusunu daraltın.",
+        "source_request_failed": "Kaynak isteği reddetti. Kimlik bilgilerini kontrol edip tekrar deneyin."
+      }
     },
     "members": {
       "kicker": "Erişim",
@@ -6153,13 +6294,13 @@
     "closeFacetPicker": "Facet seçiciyi kapat",
     "paletteTitle": "Komut paleti",
     "paletteDescription": "İş öğelerinde, belgelerde ve kişilerde arama yapın ve Orrery AI'ya sorun.",
-    "askPlaceholder": "Orrery'ya bir şey sorun…",
+    "askPlaceholder": "Orrery'ye bir şey sorun…",
     "searchPlaceholder": "Arayın veya atlayın… status:in_progress deneyin",
     "queryLabel": "Komut paleti sorgusu",
     "noResults": "Sonuç bulunamadı.",
     "noResultsHint": "Bir filtreyi kaldırmayı deneyin veya AI'ya sormak için 5'e basın.",
     "aiHeading": "AI",
-    "askLabel": "Orrery'ya sor:",
+    "askLabel": "Orrery'ye sor:",
     "pinned": "Sabitlenmiş",
     "unpinQuery": "Sorguyu sabitlemeyi kaldır",
     "recents": "Son kullanılanlar",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "{count} sa önce düzenlendi",
     "editedDaysAgo": "{count} gün önce düzenlendi",
     "keyboardShortcuts": "Klavye kısayolları",
-    "keyboardShortcutsDescription": "Bu kısayollarla taskNebula'da daha hızlı hareket edin."
+    "keyboardShortcutsDescription": "Bu kısayollarla Orrery’de daha hızlı hareket edin."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Gönderiliyor…",
         "edited": "düzenlendi",
         "delete": "Sil",
-        "messageDeleted": "Mesaj silindi"
+        "messageDeleted": "Mesaj silindi",
+        "edit": "Düzenle",
+        "editLabel": "Mesajı düzenle",
+        "editHint": "Kaydetmek için Enter · İptal için Esc",
+        "save": "Kaydet",
+        "editFailed": "Mesaj düzenlenemedi",
+        "actions": "Mesaj işlemleri",
+        "react": "{emoji} ile tepki ver"
       },
       "moderation": {
         "deletedCleared": "Silinen mesajlar temizlendi",
@@ -6618,6 +6766,27 @@
           "prompt": "Bu tarayıcı hâlâ mikrofon kararı bekliyor. {hint}{labelsHiddenNote}",
           "unknown": "Bu tarayıcı erişimden önce güvenilir bir mikrofon izin durumu göstermiyor. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Göndermek için Enter · Yeni satır için Shift+Enter · Bahsetmek için @",
+      "newMessages": "{count, plural, one {# yeni mesaj} other {# yeni mesaj}}",
+      "typing": {
+        "someone": "Biri",
+        "one": "{name} yazıyor…",
+        "two": "{first} ve {second} yazıyor…",
+        "many": "Birkaç kişi yazıyor…"
+      },
+      "mentions": {
+        "listLabel": "Bir ekip arkadaşından bahset",
+        "noMatches": "Eşleşen ekip arkadaşı yok"
+      },
+      "day": {
+        "today": "Bugün",
+        "yesterday": "Dün"
+      },
+      "notify": {
+        "newMessageIn": "{place} içinde yeni mesaj",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {Bir ek gönderdi} other {# ek gönderdi}}"
       }
     }
   },
@@ -6734,10 +6903,10 @@
     "errorDeleteLevel": "Düzey silinemedi"
   },
   "aiModelCards": {
-    "back": "Orrery'ya dön",
+    "back": "Orrery'ye dön",
     "disclosureBadge": "Yapay zeka şeffaflığı bilgileri",
     "title": "AI Model Kartları",
-    "intro": "Bu sayfada Orrery'nın belgelenmiş yapay zeka özellikleri ve varsayılan yapılandırması açıklanmaktadır. Gerçek modeller, veri işleme, saklama ve inceleme kontrolleri çalışma alanına ve dağıtıma göre değişiklik gösterebilir; etkin ayarları yöneticinizle onaylayın. Şeffaflık bildirimi sürümü <version></version>.",
+    "intro": "Bu sayfada Orrery'nin belgelenmiş yapay zeka özellikleri ve varsayılan yapılandırması açıklanmaktadır. Gerçek modeller, veri işleme, saklama ve inceleme kontrolleri çalışma alanına ve dağıtıma göre değişiklik gösterebilir; etkin ayarları yöneticinizle onaylayın. Şeffaflık bildirimi sürümü <version></version>.",
     "lastReviewed": "Son inceleme tarihi: 2026-08-12.",
     "onThisPage": "Bu sayfada",
     "model": "Model",
@@ -6957,7 +7126,8 @@
       "idRequired": "İş kimliği gerekli",
       "fetchOne": "İş alınamadı",
       "create": "İş oluşturulamadı",
-      "delete": "İş silinemedi"
+      "delete": "İş silinemedi",
+      "update": "Kayıt güncellenemedi"
     },
     "projectPermissions": {
       "fetchPermissions": "İzinler alınamadı",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "Yeni kayıt penceresi açılamadı. Yeniden deneyin.",
     "modalDescriptionStandaloneLabel": "Açıklama",
     "modalStandaloneProjectLabel": "Proje anahtarı (zorunlu, ör. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Kuruluşunu oluştur",
+    "description": "Kuruluş; projelerini, kayıtlarını ve ekibini bir araya getirir. Başlamak için bir tane oluştur. Sahibi sen olursun ve ekip arkadaşlarını davet edebilirsin.",
+    "create_button": "Kuruluş oluştur",
+    "invite_hint": "Mevcut bir ekibe mi katılıyorsun? Yöneticisinden sana davet göndermesini iste."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Bu kayıt artık yok veya erişiminiz yok",
+    "workflowNotFound": "Bu projede durum değişiklikleri için bir iş akışı yok",
+    "statusInvalid": "Bu durum projenin iş akışının parçası değil",
+    "notAllowed": "Projenin iş akışı bu durum değişikliğine izin vermiyor",
+    "actorForbidden": "Bu durum değişikliğini yapma izniniz yok",
+    "approvalRequired": "Bu durum değişikliğinin uygulanmadan önce onaylanması gerekiyor",
+    "policyInvalid": "Bu iş akışı geçişi yanlış yapılandırılmış. Düzeltmesi için bir yöneticiye başvurun.",
+    "policyUnsupported": "Bu geçiş henüz uygulanamayan kurallar kullanıyor",
+    "relationshipInvalid": "Seçilen atanan kişi veya sprint bu projeye ait değil",
+    "conflict": "Kayıt bu arada değişti. Yenileyip tekrar deneyin."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Proje asistanınız",
+    "openButton": "Orrey’e sor",
+    "openFullPage": "Tam sayfada aç",
+    "emptyState": "Projelerinize genel bakış isteyin ya da hangi kaydı oluşturmamı veya değiştirmemi istediğinizi söyleyin.",
+    "placeholder": "Orrey’e mesaj yazın…",
+    "send": "Gönder",
+    "thinking": "Düşünüyor…",
+    "errorGeneric": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+    "rateLimited": "Çok hızlı mesaj gönderiyorsunuz. Biraz bekleyip tekrar deneyin.",
+    "budgetExhausted": "Bu çalışma alanının yapay zekâ bütçesi şimdilik tükendi. Sohbete devam etmek için kendi anahtarınızı ekleyin.",
+    "newChat": "Yeni sohbet",
+    "conversations": "Sohbetler",
+    "noConversations": "Henüz sohbet yok.",
+    "untitledChat": "Başlıksız sohbet",
+    "suggestionOverview": "Tüm projelere genel bakış ver",
+    "suggestionMine": "Bana neler atanmış?",
+    "suggestionUnassigned": "Hangi kayıtlar atanmamış?",
+    "freeRemaining": "Kalan ücretsiz mesaj: {remaining}/{limit}",
+    "freeResets": "Sıfırlanma: {time}",
+    "freeLimitTitle": "Ücretsiz mesajlarınızı kullandınız",
+    "freeLimitBody": "Sınırsız sohbet için kendi yapay zekâ anahtarınızı ekleyin ya da ücretsiz mesajlarınızın sıfırlanmasını bekleyin.",
+    "noKeyTitle": "Orrey henüz bir yapay zekâ sağlayıcısına bağlı değil",
+    "noKeyBody": "Sohbete başlamak için kendi yapay zekâ anahtarınızı ekleyin.",
+    "addKey": "Anahtarınızı ekleyin",
+    "usingOwnKey": "Kendi {provider} anahtarınız kullanılıyor",
+    "usingWorkspaceKey": "Çalışma alanının {provider} anahtarı kullanılıyor",
+    "providerError": "Yapay zekâ sağlayıcısına ulaşılamadı. Biraz sonra tekrar deneyin.",
+    "providerAuthError": "Yapay zekâ sağlayıcısı anahtarı reddetti. Model ve anahtar bölümünden kontrol edin.",
+    "providerBusy": "Yapay zekâ sağlayıcısı şu anda yoğun. Biraz sonra tekrar deneyin.",
+    "settingsButton": "Model ve anahtar",
+    "settingsTitle": "Model ve API anahtarı",
+    "settingsDescription": "Sınırsız sohbet için kendi anahtarınızı kullanın. Şifreli olarak saklanır ve kaydettikten sonra bir daha gösterilmez.",
+    "provider": "Sağlayıcı",
+    "model": "Model",
+    "modelHint": "Bir öneri seçin ya da anahtarınızın kullanabildiği herhangi bir modeli yazın.",
+    "apiKey": "API anahtarı",
+    "apiKeyKeepHint": "Kayıtlı anahtarınızı ({preview}) korumak için boş bırakın.",
+    "getKey": "Anahtar al",
+    "save": "Kaydet",
+    "removeKey": "Anahtarımı kaldır",
+    "saved": "Orrey ayarları kaydedildi",
+    "removed": "Anahtarınız kaldırıldı",
+    "saveFailed": "Kaydedilemedi. Lütfen tekrar deneyin.",
+    "keyRequired": "Bu sağlayıcı için bir API anahtarı girin.",
+    "actionCreate": "Kayıt oluştur",
+    "actionUpdate": "Kaydı güncelle",
+    "actionAssign": "Kaydı ata",
+    "actionTransition": "Durumu değiştir",
+    "actionComment": "Yorum ekle",
+    "confirm": "Onayla",
+    "cancel": "İptal",
+    "actionDone": "Tamamlandı",
+    "actionDoneKey": "Tamamlandı · {key}",
+    "actionCancelled": "İptal edildi",
+    "actionFailed": "Bu değişiklik tamamlanamadı",
+    "fieldProject": "Proje",
+    "fieldTitle": "Başlık",
+    "fieldPriority": "Öncelik",
+    "fieldAssignee": "Atanan kişi",
+    "fieldStatus": "Durum",
+    "fieldIssue": "Kayıt",
+    "fieldComment": "Yorum",
+    "fieldDescription": "Açıklama",
+    "unassigned": "Atanmamış",
+    "notAllowedForRole": "Bu isteğin bir kısmına rolünüz izin vermiyor.",
+    "priority": {
+      "critical": "Kritik",
+      "high": "Yüksek",
+      "medium": "Orta",
+      "low": "Düşük",
+      "none": "Yok"
+    }
   }
 }

@@ -2,11 +2,7 @@
  * @jest-environment node
  */
 
-import {
-  buildStandupDigest,
-  buildStandupFallback,
-  StandupEvent,
-} from '../standup';
+import { buildStandupDigest, buildStandupFallback, StandupEvent } from '../standup';
 
 const FIXED_WINDOW_START = new Date('2026-05-13T08:00:00Z');
 const FIXED_WINDOW_END = new Date('2026-05-14T08:00:00Z');
@@ -141,6 +137,38 @@ describe('buildStandupDigest (Haiku adapter)', () => {
     expect(digest.today).toEqual(['Reviewing PROJ-2: signup edge cases']);
     expect(digest.blockers).toEqual([]);
     expect(digest.contentMd).toContain('Shipped PROJ-1');
+  });
+
+  it('prefers free Gemini over Anthropic when both keys exist', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                yesterday: ['Closed PROJ-1 via Gemini'],
+                today: ['Pairing on PROJ-3'],
+                blockers: [],
+              }),
+            },
+          },
+        ],
+      }),
+    }) as typeof fetch;
+
+    const digest = await buildStandupDigest({
+      userId: 'u1',
+      events: [ev({ type: 'issue_closed', ref: 'PROJ-1', summary: 'ship login' })],
+      windowStart: FIXED_WINDOW_START,
+      windowEnd: FIXED_WINDOW_END,
+      anthropicApiKey: 'sk-ant-test',
+      geminiApiKey: 'gemini-key',
+    });
+
+    expect(digest.yesterday).toEqual(['Closed PROJ-1 via Gemini']);
+    const [url] = (global.fetch as jest.Mock).mock.calls[0] as [string];
+    expect(url).toContain('generativelanguage.googleapis.com');
   });
 
   it('falls back to heuristic when Haiku returns invalid JSON', async () => {

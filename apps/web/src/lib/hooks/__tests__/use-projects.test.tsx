@@ -30,6 +30,23 @@ describe('useProjects', () => {
     global.fetch = fetchMock as unknown as typeof fetch;
   });
 
+  it('shares one request between callers that differ only in enabled or null-vs-undefined', async () => {
+    fetchMock.mockResolvedValue({ ok: true, json: async () => [] });
+    const queryClient = createQueryClient();
+    const wrapper = createWrapper(queryClient);
+
+    renderHook(
+      () => {
+        useProjects({ organizationId: 'org-1', teamId: null, enabled: true });
+        useProjects({ organizationId: 'org-1', teamId: undefined });
+      },
+      { wrapper }
+    );
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(fetchMock).toHaveBeenCalledWith('/api/projects?organizationId=org-1');
+  });
+
   it('requests projects with organization and teamspace filters', async () => {
     fetchMock.mockResolvedValue({
       ok: true,

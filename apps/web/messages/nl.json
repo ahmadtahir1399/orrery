@@ -44,7 +44,10 @@
     "audit_logs": "Auditlogboeken",
     "system": "Systeem",
     "updates": "Updates",
-    "ai_transparency": "AI-transparantie"
+    "ai_transparency": "AI-transparantie",
+    "all_projects": "Alle projecten",
+    "initiatives": "Initiatieven",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Issue aanmaken",
@@ -410,6 +413,9 @@
       "openInNewTab": "Openen in nieuw tabblad",
       "more": "Meer acties",
       "duplicate": "Dupliceren",
+      "duplicateTitle": "{title} (kopie)",
+      "duplicated": "{key} aangemaakt",
+      "duplicateFailed": "Issue dupliceren mislukt",
       "archive": "Archiveren",
       "delete": "Verwijderen",
       "deleteConfirm": "Dit issue verwijderen? Dit kan niet ongedaan worden gemaakt.",
@@ -463,7 +469,7 @@
   },
   "adminUpdates": {
     "title": "Updates",
-    "description": "Volg de platformversie en installeer nieuwe TaskNebula-releases.",
+    "description": "Volg de platformversie en installeer nieuwe Orrery-releases.",
     "statusUpdateAvailable": "Update beschikbaar",
     "statusUpToDate": "Up-to-date",
     "statusUnknown": "Nog niet gecontroleerd",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Docker-tag bekijken",
     "published": "Gepubliceerd op {date}",
     "lastChecked": "Laatst gecontroleerd {time}",
-    "checksDisabledHint": "Updatecontroles staan uit. Stel TASKNEBULA_ENABLE_UPDATE_CHECK=true in om hier nieuwe releases te zien.",
+    "checksDisabledHint": "Updatecontroles staan uit. Stel ORRERY_ENABLE_UPDATE_CHECK=true in om hier nieuwe releases te zien.",
     "notCheckedHint": "Nog geen release-informatie. Voer een controle uit om te vergelijken met de nieuwste gepubliceerde release.",
     "releaseNotes": "Release-opmerkingen",
     "viewRelease": "Release op GitHub bekijken",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Markering verwijderen",
     "copyMarkdown": "Kopiëren als Markdown",
     "copied": "Gekopieerd naar klembord",
-    "comingSoon": "Binnenkort beschikbaar",
-    "flagFailed": "Markering bijwerken mislukt"
+    "comingSoon": "Binnenkort beschikbaar"
   },
   "issueHeaderExtra": {
     "flagged": "Gemarkeerd",
@@ -713,7 +718,10 @@
         "voiceRoom": "Spraakruimte"
       },
       "live": "live",
-      "offline": "offline"
+      "offline": "offline",
+      "callControls": "Gespreksknoppen",
+      "openCall": "{room} openen",
+      "muteShortcut": "{shortcut} om te dempen of het dempen op te heffen"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "Nog geen vermeldingen",
           "hint": "Wanneer teamgenoten je @vermelden of op je reageren, verschijnen ze hier."
         }
-      }
+      },
+      "mute_sounds": "Meldingsgeluiden dempen",
+      "unmute_sounds": "Meldingsgeluiden inschakelen"
     },
     "filter": {
       "search_placeholder": "Meldingen doorzoeken…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "Gesluimerd",
         "snooze_description": "Sluimeren tot morgen (backend-stub)."
       }
+    },
+    "realtime": {
+      "someone": "Iemand",
+      "mentionTitle": "{name} heeft je vermeld",
+      "mentionTitleIn": "{name} heeft je vermeld in {place}",
+      "mentionFallbackBody": "Open het gesprek om te reageren.",
+      "open": "Openen",
+      "callStartedTitle": "{name} is een gesprek gestart in {place}",
+      "callStartedBody": "{project} · Doe mee om live te praten.",
+      "joinCall": "Deelnemen"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} geselecteerd",
+      "select_issue": "{key} selecteren",
+      "clear_selection": "Selectie wissen",
       "update": "Bijwerken",
       "change_status": "Status wijzigen",
       "change_priority": "Prioriteit wijzigen",
@@ -1463,7 +1485,9 @@
     "log_work": "Werk registreren",
     "add_log_work": "+ Werk registreren",
     "no_work_logged": "Nog geen werk geregistreerd.",
-    "anon_user_name": "Jij"
+    "anon_user_name": "Jij",
+    "status_transition_not_allowed": "De workflow van dit project staat niet toe om van de huidige status naar deze status te gaan",
+    "status_transition_not_allowed_short": "Niet toegestaan"
   },
   "kanban": {
     "loadFailed": "Issues laden mislukt",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "Hier nog geen issues",
       "emptyBody": "Sleep werk naar <strong>{name}</strong> of maak er een aan.",
       "newIssue": "Nieuw issue",
-      "generateWithAi": "Genereren met AI"
+      "generateWithAi": "Genereren met AI",
+      "dropNotAllowed": "Niet toegestaan door workflow"
     },
     "card": {
       "urgentPriority": "Urgente prioriteit",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Organisatie aangemaakt",
     "org_created_description": "{name} is succesvol aangemaakt.",
     "org_create_error_title": "Organisatie aanmaken mislukt",
+    "org_create_error_description": "Er ging iets mis. Probeer het opnieuw.",
+    "org_slug_taken": "Die URL-slug is al in gebruik. Probeer een andere.",
+    "org_create_limit": "Je hebt het maximale aantal organisaties bereikt dat je kunt bezitten.",
+    "org_create_disabled": "Organisaties aanmaken is uitgeschakeld op deze server. Vraag een beheerder om een uitnodiging.",
     "org_switch_aria": "Organisatie wisselen",
     "org_select": "Selecteer organisatie",
     "org_none": "Geen organisaties",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Binnenkort beschikbaar",
       "connect": "Verbinden",
       "connect_jira": "Jira verbinden",
+      "connect_slack": "Slack koppelen",
+      "slack_workspace": "Werkruimte: {label}",
+      "slack_disconnect_confirm": "Slack loskoppelen van deze werkruimte?",
+      "slack_not_configured": "Niet ingesteld op deze server. Een platformbeheerder kan Slack-gegevens toevoegen via Beheer → Integraties.",
+      "jira_not_configured": "Niet ingesteld op deze server. Een platformbeheerder kan Jira-gegevens toevoegen via Beheer → Integraties.",
       "connect_github": "GitHub verbinden",
       "connect_sentry": "Sentry verbinden",
       "disconnect": "Verbinding verbreken",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "De webhook-instellingen zijn succesvol opgeslagen.",
       "created_toast_desc": "Webhook succesvol aangemaakt.",
       "save_failed_title": "Opslaan mislukt",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "Tijdens deze uren sturen we geen e-mails. Ondersteunt bereiken over de nacht heen, zoals 22:00–08:00.",
       "working": "Bezig…",
       "save_changes": "Wijzigingen opslaan",
-      "skeleton_loading": "Meldingsinstellingen laden..."
+      "skeleton_loading": "Meldingsinstellingen laden...",
+      "alerts_heading": "Geluids- en bureaubladmeldingen",
+      "alerts_desc": "Deze instellingen gelden alleen voor deze browser en worden direct opgeslagen.",
+      "alerts_sound_title": "Meldingsgeluiden",
+      "alerts_sound_desc": "Een geluid afspelen wanneer iemand je vermeldt.",
+      "alerts_test_sound": "Geluid testen",
+      "alerts_chat_title": "Geluiden voor chatberichten",
+      "alerts_chat_desc": "Een zachte toon afspelen voor nieuwe berichten in de geopende projectchat.",
+      "alerts_volume_title": "Volume",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "Bureaubladmeldingen",
+      "alerts_desktop_desc": "Systeemmeldingen tonen terwijl Orrery op de achtergrond draait.",
+      "alerts_desktop_denied": "Meldingen zijn geblokkeerd voor deze site. Sta ze toe in de site-instellingen van je browser en probeer het opnieuw.",
+      "alerts_desktop_unsupported": "Deze browser ondersteunt geen bureaubladmeldingen.",
+      "alerts_desktop_test_title": "Bureaubladmeldingen staan aan",
+      "alerts_desktop_test_body": "Je ziet vermeldingen hier terwijl Orrery op de achtergrond draait.",
+      "alerts_call_title": "Meldingen voor inkomende gesprekken",
+      "alerts_call_desc": "Overgaan en een uitnodiging tonen wanneer een teamlid een gesprek start in een ruimte waartoe je toegang hebt.",
+      "alerts_call_sounds_title": "Geluiden bij deelnemen en verlaten",
+      "alerts_call_sounds_desc": "Een zachte toon afspelen wanneer iemand je gesprek binnenkomt of verlaat.",
+      "alerts_test_call_sound": "Gespreksgeluid testen"
     },
     "appearance": {
       "load_failed": "Weergave-instellingen laden mislukt",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Donker",
       "mode_system": "Systeem",
       "palette_kicker": "Palet",
-      "color_theme_heading": "Kleurthema",
-      "color_theme_desc": "Primaire tint gebruikt voor interactieve en merkaccenten.",
-      "accent_label": "Accent",
-      "color_theme_sr": "Kleurthemaselectie",
       "appearance_kicker": "Weergave",
       "visual_style_heading": "Visuele stijl",
       "visual_style_desc": "Algehele oppervlaktebehandeling in de hele werkruimte.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Compact geometrisch lettertype uit eerdere versies.",
       "font_sample": "Aa",
-      "theme_default": "Blauw",
-      "theme_ocean": "Zeegroen",
-      "theme_forest": "Groen",
-      "theme_sunset": "Oranje",
-      "theme_purple": "Paars",
-      "theme_rose": "Roze",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Thema aanpassen",
+      "themes_desc": "Kies één thema voor de lichte modus en één voor de donkere modus. Je kleurmodus bepaalt welke wordt getoond.",
+      "light_themes_heading": "Lichte thema’s",
+      "dark_themes_heading": "Donkere thema’s",
+      "themes_on_screen": "Actief",
+      "switch_to_light": "Overschakelen naar lichte modus",
+      "switch_to_dark": "Overschakelen naar donkere modus",
+      "style_modern_desc": "Dekkende, gelaagde oppervlakken met zachte diepte.",
+      "style_glass_desc": "Doorschijnende, vervaagde oppervlakken boven omgevingslicht.",
+      "style_minimal_desc": "Vlakke oppervlakken met strakkere hoeken.",
+      "animations_desc": "Beweging in de interface en vloeiende themaovergangen.",
+      "gradients_desc": "Zachte omgevingskleur achter de werkruimte.",
+      "theme_name_orrery_light": "Orrery licht",
+      "theme_name_porcelain": "Porselein",
+      "theme_name_linen": "Linnen",
+      "theme_name_sage": "Salie",
+      "theme_name_lavender": "Lavendel",
+      "theme_name_blush": "Blos",
+      "theme_name_glacier": "Gletsjer",
+      "theme_name_dune": "Duin",
+      "theme_name_slate": "Leisteen",
+      "theme_name_plum": "Pruim",
+      "theme_name_orrery_dark": "Orrery donker",
+      "theme_name_midnight": "Middernacht",
+      "theme_name_obsidian": "Obsidiaan",
+      "theme_name_carbon": "Koolstof",
+      "theme_name_ember": "Gloed",
+      "theme_name_fjord": "Fjord",
+      "theme_name_evergreen": "Groenblijvend",
+      "theme_name_nebula": "Nevel",
+      "theme_name_merlot": "Merlot",
+      "theme_name_abyss": "Afgrond"
     },
     "orgComms": {
       "toggle_enabled_label": "Module inschakelen",
@@ -2218,6 +2294,8 @@
       "intro": "Kies een provider, dan vullen we automatisch een passend model in. Plak je API-sleutel (of laat leeg om de platformstandaard te gebruiken). Eén klik — klaar. Je kunt hieronder fijnafstemmen.",
       "provider_label": "Provider",
       "provider_native": "Orrery native (geen LLM)",
+      "provider_gemini": "Google Gemini (gratis)",
+      "gemini_catalog": "Gemini-modellen",
       "model_label": "Model",
       "manage_profiles": "Opgeslagen profielen beheren",
       "select_model": "Selecteer een model",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Provider",
       "provider_native": "Orrery native",
+      "provider_gemini": "Google Gemini (gratis)",
       "provider_custom": "Aangepaste adapter",
       "quick_picks": "Snelle keuzes huidig model",
       "custom_model_id": "Aangepaste model-ID",
@@ -2726,6 +2805,10 @@
         "selectPage": "Selecteer een pagina in de zijbalk om te beginnen.",
         "noPages": "Nog geen pagina's in deze ruimte.",
         "readOnly": "Alleen-lezen ruimte"
+      },
+      "accessDenied": {
+        "title": "Je hebt geen toegang tot de documenten van deze werkruimte",
+        "description": "Vraag een beheerder van de werkruimte om je toe te voegen, of schakel over naar een werkruimte waar je lid van bent."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Nog geen sjablonen",
+    "no_templates_yet_hint": "Maak een sjabloon om werkitems, projecten en pagina’s te hergebruiken.",
+    "no_templates_yet_hint_member": "Vraag een beheerder van de werkruimte om sjablonen toe te voegen."
   },
   "projectConfig": {
     "loading": "Laden…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3858,7 +3944,7 @@
         "jira": "Atlassian 3LO-app voor het synchroniseren van issues en projecten.",
         "github": "GitHub OAuth-app voor aanmelden en synchronisatie van repo / issue / pull request.",
         "google": "Google OAuth-client voor aanmelden en werkruimte-integraties.",
-        "sentry": "OAuth-app om Sentry-issues met TaskNebula-werkitems te synchroniseren."
+        "sentry": "OAuth-app om Sentry-issues met Orrery-werkitems te synchroniseren."
       }
     },
     "platformAi": {
@@ -3879,7 +3965,8 @@
       "updated": "Bijgewerkt {date}",
       "hint": {
         "openai": "Gebruikt wanneer een werkruimte geen eigen OpenAI-sleutel heeft ingevoerd. Begint met sk-…",
-        "anthropic": "Gebruikt wanneer een werkruimte geen eigen Anthropic-sleutel heeft ingevoerd. Begint met sk-ant-…"
+        "anthropic": "Gebruikt wanneer een werkruimte geen eigen Anthropic-sleutel heeft ingevoerd. Begint met sk-ant-…",
+        "gemini": "Gratis sleutel van Google AI Studio, gebruikt door elke werkruimte zonder eigen sleutel. Begint met AIza…"
       },
       "saveFailedDescription": "Kan de credential niet opslaan. Probeer het opnieuw.",
       "removeFailedDescription": "Kan de credential niet verwijderen. Probeer het opnieuw.",
@@ -3930,7 +4017,7 @@
         "testSent": "Test-e-mail verzonden",
         "testSentDescription": "Afgeleverd bij {recipient} via {source}-configuratie.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Host",
         "port": "Poort",
         "username": "Gebruikersnaam",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3-geheime sleutel",
         "s3SecretKeyStored": "S3-geheime sleutel (opgeslagen: {preview})",
         "s3SecretPlaceholder": "S3-secret",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Aangepast S3-eindpunt",
@@ -4022,7 +4109,7 @@
     },
     "emailPreview": {
       "title": "E-mailpreview",
-      "description": "Render elke transactionele TaskNebula-e-mail met voorbeeldvariabelen. Alleen diagnostisch — vanuit deze weergave worden geen e-mails verzonden.",
+      "description": "Render elke transactionele Orrery-e-mail met voorbeeldvariabelen. Alleen diagnostisch — vanuit deze weergave worden geen e-mails verzonden.",
       "template": "Sjabloon",
       "pickTemplate": "Kies een sjabloon",
       "openInNewTab": "Openen in nieuw tabblad",
@@ -4278,7 +4365,7 @@
     },
     "disclosure": {
       "title": "Je staat op het punt met AI te interageren",
-      "description": "Sommige TaskNebula-functies gebruiken AI-modellen van derden om tekst, suggesties en samenvattingen te genereren. Lees voordat je doorgaat wat dat voor jou betekent.",
+      "description": "Sommige Orrery-functies gebruiken AI-modellen van derden om tekst, suggesties en samenvattingen te genereren. Lees voordat je doorgaat wat dat voor jou betekent.",
       "whatRunsTitle": "Wat er in je werkruimte draait",
       "rightsTitle": "Wat je kunt verwachten",
       "rightLabelled": "In Orrery draagt de ondersteunde, door de gebruiker gerichte, door AI gegenereerde uitvoer het label <label>Gegenereerd met AI</label>.",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Anoniem",
     "initiative_detail_blockers_label": "Belemmeringen:",
     "initiative_detail_next_label": "Volgende:",
-    "initiative_detail_error_load": "Kan initiatief niet laden."
+    "initiative_detail_error_load": "Kan initiatief niet laden.",
+    "initiative_form_edit_title": "Initiatief bewerken",
+    "initiative_form_dialog_description": "Bundel verwante projecten in één werkstroom. De voortgang wordt opgeteld vanuit elk gekoppeld project.",
+    "initiative_form_target_date": "Streefdatum",
+    "initiative_form_parent": "Bovenliggend initiatief",
+    "initiative_form_parent_none": "Geen (hoogste niveau)",
+    "initiative_form_parent_hint": "Plaats dit initiatief onder een ander, tot 5 niveaus diep.",
+    "initiative_form_projects": "Projecten",
+    "initiative_form_projects_hint": "De voortgang wordt berekend op basis van de issues in deze projecten.",
+    "initiative_form_projects_empty": "Deze werkruimte heeft nog geen projecten.",
+    "initiative_form_projects_create": "Project aanmaken",
+    "initiative_form_save": "Wijzigingen opslaan",
+    "initiative_form_saving": "Opslaan...",
+    "initiative_form_saved_title": "Initiatief bijgewerkt",
+    "initiative_form_saved_description": "Je wijzigingen zijn opgeslagen.",
+    "initiative_form_error_depth": "Initiatieven kunnen maximaal 5 niveaus diep worden genest.",
+    "initiative_form_error_name_taken": "Er bestaat al een initiatief met deze naam in deze werkruimte.",
+    "initiative_form_error_cycle": "Een initiatief kan niet onder een van zijn eigen subinitiatieven worden geplaatst.",
+    "initiative_detail_edit": "Bewerken",
+    "initiative_detail_delete": "Initiatief verwijderen",
+    "initiative_detail_delete_title": "Dit initiatief verwijderen?",
+    "initiative_detail_delete_description": "‘{name}’ en de statusupdates worden definitief verwijderd. Gekoppelde projecten blijven ongewijzigd.",
+    "initiative_detail_delete_has_children": "Verplaats of verwijder eerst de subinitiatieven.",
+    "initiative_detail_deleted_title": "Initiatief verwijderd",
+    "initiative_detail_target": "Streefdatum: {date}",
+    "initiative_detail_no_target": "Geen streefdatum",
+    "initiative_detail_parent": "Onderdeel van",
+    "initiative_detail_manage_projects": "Beheren",
+    "initiative_detail_link_projects": "Projecten koppelen",
+    "initiative_detail_add_sub_initiative": "Subinitiatief toevoegen",
+    "initiative_detail_no_sub_initiatives": "Nog geen subinitiatieven."
   },
   "pagesProjects": {
     "metaTitle": "Projecten | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {issue} other {issues}}",
     "sprintLabel": "{count, plural, one {sprint} other {sprints}}",
     "dialogDescription": "Projecten nemen de huidige organisatie over en kunnen optioneel in een teamruimte staan.",
-    "closeDialog": "Dialoogvenster sluiten",
     "projectName": "Projectnaam",
     "projectNamePlaceholder": "Mijn geweldige project",
     "projectKey": "Projectsleutel",
@@ -5062,6 +5178,10 @@
       "body": "We hebben je een verificatielink gestuurd. Klik erop om je e-mailadres te bevestigen en door te gaan. De link verloopt over 24 uur.",
       "didntGet": "Geen e-mail ontvangen? Controleer je spammap of verstuur opnieuw.",
       "backToSignIn": "Terug naar inloggen"
+    },
+    "signOut": {
+      "title": "Je wordt afgemeld",
+      "description": "Je wordt zo naar de aanmeldpagina gebracht."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Aanmelden",
           "createWorkspace": "Workspace maken"
         },
-        "copyright": "© {year} Orrery. Alle rechten voorbehouden.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear en Plane zijn handelsmerken van hun respectieve eigenaren."
       },
       "finalCta": {
@@ -5769,7 +5889,7 @@
     },
     "stepStart": "Begin",
     "setupImportRedirecting": "Omleiden om in te loggen, dan{source}importeren…",
-    "setupProductName": "TaskNebula-installatie",
+    "setupProductName": "Orrery-installatie",
     "setupProductSubtitle": "Eerste uitvoering van de werkruimte-bootstrap",
     "setupInstanceEmpty": "Leeg exemplaar",
     "setupKicker": "Eerste vlucht",
@@ -5809,7 +5929,7 @@
       },
       "plane": {
         "label": "Plane",
-        "description": "Begin met een Plane CSV-export en wijs kolommen toe aan TaskNebula-velden.",
+        "description": "Begin met een Plane CSV-export en wijs kolommen toe aan Orrery-velden.",
         "nextStep": "Plane wordt vandaag afgehandeld via de CSV-importeur. Exporteer problemen uit Plane, upload de CSV en breng vervolgens velden in kaart voordat u de import uitvoert."
       },
       "csv": {
@@ -5851,7 +5971,7 @@
       "loading": "Laden...",
       "preview": "Voorbeeld",
       "columnMapping": "Kolomtoewijzing",
-      "columnMappingHint": "Kies de CSV-kolom die elk TaskNebula-veld voedt. Laat leeg om over te slaan.",
+      "columnMappingHint": "Kies de CSV-kolom die elk Orrery-veld voedt. Laat leeg om over te slaan.",
       "none": "— geen —",
       "previewCount": "Voorbeeld ({shown} van {total})",
       "runImport": "Import uitvoeren",
@@ -5866,7 +5986,7 @@
       "source": {
         "csv": {
           "label": "CSV-bestand",
-          "description": "Upload een CSV die uit een willekeurige tool is geëxporteerd. Wijs kolommen toe aan TaskNebula-velden."
+          "description": "Upload een CSV die uit een willekeurige tool is geëxporteerd. Wijs kolommen toe aan Orrery-velden."
         },
         "linear": {
           "label": "Linear",
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Maak verbinding met een Atlassian-e-mail + API-token. Sprints en bijlagen worden nog niet ondersteund."
+          "description": "Gebruikt je gekoppelde Jira-site, of een Atlassian-e-mail + API-token. Importeert issuetypen, opmerkingen, sprints en bijlagen."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Selecteer een project",
       "noProjectsAvailable": "Maak een project voordat u een import uitvoert.",
       "noPreviewRows": "Er zijn geen importeerbare records gevonden in deze bron.",
-      "networkError": "Netwerkfout. Probeer het opnieuw."
+      "networkError": "Netwerkfout. Probeer het opnieuw.",
+      "jiraUseConnection": "De gekoppelde Jira-site gebruiken ({site})",
+      "jiraUseConnectionHint": "Importeert met het Jira-account dat is gekoppeld onder Instellingen → Integraties. Geen API-token nodig.",
+      "errors": {
+        "invalid_request": "Het importverzoek was onvolledig. Laad de pagina opnieuw en probeer het nog eens.",
+        "forbidden": "Je hebt geen toestemming om in deze werkruimte of dit project te importeren.",
+        "project_not_found": "Het doelproject bestaat niet meer.",
+        "unknown_source": "Deze importbron wordt niet ondersteund.",
+        "jira_not_connected": "Jira is niet gekoppeld. Koppel het in de integratie-instellingen of gebruik een API-token.",
+        "jira_connection_invalid": "De Jira-koppeling is onvolledig. Koppel Jira opnieuw in de integratie-instellingen.",
+        "jira_session_expired": "De Jira-sessie is verlopen. Koppel Jira opnieuw in de integratie-instellingen.",
+        "jira_settings_permission": "Alleen werkruimtebeheerders kunnen importeren via de gekoppelde Jira-site.",
+        "jira_credentials_missing": "Vul de Atlassian-site, het e-mailadres en de API-token in.",
+        "jira_auth_failed": "Jira heeft de inloggegevens geweigerd. Controleer het e-mailadres en de API-token, of koppel Jira opnieuw.",
+        "jira_forbidden": "Het Jira-account kan deze projecten niet bekijken.",
+        "jira_site_not_found": "Die Jira-site is niet gevonden. Controleer het adres.",
+        "jira_query_invalid": "Jira heeft de zoekopdracht geweigerd. Controleer de JQL-query.",
+        "jira_rate_limited": "Jira beperkt het aantal verzoeken. Probeer het over een paar minuten opnieuw.",
+        "jira_unavailable": "Jira is momenteel niet beschikbaar. Probeer het later opnieuw.",
+        "jira_too_many_issues": "Meer dan 20.000 issues komen overeen. Verfijn de JQL-query.",
+        "source_request_failed": "De bron heeft het verzoek geweigerd. Controleer de inloggegevens en probeer het opnieuw."
+      }
     },
     "members": {
       "kicker": "Toegang",
@@ -6152,7 +6293,7 @@
     "typeToFilter": "Typ om te filteren…",
     "closeFacetPicker": "Facetkiezer sluiten",
     "paletteTitle": "Opdrachtenpalet",
-    "paletteDescription": "Zoek in issues, docs en mensen, en stel een vraag aan de TaskNebula-AI.",
+    "paletteDescription": "Zoek in issues, docs en mensen, en stel een vraag aan de Orrery-AI.",
     "askPlaceholder": "Vraag Orrery van alles…",
     "searchPlaceholder": "Zoek of spring naar… probeer status:in_progress",
     "queryLabel": "Zoekopdracht opdrachtenpalet",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "{count}u geleden bewerkt",
     "editedDaysAgo": "{count}d geleden bewerkt",
     "keyboardShortcuts": "Sneltoetsen",
-    "keyboardShortcutsDescription": "Werk sneller in taskNebula met deze sneltoetsen."
+    "keyboardShortcutsDescription": "Werk sneller in Orrery met deze sneltoetsen."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Verzenden…",
         "edited": "bewerkt",
         "delete": "Verwijderen",
-        "messageDeleted": "Bericht verwijderd"
+        "messageDeleted": "Bericht verwijderd",
+        "edit": "Bewerken",
+        "editLabel": "Bericht bewerken",
+        "editHint": "Enter om op te slaan · Esc om te annuleren",
+        "save": "Opslaan",
+        "editFailed": "Bericht kon niet worden bewerkt",
+        "actions": "Berichtacties",
+        "react": "Reageren met {emoji}"
       },
       "moderation": {
         "deletedCleared": "Verwijderde berichten gewist",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter om te verzenden · Shift+Enter voor een nieuwe regel · @ om te vermelden",
+      "newMessages": "{count, plural, one {# nieuw bericht} other {# nieuwe berichten}}",
+      "typing": {
+        "someone": "Iemand",
+        "one": "{name} is aan het typen…",
+        "two": "{first} en {second} zijn aan het typen…",
+        "many": "Meerdere mensen zijn aan het typen…"
+      },
+      "mentions": {
+        "listLabel": "Een teamlid vermelden",
+        "noMatches": "Geen overeenkomende teamleden"
+      },
+      "day": {
+        "today": "Vandaag",
+        "yesterday": "Gisteren"
+      },
+      "notify": {
+        "newMessageIn": "Nieuw bericht in {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {Heeft een bijlage verzonden} other {Heeft # bijlagen verzonden}}"
       }
     }
   },
@@ -6784,7 +6953,7 @@
       "summary": {
         "name": "Samenvatting Generatie",
         "summary": "Produceert on-demand samenvattingen waar de functie beschikbaar is.",
-        "purpose": "Helpt iemand geselecteerde TaskNebula-inhoud te scannen zonder het bronmateriaal te vervangen.",
+        "purpose": "Helpt iemand geselecteerde Orrery-inhoud te scannen zonder het bronmateriaal te vervangen.",
         "dataSent": "De inhoud die expliciet is geselecteerd voor samenvatting en de metagegevens van het bereik die vereist zijn voor het verzoek.",
         "retention": "Er wordt momenteel geen functiespecifieke automatische vervaldatum afgedwongen. Retentie aan de providerzijde is afhankelijk van de actieve provider."
       },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Het issue kon niet worden bijgewerkt"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7116,11 +7286,11 @@
     }
   },
   "slackCommands": {
-    "userUnmapped": "Ik kon je Slack-account niet koppelen aan een TaskNebula-gebruiker. Vraag een beheerder om Slack-profielen aan TaskNebula-accounts te koppelen.",
+    "userUnmapped": "Ik kon je Slack-account niet koppelen aan een Orrery-gebruiker. Vraag een beheerder om Slack-profielen aan Orrery-accounts te koppelen.",
     "statusUsage": "Gebruik: `/tn status TN-123 done`",
     "statusUnavailable": "Deze statuswijziging is niet beschikbaar. Bekijk `/tn help` voor de ondersteunde statussen.",
     "notInstalled": "Orrery is nog niet geïnstalleerd voor deze Slack-werkruimte. Vraag een beheerder om de koppeling in Instellingen → Integraties te maken.",
-    "help": "*TaskNebula-opdrachten*\n`/tn new titel` — opent het venster voor een nieuw issue met je titel\n`/tn list` — toont je open toegewezen issues\n`/tn search zoekterm` — toont de 5 beste toegankelijke resultaten\n`/tn assign TN-123 @gebruiker` — wijst een issue opnieuw toe\n`/tn status TN-123 done` — wijzigt de status van een issue (backlog | in_progress | in_review | done | blocked)",
+    "help": "*Orrery-opdrachten*\n`/tn new titel` — opent het venster voor een nieuw issue met je titel\n`/tn list` — toont je open toegewezen issues\n`/tn search zoekterm` — toont de 5 beste toegankelijke resultaten\n`/tn assign TN-123 @gebruiker` — wijst een issue opnieuw toe\n`/tn status TN-123 done` — wijzigt de status van een issue (backlog | in_progress | in_review | done | blocked)",
     "unknownCommand": "Onbekende opdracht.",
     "noOpenAssigned": "Je hebt geen open toegewezen issues.",
     "openIssuesHeader": "Je open issues:",
@@ -7132,7 +7302,7 @@
     "assignUsage": "Gebruik: `/tn assign TN-123 @gebruiker`",
     "invalidUserMention": "`{mention}` lijkt niet op een Slack-gebruikersvermelding.",
     "issueNotFound": "Issue `{issueKey}` is niet gevonden in deze werkruimte.",
-    "assigneeUnmapped": "Ik kon die Slack-gebruiker niet koppelen aan een TaskNebula-account. Vraag een beheerder om de koppeling toe te voegen in Instellingen → Integraties.",
+    "assigneeUnmapped": "Ik kon die Slack-gebruiker niet koppelen aan een Orrery-account. Vraag een beheerder om de koppeling toe te voegen in Instellingen → Integraties.",
     "assignmentSuccess": "*{issueKey}* is opnieuw toegewezen aan <@{slackUserId}> (aangevraagd door <@{requestedBy}>).",
     "statusSuccess": "*{issueKey}* is verplaatst naar *{statusName}* (aangevraagd door <@{requestedBy}>).",
     "newUsage": "Gebruik: `/tn new titel` — opent het venster voor een nieuw issue.",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Maak je organisatie aan",
+    "description": "Een organisatie bundelt je projecten, issues en team. Maak er een aan om te beginnen. Jij wordt eigenaar en kunt je teamleden uitnodigen.",
+    "create_button": "Organisatie aanmaken",
+    "invite_hint": "Sluit je je aan bij een bestaand team? Vraag de beheerder om je een uitnodiging te sturen."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Dit issue bestaat niet meer of je hebt er geen toegang toe",
+    "workflowNotFound": "Dit project heeft geen workflow voor statuswijzigingen",
+    "statusInvalid": "Die status hoort niet bij de workflow van dit project",
+    "notAllowed": "De workflow van het project staat deze statuswijziging niet toe",
+    "actorForbidden": "Je hebt geen toestemming voor deze statuswijziging",
+    "approvalRequired": "Deze statuswijziging moet worden goedgekeurd voordat ze wordt toegepast",
+    "policyInvalid": "Deze workflowovergang is verkeerd ingesteld. Vraag een beheerder om dit te herstellen.",
+    "policyUnsupported": "Deze overgang gebruikt regels die nog niet kunnen worden toegepast",
+    "relationshipInvalid": "De gekozen toegewezene of sprint hoort niet bij dit project",
+    "conflict": "Het issue is intussen gewijzigd. Vernieuw en probeer het opnieuw."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Je projectassistent",
+    "openButton": "Vraag Orrey",
+    "openFullPage": "Volledige pagina openen",
+    "emptyState": "Vraag om een overzicht van je projecten, of zeg welke issue ik moet aanmaken of wijzigen.",
+    "placeholder": "Bericht aan Orrey…",
+    "send": "Versturen",
+    "thinking": "Aan het denken…",
+    "errorGeneric": "Er ging iets mis. Probeer het opnieuw.",
+    "rateLimited": "Je verstuurt te snel berichten. Wacht even en probeer het opnieuw.",
+    "budgetExhausted": "Het AI-budget van deze workspace is voorlopig op. Voeg je eigen sleutel toe om verder te chatten.",
+    "newChat": "Nieuwe chat",
+    "conversations": "Chats",
+    "noConversations": "Nog geen chats.",
+    "untitledChat": "Chat zonder titel",
+    "suggestionOverview": "Geef me een overzicht van alle projecten",
+    "suggestionMine": "Wat is aan mij toegewezen?",
+    "suggestionUnassigned": "Welke issues zijn niet toegewezen?",
+    "freeRemaining": "Gratis berichten over: {remaining}/{limit}",
+    "freeResets": "Wordt gereset {time}",
+    "freeLimitTitle": "Je hebt je gratis berichten gebruikt",
+    "freeLimitBody": "Voeg je eigen AI-sleutel toe om onbeperkt te chatten, of wacht tot je gratis berichten worden gereset.",
+    "noKeyTitle": "Orrey is nog niet verbonden met een AI-provider",
+    "noKeyBody": "Voeg je eigen AI-sleutel toe om te beginnen met chatten.",
+    "addKey": "Sleutel toevoegen",
+    "usingOwnKey": "Gebruikt je {provider}-sleutel",
+    "usingWorkspaceKey": "Gebruikt de {provider}-sleutel van de workspace",
+    "providerError": "De AI-provider is niet bereikbaar. Probeer het zo opnieuw.",
+    "providerAuthError": "De AI-provider heeft de sleutel geweigerd. Controleer hem bij Model en sleutel.",
+    "providerBusy": "De AI-provider is nu druk. Probeer het zo opnieuw.",
+    "settingsButton": "Model en sleutel",
+    "settingsTitle": "Model en API-sleutel",
+    "settingsDescription": "Gebruik je eigen sleutel om onbeperkt te chatten. Hij wordt versleuteld opgeslagen en na het opslaan nooit meer getoond.",
+    "provider": "Provider",
+    "model": "Model",
+    "modelHint": "Kies een suggestie of typ elk model dat je sleutel kan gebruiken.",
+    "apiKey": "API-sleutel",
+    "apiKeyKeepHint": "Laat leeg om je opgeslagen sleutel ({preview}) te houden.",
+    "getKey": "Sleutel aanvragen",
+    "save": "Opslaan",
+    "removeKey": "Mijn sleutel verwijderen",
+    "saved": "Orrey-instellingen opgeslagen",
+    "removed": "Je sleutel is verwijderd",
+    "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
+    "keyRequired": "Voer een API-sleutel in voor deze provider.",
+    "actionCreate": "Issue aanmaken",
+    "actionUpdate": "Issue bijwerken",
+    "actionAssign": "Issue toewijzen",
+    "actionTransition": "Status wijzigen",
+    "actionComment": "Opmerking toevoegen",
+    "confirm": "Bevestigen",
+    "cancel": "Annuleren",
+    "actionDone": "Klaar",
+    "actionDoneKey": "Klaar · {key}",
+    "actionCancelled": "Geannuleerd",
+    "actionFailed": "Deze wijziging kon niet worden uitgevoerd",
+    "fieldProject": "Project",
+    "fieldTitle": "Titel",
+    "fieldPriority": "Prioriteit",
+    "fieldAssignee": "Toegewezen aan",
+    "fieldStatus": "Status",
+    "fieldIssue": "Issue",
+    "fieldComment": "Opmerking",
+    "fieldDescription": "Beschrijving",
+    "unassigned": "Niet toegewezen",
+    "notAllowedForRole": "Een deel van dit verzoek is niet toegestaan voor jouw rol.",
+    "priority": {
+      "critical": "Kritiek",
+      "high": "Hoog",
+      "medium": "Gemiddeld",
+      "low": "Laag",
+      "none": "Geen"
+    }
   }
 }

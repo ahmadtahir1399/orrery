@@ -23,17 +23,17 @@ export function AuthShell({ children, contentClassName }: AuthShellProps) {
     <main className="bg-surface text-foreground relative min-h-dvh overflow-x-hidden">
       <div className="mx-auto flex min-h-dvh max-w-[1440px] items-stretch justify-center md:p-4 lg:p-6">
         <section className="border-border bg-background grid min-h-dvh w-full overflow-hidden border-x md:min-h-[min(820px,calc(100dvh-2rem))] md:grid-cols-[minmax(18rem,0.72fr)_minmax(0,1.28fr)] md:rounded-lg md:border lg:min-h-[min(820px,calc(100dvh-3rem))]">
-          <aside className="border-border bg-rail text-rail-foreground hidden min-h-full flex-col border-e md:flex">
-            <div className="border-b border-white/10 p-8 lg:p-10">
+          <aside className="border-border bg-band text-band-muted hidden min-h-full flex-col border-e md:flex">
+            <div className="border-band-border border-b p-8 lg:p-10">
               <BrandLink inverse />
             </div>
 
             <div className="mt-auto p-8 lg:p-10">
-              <div className="border-t border-white/15 pt-6">
-                <p className="max-w-md text-2xl font-semibold leading-tight tracking-tight text-white">
+              <div className="border-band-border border-t pt-6">
+                <p className="text-band-foreground max-w-md text-2xl font-semibold leading-tight tracking-tight">
                   {footer('tagline')}
                 </p>
-                <p className="text-rail-foreground mt-3 max-w-sm text-sm leading-6">
+                <p className="text-band-muted mt-3 max-w-sm text-sm leading-6">
                   {hero('description')}
                 </p>
               </div>
@@ -64,7 +64,7 @@ function BrandLink({ inverse = false }: { inverse?: boolean }) {
       className={cn(
         'inline-flex min-h-11 max-w-full items-center gap-3 rounded-sm text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
         inverse
-          ? 'text-rail-foreground focus-visible:ring-primary focus-visible:ring-offset-rail hover:text-white'
+          ? 'text-band-muted focus-visible:ring-band-accent focus-visible:ring-offset-band hover:text-band-foreground'
           : 'text-foreground hover:text-primary focus-visible:ring-ring focus-visible:ring-offset-background'
       )}
       aria-label={APP_NAME}

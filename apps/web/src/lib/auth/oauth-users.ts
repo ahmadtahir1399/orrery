@@ -1,8 +1,13 @@
 import { createId } from '@paralleldrive/cuid2';
-import { accounts, db, users } from '@tasknebula/db';
+import { accounts, db, users } from '@orrery/db';
 import { and, eq } from 'drizzle-orm';
 import { isLoginOAuthProvider, type LoginOAuthProvider } from '@/lib/auth/login-oauth-providers';
 import { getRegistrationPolicy } from '@/lib/auth/registration-policy';
+import {
+  createOrganizationWithOwner,
+  generatedOrganizationSlug,
+  personalOrganizationName,
+} from '@/lib/organizations/create-organization';
 
 type OAuthUserInput = {
   id?: string | null;
@@ -147,7 +152,32 @@ async function createOAuthUser(user: OAuthUserInput, email: string) {
       sessionVersion: users.sessionVersion,
     });
 
-  return toOAuthDatabaseUser(created) ?? findUserByEmail(email);
+  const createdUser = toOAuthDatabaseUser(created);
+  if (createdUser) {
+    await createPersonalOrganization(createdUser.id, createdUser.name, email);
+  }
+  return createdUser ?? findUserByEmail(email);
+}
+
+/**
+ * A brand-new account from a direct sign-up gets its own organization, owned
+ * by the user, so they can start working and invite their team. Failure is
+ * logged rather than blocking sign-in: the user can still create one from the
+ * workspace screen.
+ */
+async function createPersonalOrganization(userId: string, name: string | null, email: string) {
+  try {
+    const orgName = personalOrganizationName(name, email);
+    await db.transaction((tx) =>
+      createOrganizationWithOwner(tx, {
+        name: orgName,
+        slug: generatedOrganizationSlug(orgName),
+        ownerId: userId,
+      })
+    );
+  } catch (error) {
+    console.error('Failed to create organization for new OAuth user:', error);
+  }
 }
 
 export async function resolveOAuthDatabaseUser({

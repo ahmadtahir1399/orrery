@@ -24,6 +24,8 @@ FROM base AS deps
 
 # Copy package files for dependency installation
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# pnpm applies patches/ (pnpm.patchedDependencies) during install.
+COPY patches ./patches
 COPY apps/web/package.json ./apps/web/
 COPY packages/db/package.json ./packages/db/
 COPY packages/types/package.json ./packages/types/
@@ -66,6 +68,9 @@ ENV NEXT_PUBLIC_COLLAB_ENABLED=$NEXT_PUBLIC_COLLAB_ENABLED
 ENV NEXT_PUBLIC_HOCUSPOCUS_URL=$NEXT_PUBLIC_HOCUSPOCUS_URL
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+# The runner stage copies .next/standalone; next.config.ts only emits it when
+# this is set.
+ENV NEXT_OUTPUT_STANDALONE=1
 
 # Build the application
 RUN pnpm build

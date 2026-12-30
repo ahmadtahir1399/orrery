@@ -1,5 +1,5 @@
 /**
- * Citation parser for the Ask TaskNebula RAG endpoint.
+ * Citation parser for the Ask Orrery RAG endpoint.
  *
  * The LLM is prompted to emit inline citation markers like `[TN-123]` for
  * issues and `[DOC-456]` for document pages on every load-bearing claim.

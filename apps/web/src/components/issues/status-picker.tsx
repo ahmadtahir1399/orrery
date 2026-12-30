@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, useEffect } from 'react';
+import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,13 +13,8 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-interface WorkflowStatus {
-  id: string;
-  name: string;
-  category: string;
-  color: string;
-}
+import { useWorkflowStatuses } from '@/lib/hooks/use-workflow-statuses';
+import { useAllowedStatusTransitions } from '@/lib/hooks/use-allowed-transitions';
 
 interface StatusPickerProps {
   projectId: string;
@@ -41,25 +36,10 @@ export function StatusPicker({
   const [open, setOpen] = useState(false);
   const triggerLabelId = useId();
   const triggerValueId = useId();
-  const [statuses, setStatuses] = useState<WorkflowStatus[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchStatuses() {
-      try {
-        const response = await fetch(`/api/projects/${projectId}/workflow-statuses`);
-        if (response.ok) {
-          const data = await response.json();
-          setStatuses(data.statuses || []);
-        }
-      } catch (error) {
-        console.error('Error fetching statuses:', error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchStatuses();
-  }, [projectId]);
+  // Shared TanStack Query caches: the board, list and this picker reuse one
+  // statuses fetch and one allowed-transitions fetch per project.
+  const { data: statuses = [], isLoading: loading } = useWorkflowStatuses(projectId);
+  const transitions = useAllowedStatusTransitions(projectId);
 
   const selectedStatus = statuses.find((s) => s.id === value);
 
@@ -100,25 +80,41 @@ export function StatusPicker({
           <CommandInput placeholder={t('search_status_placeholder')} />
           <CommandEmpty>{t('no_status_found')}</CommandEmpty>
           <CommandGroup>
-            {statuses.map((status) => (
-              <CommandItem
-                key={status.id}
-                value={status.name}
-                onSelect={() => {
-                  onChange(status.id);
-                  setOpen(false);
-                }}
-              >
-                <Check
-                  className={cn('mr-2 h-4 w-4', value === status.id ? 'opacity-100' : 'opacity-0')}
-                />
-                <div
-                  className="mr-2 h-2 w-2 rounded-full"
-                  style={{ backgroundColor: status.color }}
-                />
-                {status.name}
-              </CommandItem>
-            ))}
+            {statuses.map((status) => {
+              // Targets the workflow does not allow from the current status
+              // stay visible but disabled, so the menu explains the graph.
+              const allowed = transitions.isAllowed(value || null, status.id);
+              return (
+                <CommandItem
+                  key={status.id}
+                  value={status.name}
+                  disabled={!allowed}
+                  title={allowed ? undefined : t('status_transition_not_allowed')}
+                  onSelect={() => {
+                    if (!allowed) return;
+                    onChange(status.id);
+                    setOpen(false);
+                  }}
+                >
+                  <Check
+                    className={cn(
+                      'mr-2 h-4 w-4',
+                      value === status.id ? 'opacity-100' : 'opacity-0'
+                    )}
+                  />
+                  <div
+                    className="mr-2 h-2 w-2 rounded-full"
+                    style={{ backgroundColor: status.color }}
+                  />
+                  <span className="min-w-0 flex-1 truncate">{status.name}</span>
+                  {allowed ? null : (
+                    <span className="text-muted-foreground ms-2 shrink-0 text-xs">
+                      {t('status_transition_not_allowed_short')}
+                    </span>
+                  )}
+                </CommandItem>
+              );
+            })}
           </CommandGroup>
         </Command>
       </PopoverContent>

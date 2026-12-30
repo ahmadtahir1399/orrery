@@ -59,16 +59,15 @@ repository messaging.
 - Email delivery uses Resend when configured, with SMTP as an alternative or
   fallback.
 - Update checks against the upstream project are off unless an operator sets
-  `TASKNEBULA_ENABLE_UPDATE_CHECK=true`.
+  `ORRERY_ENABLE_UPDATE_CHECK=true`.
 - Internal code identifiers (package scopes, storage keys, environment
-  variables, webhook headers such as `X-TaskNebula-*`) keep the original
-  TaskNebula naming for compatibility. The repository's MIT `LICENSE` notice
+  variables, webhook headers such as `X-Orrery-*`) keep the original
+  Orrery naming for compatibility. The repository's MIT `LICENSE` notice
   must stay with the source.
 
 ## Brand Commitments
 
-- Product name: **Orrery** (renamed from TaskNebula; the visible name changes
-  everywhere, internal identifiers do not).
+- Product name: **Orrery**.
 - Visual language is pinned by the owner to a Supabase-inspired system: white
   and near-black surfaces, one emerald green as the action color, calm neutral
   greys, and the product itself as the hero instead of decoration.

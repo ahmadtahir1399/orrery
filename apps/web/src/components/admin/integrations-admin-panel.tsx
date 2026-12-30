@@ -28,6 +28,8 @@ import { Check, Cog, Loader2, Plug, Trash2 } from 'lucide-react';
 
 type Provider = 'slack' | 'gitlab' | 'jira' | 'github' | 'google' | 'sentry';
 
+const VISIBLE_ADMIN_PROVIDERS: readonly Provider[] = ['github', 'google', 'jira'];
+
 type ProviderSummary = {
   provider: Provider;
   configured: boolean;
@@ -138,7 +140,12 @@ export function IntegrationsAdminPanel() {
     },
   });
 
-  const providers = useMemo(() => data?.providers ?? [], [data?.providers]);
+  // Only the providers this installation uses: GitHub (sign-in + repos),
+  // Google (sign-in) and Jira (import). Slack, GitLab and Sentry are hidden.
+  const providers = useMemo(
+    () => (data?.providers ?? []).filter((p) => VISIBLE_ADMIN_PROVIDERS.includes(p.provider)),
+    [data?.providers]
+  );
   const activeProvider = useMemo(
     () => providers.find((p) => p.provider === editing) ?? null,
     [providers, editing]

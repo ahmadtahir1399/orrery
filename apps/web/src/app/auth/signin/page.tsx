@@ -2,6 +2,7 @@ import { SignInForm } from '@/components/auth/signin-form';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { auth } from '@/auth';
 import { redirect } from 'next/navigation';
+import { getAuthEntryState } from '@/lib/auth/auth-entry-state';
 
 // signin form reads query params (verified=1, reset=1, error=...) via useSearchParams,
 // which requires either a Suspense boundary or opting out of static prerender.
@@ -11,14 +12,17 @@ export default async function SignInPage() {
   // `auth()` performs the durable user-status lookup. Middleware deliberately
   // leaves this route reachable for stale JWTs so deactivated accounts land on
   // a usable sign-in screen instead of entering a redirect loop.
-  const session = await auth();
+  const [session, entry] = await Promise.all([auth(), getAuthEntryState()]);
   if (session?.user?.id) {
     redirect('/dashboard');
+  }
+  if (entry.setupRequired) {
+    redirect('/setup');
   }
 
   return (
     <AuthShell>
-      <SignInForm />
+      <SignInForm initialOAuthProviders={entry.oauthProviders} />
     </AuthShell>
   );
 }

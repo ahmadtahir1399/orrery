@@ -1,7 +1,16 @@
 'use client';
 
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  memo,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
@@ -61,7 +70,29 @@ import {
   useStartConversationCall,
   useUpdateConversationMessage,
   useLiveCalls,
+  useProjectChatActivity,
+  useTypingSignal,
 } from '@/lib/hooks/use-chat';
+import { ChatMessageBody } from '@/components/chat/chat-message-body';
+import {
+  ChatMentionPicker,
+  filterMentionMembers,
+  type MentionMember,
+} from '@/components/chat/chat-mention-picker';
+import { ChatTypingIndicator } from '@/components/chat/chat-typing-indicator';
+import {
+  applyMentionCompletion,
+  findActiveMentionQuery,
+  getMentionAliases,
+} from '@/lib/chat/mentions';
+import { groupConversationMessages, toLocalDayKey } from '@/lib/chat/message-grouping';
+import {
+  claimAlert,
+  setTitleUnreadCount,
+  showDesktopNotification,
+} from '@/lib/notifications/desktop';
+import { playNotificationSound } from '@/lib/notifications/sound';
+import { useNotificationAlertStore } from '@/lib/stores/notification-alert-store';
 import { cn } from '@/lib/utils';
 import {
   DEFAULT_MIC_CAPTURE_OPTIONS,
@@ -86,6 +117,7 @@ import { chatClientDebug, chatClientError } from '@/lib/chat/debug';
 import { isApiPermissionError, throwApiResponseError } from '@/lib/client-api-errors';
 import { useStoredVoicePreferences } from '@/lib/chat/voice-preferences';
 import {
+  ArrowDown,
   ChevronDown,
   Hash,
   ImagePlus,
@@ -95,6 +127,7 @@ import {
   Mic,
   MicOff,
   PanelLeft,
+  Pencil,
   PhoneCall,
   PhoneOff,
   RefreshCw,
@@ -108,8 +141,24 @@ import {
 import { useGlobalVoice } from '@/components/chat/global-voice-provider';
 import { useMicrophoneMessageCatalog } from '@/components/chat/use-microphone-message-catalog';
 
-const QUICK_REACTIONS = ['👍', '👀', '🚀'];
-const VOICE_CLIENT_SESSION_STORAGE_KEY = 'tasknebula.voice-client-session';
+const QUICK_REACTIONS = ['👍', '🎉', '👀', '🚀', '✅'];
+/** Distance from the bottom (px) within which new messages auto-scroll. */
+const NEAR_BOTTOM_PX = 120;
+const DESKTOP_PREVIEW_LIMIT = 120;
+
+function summarizeMessageForAlert(
+  message: ConversationMessage,
+  t: ReturnType<typeof useTranslations<'workspaceTools'>>
+) {
+  const collapsed = message.body.replace(/\s+/g, ' ').trim();
+  if (collapsed) {
+    return collapsed.length > DESKTOP_PREVIEW_LIMIT
+      ? `${collapsed.slice(0, DESKTOP_PREVIEW_LIMIT - 1).trimEnd()}…`
+      : collapsed;
+  }
+  return t('chat.notify.attachment', { count: message.attachments.length });
+}
+const VOICE_CLIENT_SESSION_STORAGE_KEY = 'orrery.voice-client-session';
 // Previously 1_500ms, which fired before most users could even click "Allow"
 // on Safari / Firefox — the app then fell back to "muted join + pending
 // promise" and the mic never came back. 8s is long enough to cover normal
@@ -196,6 +245,19 @@ export function ChatShell({ projectId }: { projectId: string }) {
   const [isSendingMessage, setIsSendingMessage] = useState(false);
   const [isJoiningCall, setIsJoiningCall] = useState(false);
   const [isPreparingVoiceSetup, setIsPreparingVoiceSetup] = useState(false);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+  const [mentionQuery, setMentionQuery] = useState<{ query: string; start: number } | null>(null);
+  const [mentionIndex, setMentionIndex] = useState(0);
+  const [unseenCount, setUnseenCount] = useState(0);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const isNearBottomRef = useRef(true);
+  const scrolledRoomRef = useRef<string | null>(null);
+  const draftsRef = useRef(new Map<string, string>());
+  const draftRoomRef = useRef<string | null>(null);
+  const composerValueRef = useRef('');
+  const titleUnreadRef = useRef(0);
+  const incomingMessageHandlerRef = useRef<((message: ConversationMessage) => void) | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const messageEndRef = useRef<HTMLDivElement | null>(null);
   const sendLockRef = useRef(false);
@@ -238,7 +300,13 @@ export function ChatShell({ projectId }: { projectId: string }) {
   const { mutate: markConversationRead } = useMarkConversationRead(selectedRoomId || undefined);
   const startCall = useStartConversationCall(selectedRoomId || undefined);
   const callToken = useCallToken(selectedRoomId || undefined);
-  const stream = useConversationStream(selectedRoomId || undefined, Boolean(selectedRoomId));
+  const currentUserId = bootstrap?.currentUserId ?? null;
+  const typingSignal = useTypingSignal(selectedRoomId || undefined);
+  const stream = useConversationStream(selectedRoomId || undefined, Boolean(selectedRoomId), {
+    currentUserId,
+    canModerateMessages: Boolean(bootstrap?.permissions.canModerateMessages),
+    onIncomingMessage: (message) => incomingMessageHandlerRef.current?.(message),
+  });
 
   const selectedRoomMeta = useMemo(() => {
     const channel = bootstrap?.channels.find((entry) => entry.roomId === selectedRoomId);
@@ -272,7 +340,7 @@ export function ChatShell({ projectId }: { projectId: string }) {
     return null;
   }, [bootstrap?.channels, bootstrap?.recentDiscussions, selectedRoomId, t]);
 
-  const messageList = messagesQuery.data || [];
+  const messageList = useMemo(() => messagesQuery.data || [], [messagesQuery.data]);
   const currentVoiceRoomId = voice.currentTarget?.roomId || null;
   const isCurrentVoiceRoom = Boolean(selectedRoomId && currentVoiceRoomId === selectedRoomId);
   const globalSelectedRoomCall = liveCalls?.find((call) => call.roomId === selectedRoomId) || null;
@@ -306,6 +374,94 @@ export function ChatShell({ projectId }: { projectId: string }) {
       : queuedFiles.length > 0 && !attachmentsEnabled
         ? t('chat.send.attachmentsDisabled')
         : null;
+
+  const mentionMembers = useMemo<MentionMember[]>(
+    () => bootstrap?.members ?? [],
+    [bootstrap?.members]
+  );
+  const mentionSuggestions = useMemo(
+    () => (mentionQuery ? filterMentionMembers(mentionMembers, mentionQuery.query) : []),
+    [mentionMembers, mentionQuery]
+  );
+  const isMentionPickerOpen = Boolean(mentionQuery) && mentionMembers.length > 0;
+  const selfAliases = useMemo(() => {
+    const me = mentionMembers.find((member) => member.userId === currentUserId);
+    if (!me) return new Set<string>();
+    const aliases = getMentionAliases({ userId: me.userId, name: me.name, email: null });
+    aliases.add(me.handle);
+    return aliases;
+  }, [currentUserId, mentionMembers]);
+  const groupedMessages = useMemo(() => groupConversationMessages(messageList), [messageList]);
+  const typingParticipants = stream.typingParticipants ?? [];
+
+  useEffect(() => {
+    composerValueRef.current = composerValue;
+  });
+
+  // Live message from someone else in the open room: when this tab is in the
+  // background, count it in the tab title and announce it (sound/desktop).
+  // Mentions are announced by the app-wide notification listener instead.
+  useEffect(() => {
+    incomingMessageHandlerRef.current = (message) => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') return;
+      titleUnreadRef.current += 1;
+      setTitleUnreadCount(titleUnreadRef.current);
+      if (currentUserId && message.mentions.includes(currentUserId)) return;
+
+      const prefs = useNotificationAlertStore.getState();
+      if (prefs.soundEnabled && prefs.chatMessageSounds) {
+        playNotificationSound('message', prefs.volume);
+      }
+      if (prefs.desktopEnabled) {
+        const authorName =
+          message.author.name || message.author.email || t('chat.message.unknownUser');
+        const title = t('chat.notify.newMessageIn', {
+          place: selectedRoomMeta?.title || bootstrap?.project.name || '',
+        });
+        const body = t('chat.notify.messageBody', {
+          name: authorName,
+          preview: summarizeMessageForAlert(message, t),
+        });
+        void claimAlert(`chat-message:${message.id}`).then((claimed) => {
+          if (claimed) {
+            showDesktopNotification({ title, body, tag: message.id, icon: message.author.image });
+          }
+        });
+      }
+    };
+  });
+
+  useEffect(() => {
+    const resetTitle = () => {
+      if (document.visibilityState === 'visible' && titleUnreadRef.current) {
+        titleUnreadRef.current = 0;
+        setTitleUnreadCount(0);
+      }
+    };
+    document.addEventListener('visibilitychange', resetTitle);
+    return () => {
+      document.removeEventListener('visibilitychange', resetTitle);
+      if (titleUnreadRef.current) {
+        titleUnreadRef.current = 0;
+        setTitleUnreadCount(0);
+      }
+    };
+  }, []);
+
+  // Activity in this project's other rooms (from the app-wide stream): the
+  // hook keeps sidebar unread badges live; we add the soft message tone.
+  useProjectChatActivity({
+    projectId,
+    projectRealtimeId: bootstrap?.project.id,
+    currentUserId,
+    selectedRoomId,
+    onActivity: () => {
+      const prefs = useNotificationAlertStore.getState();
+      if (prefs.soundEnabled && prefs.chatMessageSounds) {
+        playNotificationSound('message', prefs.volume);
+      }
+    },
+  });
 
   useEffect(() => {
     preparedVoiceSessionRef.current = preparedVoiceSession;
@@ -381,17 +537,62 @@ export function ChatShell({ projectId }: { projectId: string }) {
     selectedRoomId,
   ]);
 
-  const lastMessageId = messageList.length ? messageList[messageList.length - 1]?.id : null;
+  const lastMessage = messageList.length ? messageList[messageList.length - 1] : null;
+  const lastMessageId = lastMessage?.id ?? null;
+  const lastMessageIsOwn = Boolean(
+    lastMessage &&
+      (lastMessage.optimistic || (currentUserId ? lastMessage.author.id === currentUserId : false))
+  );
 
+  // Follow the conversation only while the reader is at the bottom (or just
+  // sent something); otherwise count the arrivals behind a "new messages" pill.
   useEffect(() => {
-    messageEndRef.current?.scrollIntoView({ block: 'end' });
-  }, [lastMessageId, selectedRoomId]);
+    const roomChanged = scrolledRoomRef.current !== selectedRoomId;
+    scrolledRoomRef.current = selectedRoomId;
+    if (roomChanged) {
+      isNearBottomRef.current = true;
+      setUnseenCount(0);
+    }
+    if (!lastMessageId) {
+      return;
+    }
+    if (roomChanged || isNearBottomRef.current || lastMessageIsOwn) {
+      messageEndRef.current?.scrollIntoView({ block: 'end' });
+      setUnseenCount(0);
+    } else {
+      setUnseenCount((count) => count + 1);
+    }
+  }, [lastMessageId, lastMessageIsOwn, selectedRoomId]);
+
+  function handleTimelineScroll() {
+    const element = scrollContainerRef.current;
+    if (!element) return;
+    const nearBottom =
+      element.scrollHeight - element.scrollTop - element.clientHeight < NEAR_BOTTOM_PX;
+    isNearBottomRef.current = nearBottom;
+    if (nearBottom && unseenCount) {
+      setUnseenCount(0);
+    }
+  }
+
+  function jumpToLatest() {
+    isNearBottomRef.current = true;
+    setUnseenCount(0);
+    messageEndRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  }
 
   useEffect(() => {
     setComposerError(null);
     setCallError(null);
     setQueuedFiles([]);
-    setComposerValue('');
+    // Keep an unsent draft per room so switching channels never loses text.
+    if (draftRoomRef.current && draftRoomRef.current !== selectedRoomId) {
+      draftsRef.current.set(draftRoomRef.current, composerValueRef.current);
+    }
+    draftRoomRef.current = selectedRoomId;
+    setComposerValue(selectedRoomId ? (draftsRef.current.get(selectedRoomId) ?? '') : '');
+    setMentionQuery(null);
+    setEditingMessageId(null);
     preparedVoiceSessionRef.current = null;
     prepareVoiceSessionPromiseRef.current = null;
     setPreparedVoiceSession(null);
@@ -542,6 +743,8 @@ export function ChatShell({ projectId }: { projectId: string }) {
       });
       setComposerValue('');
       setQueuedFiles([]);
+      setMentionQuery(null);
+      typingSignal.stopTyping();
     } catch (mutationError) {
       const description = t('chat.message.sendFailed');
       chatClientError('chat-shell.message.send.error', {
@@ -559,7 +762,55 @@ export function ChatShell({ projectId }: { projectId: string }) {
     } finally {
       sendLockRef.current = false;
       setIsSendingMessage(false);
+      textareaRef.current?.focus();
     }
+  }
+
+  async function handleSaveEdit(messageId: string, body: string) {
+    const trimmed = body.trim();
+    if (!trimmed) {
+      return false;
+    }
+    try {
+      await reactToMessage.mutateAsync({ messageId, body: trimmed });
+      setEditingMessageId(null);
+      return true;
+    } catch {
+      toast({
+        title: t('chat.message.editFailed'),
+        description: t('chat.message.editFailed'),
+        variant: 'destructive',
+      });
+      return false;
+    }
+  }
+
+  function syncMentionQuery(value: string, caret: number | null) {
+    if (caret === null || mentionMembers.length === 0) {
+      setMentionQuery(null);
+      return;
+    }
+    const next = findActiveMentionQuery(value, caret);
+    setMentionQuery((current) => {
+      if (!next) return null;
+      if (current && current.query === next.query && current.start === next.start) return current;
+      return next;
+    });
+    if (!next || next.query !== mentionQuery?.query) {
+      setMentionIndex(0);
+    }
+  }
+
+  function insertMention(member: MentionMember) {
+    const element = textareaRef.current;
+    const caret = element?.selectionStart ?? composerValue.length;
+    const next = applyMentionCompletion(composerValue, caret, member.handle);
+    setComposerValue(next.value);
+    setMentionQuery(null);
+    requestAnimationFrame(() => {
+      element?.focus();
+      element?.setSelectionRange(next.caret, next.caret);
+    });
   }
 
   function handleComposerSubmit(event: FormEvent<HTMLFormElement>) {
@@ -772,6 +1023,29 @@ export function ChatShell({ projectId }: { projectId: string }) {
       });
   }
 
+  // Arriving from an incoming-call alert (`?join=1`): open the voice setup
+  // panel once the room and its live call are known, then drop the flag.
+  const joinRequested = searchParams.get('join') === '1';
+  const handledJoinRequestRef = useRef<string | null>(null);
+  const openVoiceSetupRef = useRef(handleOpenVoiceSetup);
+  openVoiceSetupRef.current = handleOpenVoiceSetup;
+  const voiceEnabled = Boolean(bootstrap?.effectiveSettings.voiceEnabled);
+  const hasSelectedRoomMeta = Boolean(selectedRoomMeta);
+  const hasActiveCall = Boolean(combinedActiveCall);
+  useEffect(() => {
+    if (!joinRequested || !selectedRoomId || !hasSelectedRoomMeta || !voiceEnabled) {
+      return;
+    }
+    if (handledJoinRequestRef.current === selectedRoomId || !hasActiveCall) {
+      return;
+    }
+    handledJoinRequestRef.current = selectedRoomId;
+    const params = new URLSearchParams(searchParamsRef.current.toString());
+    params.delete('join');
+    routerRef.current.replace(`${pathnameRef.current}?${params.toString()}`, { scroll: false });
+    openVoiceSetupRef.current();
+  }, [hasActiveCall, hasSelectedRoomMeta, joinRequested, selectedRoomId, voiceEnabled]);
+
   async function handleJoinCall(options: {
     audioDeviceId: string;
     startWithMicrophone: boolean;
@@ -878,9 +1152,49 @@ export function ChatShell({ projectId }: { projectId: string }) {
   }
 
   function handleComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+    if (isMentionPickerOpen && mentionSuggestions.length > 0) {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const delta = event.key === 'ArrowDown' ? 1 : -1;
+        setMentionIndex(
+          (index) => (index + delta + mentionSuggestions.length) % mentionSuggestions.length
+        );
+        return;
+      }
+      if (event.key === 'Enter' || event.key === 'Tab') {
+        event.preventDefault();
+        const member =
+          mentionSuggestions[Math.min(mentionIndex, mentionSuggestions.length - 1)] || null;
+        if (member) insertMention(member);
+        return;
+      }
+    }
+    if (isMentionPickerOpen && event.key === 'Escape') {
+      event.preventDefault();
+      setMentionQuery(null);
+      return;
+    }
+    // Enter sends; Shift+Enter inserts a newline; IME composition is left alone.
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       void handleSendMessage();
+      return;
+    }
+    // Up arrow in an empty composer edits your latest message.
+    if (event.key === 'ArrowUp' && !composerValue && queuedFiles.length === 0) {
+      const lastOwn = [...messageList]
+        .reverse()
+        .find(
+          (message) =>
+            message.canEdit &&
+            !message.deletedAt &&
+            !message.optimistic &&
+            (!currentUserId || message.author.id === currentUserId)
+        );
+      if (lastOwn) {
+        event.preventDefault();
+        setEditingMessageId(lastOwn.id);
+      }
     }
   }
 
@@ -1210,6 +1524,8 @@ export function ChatShell({ projectId }: { projectId: string }) {
                 ) : null}
 
                 <div
+                  ref={scrollContainerRef}
+                  onScroll={handleTimelineScroll}
                   className="min-h-0 flex-1 overflow-y-auto"
                   role="region"
                   aria-label={t('chat.conversations')}
@@ -1239,13 +1555,29 @@ export function ChatShell({ projectId }: { projectId: string }) {
                             </Button>
                           </div>
                         ) : null}
-                        {messageList.map((message) => (
-                          <ChatMessageRow
-                            key={message.id}
-                            message={message}
-                            onDelete={handleDeleteMessage}
-                            onToggleReaction={handleToggleReaction}
-                          />
+                        {groupedMessages.map(({ message, showDayDivider, isContinuation }) => (
+                          <Fragment key={message.id}>
+                            {showDayDivider ? <ChatDayDivider date={message.createdAt} /> : null}
+                            <ChatMessageRow
+                              message={message}
+                              isOwn={
+                                currentUserId
+                                  ? message.author.id === currentUserId
+                                  : Boolean(message.canEdit) && !message.deletedAt
+                              }
+                              isContinuation={isContinuation}
+                              mentionsMe={Boolean(
+                                currentUserId && message.mentions.includes(currentUserId)
+                              )}
+                              selfAliases={selfAliases}
+                              isEditing={editingMessageId === message.id}
+                              onStartEdit={setEditingMessageId}
+                              onCancelEdit={() => setEditingMessageId(null)}
+                              onSaveEdit={handleSaveEdit}
+                              onDelete={handleDeleteMessage}
+                              onToggleReaction={handleToggleReaction}
+                            />
+                          </Fragment>
                         ))}
                       </>
                     ) : (
@@ -1260,9 +1592,22 @@ export function ChatShell({ projectId }: { projectId: string }) {
 
                 <div className="bg-surface/55 border-border border-t px-3 py-3 sm:px-6 sm:py-4">
                   <form
-                    className="mx-auto flex w-full max-w-6xl flex-col gap-3"
+                    className="relative mx-auto flex w-full max-w-6xl flex-col gap-2"
                     onSubmit={handleComposerSubmit}
                   >
+                    {unseenCount > 0 ? (
+                      <div className="pointer-events-none absolute inset-x-0 bottom-full mb-3 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={jumpToLatest}
+                          className="bg-primary text-primary-foreground animate-pop-in pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium shadow-md transition-opacity duration-150 hover:opacity-90"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          {t('chat.newMessages', { count: unseenCount })}
+                        </button>
+                      </div>
+                    ) : null}
+                    <ChatTypingIndicator participants={typingParticipants} />
                     {queuedFiles.length ? (
                       <div className="flex flex-wrap gap-2">
                         {queuedFiles.map((file, index) => (
@@ -1307,7 +1652,9 @@ export function ChatShell({ projectId }: { projectId: string }) {
                           {sendDisabledReason ? (
                             <span>{sendDisabledReason}</span>
                           ) : (
-                            <span className="hidden sm:inline">{t('chat.composerHint')}</span>
+                            <span className="hidden sm:inline">
+                              {t('chat.composerShortcutsHint')}
+                            </span>
                           )}
                           <input
                             ref={fileInputRef}
@@ -1319,20 +1666,59 @@ export function ChatShell({ projectId }: { projectId: string }) {
                         </div>
                       </div>
 
-                      <div className="flex items-end gap-2">
+                      <div className="relative flex items-end gap-2">
+                        {isMentionPickerOpen ? (
+                          <ChatMentionPicker
+                            id="chat-mention-suggestions"
+                            members={mentionSuggestions}
+                            activeIndex={Math.min(
+                              mentionIndex,
+                              Math.max(mentionSuggestions.length - 1, 0)
+                            )}
+                            onSelect={insertMention}
+                            onHover={setMentionIndex}
+                          />
+                        ) : null}
                         <Textarea
+                          ref={textareaRef}
                           value={composerValue}
                           onChange={(event) => {
-                            setComposerValue(event.target.value);
+                            const { value, selectionStart } = event.target;
+                            setComposerValue(value);
+                            syncMentionQuery(value, selectionStart);
+                            if (value.trim()) {
+                              typingSignal.notifyTyping();
+                            } else {
+                              typingSignal.stopTyping();
+                            }
                             if (composerError) {
                               setComposerError(null);
                             }
                           }}
+                          onSelect={(event) =>
+                            syncMentionQuery(
+                              event.currentTarget.value,
+                              event.currentTarget.selectionStart
+                            )
+                          }
+                          onBlur={() => {
+                            setMentionQuery(null);
+                            typingSignal.stopTyping();
+                          }}
                           onKeyDown={handleComposerKeyDown}
                           onPaste={handlePaste}
                           placeholder={t('chat.composerPlaceholder')}
+                          aria-autocomplete="list"
+                          aria-controls={
+                            isMentionPickerOpen ? 'chat-mention-suggestions' : undefined
+                          }
+                          aria-activedescendant={
+                            isMentionPickerOpen && mentionSuggestions.length
+                              ? `chat-mention-suggestions-${Math.min(mentionIndex, mentionSuggestions.length - 1)}`
+                              : undefined
+                          }
                           className="max-h-[200px] min-h-[80px] flex-1 resize-none overflow-y-auto border-0 bg-transparent px-2 py-1.5 shadow-none focus-visible:ring-0"
-                          disabled={!canSendMessages || isSendingMessage}
+                          disabled={!canSendMessages}
                         />
 
                         <Button
@@ -1448,7 +1834,16 @@ function ChatSidebar({
                 className="row-interactive flex w-full items-center gap-2 px-3 py-2 text-start text-sm"
               >
                 <Hash className="h-4 w-4 shrink-0" />
-                <span className="min-w-0 flex-1 truncate">{channel.name}</span>
+                <span
+                  className={cn(
+                    'min-w-0 flex-1 truncate',
+                    channel.unreadCount && channel.roomId !== selectedRoomId
+                      ? 'text-foreground font-semibold'
+                      : null
+                  )}
+                >
+                  {channel.name}
+                </span>
                 {channel.activeCall ? (
                   <span className="chip text-[11px]">{t('chat.sidebar.call')}</span>
                 ) : null}
@@ -1509,69 +1904,212 @@ function ChatSidebar({
   );
 }
 
+function ChatDayDivider({ date }: { date: string }) {
+  const t = useTranslations('workspaceTools');
+  const formatter = useFormatter();
+  const value = new Date(date);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const dayKey = toLocalDayKey(value);
+  const label =
+    dayKey === toLocalDayKey(today)
+      ? t('chat.day.today')
+      : dayKey === toLocalDayKey(yesterday)
+        ? t('chat.day.yesterday')
+        : formatter.dateTime(value, {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric',
+            ...(value.getFullYear() !== today.getFullYear() ? { year: 'numeric' as const } : {}),
+          });
+
+  return (
+    <div className="flex items-center gap-3 py-3" role="separator" aria-label={label}>
+      <div className="bg-border h-px flex-1" />
+      <span className="text-muted-foreground text-[11px] font-medium">{label}</span>
+      <div className="bg-border h-px flex-1" />
+    </div>
+  );
+}
+
+function isPreviewableImage(attachment: ConversationMessage['attachments'][number]) {
+  return Boolean(attachment.filePath) && attachment.mimeType.startsWith('image/');
+}
+
+function attachmentHref(attachment: ConversationMessage['attachments'][number]) {
+  return `/api/uploads/${attachment.filePath.split('/').pop()}`;
+}
+
 function ChatMessageRow({
   message,
+  isOwn,
+  isContinuation,
+  mentionsMe,
+  selfAliases,
+  isEditing,
+  onStartEdit,
+  onCancelEdit,
+  onSaveEdit,
   onDelete,
   onToggleReaction,
 }: {
   message: ConversationMessage;
+  isOwn: boolean;
+  isContinuation: boolean;
+  mentionsMe: boolean;
+  selfAliases: ReadonlySet<string>;
+  isEditing: boolean;
+  onStartEdit: (messageId: string) => void;
+  onCancelEdit: () => void;
+  onSaveEdit: (messageId: string, body: string) => Promise<boolean>;
   onDelete: (messageId: string) => Promise<void>;
   onToggleReaction: (messageId: string, emoji: string) => Promise<void>;
 }) {
   const t = useTranslations('workspaceTools');
   const formatter = useFormatter();
+  const [draft, setDraft] = useState(message.body);
+  const [isSaving, setIsSaving] = useState(false);
   const authorName = message.author.name || message.author.email || t('chat.message.unknownUser');
   const moderationLabel = message.moderation?.deletedByName
     ? t('chat.message.deletedBy', { name: message.moderation.deletedByName })
     : t('chat.message.deletedLabel');
-  // Heuristic: users can edit their own messages. Used for a subtle right-aligned variant.
-  const isOwnMessage = Boolean(message.canEdit) && !message.deletedAt;
+  const createdAt = new Date(message.createdAt);
+  const fullTimestamp = formatter.dateTime(createdAt, { dateStyle: 'medium', timeStyle: 'short' });
+  const showActions = !message.deletedAt && !message.optimistic && !isEditing;
+  const imageAttachments = message.attachments.filter(isPreviewableImage);
+  const fileAttachments = message.attachments.filter(
+    (attachment) => !isPreviewableImage(attachment)
+  );
+  const highlightMention = mentionsMe && !message.deletedAt;
+
+  useEffect(() => {
+    if (isEditing) {
+      setDraft(message.body);
+    }
+  }, [isEditing, message.body]);
+
+  async function handleSave() {
+    if (isSaving) return;
+    if (draft.trim() === message.body.trim()) {
+      onCancelEdit();
+      return;
+    }
+    setIsSaving(true);
+    try {
+      await onSaveEdit(message.id, draft);
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   return (
     <div
-      className={cn('animate-fade-up group flex gap-3 py-3', isOwnMessage && 'flex-row-reverse')}
+      className={cn(
+        'hover:bg-muted/30 group relative flex gap-3 rounded-md px-2 transition-colors duration-150',
+        isContinuation ? 'py-0.5' : 'animate-fade-up mt-2 py-1.5',
+        isOwn && 'flex-row-reverse',
+        highlightMention && 'border-primary/60 bg-primary/5 hover:bg-primary/10 border-s-2'
+      )}
     >
-      <Avatar className="mt-0.5 h-7 w-7 shrink-0">
-        <AvatarImage src={message.author.image || undefined} alt={authorName} />
-        <AvatarFallback className="text-[10px]">{getInitials(authorName)}</AvatarFallback>
-      </Avatar>
-
-      <div className={cn('min-w-0 flex-1', isOwnMessage && 'text-end')}>
-        <div
-          className={cn(
-            'flex flex-wrap items-baseline gap-x-2 gap-y-1',
-            isOwnMessage && 'justify-end'
-          )}
-        >
-          <span className="text-sm font-medium">{authorName}</span>
-          <span className="text-muted-foreground text-xs">
-            {message.optimistic
-              ? t('chat.message.sending')
-              : formatter.relativeTime(new Date(message.createdAt))}
-            {message.editedAt ? ` · ${t('chat.message.edited')}` : ''}
+      {isContinuation ? (
+        <div className="flex w-7 shrink-0 justify-center pt-1" aria-hidden="true">
+          <span className="text-muted-foreground text-[10px] tabular-nums opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+            {formatter.dateTime(createdAt, { hour: 'numeric', minute: '2-digit' })}
           </span>
-          {message.canDelete ? (
-            <button
-              type="button"
-              className="text-muted-foreground hover:text-foreground text-[11px] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-              onClick={() => void onDelete(message.id)}
-            >
-              {t('chat.message.delete')}
-            </button>
-          ) : null}
         </div>
+      ) : (
+        <Avatar className="mt-0.5 h-7 w-7 shrink-0">
+          <AvatarImage src={message.author.image || undefined} alt={authorName} />
+          <AvatarFallback className="text-[10px]">{getInitials(authorName)}</AvatarFallback>
+        </Avatar>
+      )}
 
-        <div
-          className={cn(
-            'text-foreground mt-1 whitespace-pre-wrap text-sm leading-relaxed',
-            message.deletedAt && 'text-muted-foreground italic',
-            isOwnMessage &&
-              !message.deletedAt &&
-              'bg-primary/8 inline-block max-w-full rounded-md px-3 py-1.5 text-start'
-          )}
-        >
-          {message.deletedAt ? t('chat.message.messageDeleted') : message.body}
-        </div>
+      <div className={cn('min-w-0 flex-1', isOwn && 'text-end')}>
+        {!isContinuation ? (
+          <div
+            className={cn('flex flex-wrap items-baseline gap-x-2 gap-y-1', isOwn && 'justify-end')}
+          >
+            <span className="text-sm font-medium">{authorName}</span>
+            <time
+              className="text-muted-foreground text-xs"
+              dateTime={message.createdAt}
+              title={fullTimestamp}
+            >
+              {message.optimistic ? t('chat.message.sending') : formatter.relativeTime(createdAt)}
+              {message.editedAt ? ` · ${t('chat.message.edited')}` : ''}
+            </time>
+          </div>
+        ) : null}
+
+        {isEditing ? (
+          <div className="mt-1 space-y-1.5 text-start">
+            <Textarea
+              autoFocus
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.preventDefault();
+                  onCancelEdit();
+                } else if (
+                  event.key === 'Enter' &&
+                  !event.shiftKey &&
+                  !event.nativeEvent.isComposing
+                ) {
+                  event.preventDefault();
+                  void handleSave();
+                }
+              }}
+              aria-label={t('chat.message.editLabel')}
+              className="max-h-[200px] min-h-[64px] text-sm"
+              disabled={isSaving}
+            />
+            <div className="text-muted-foreground flex flex-wrap items-center justify-end gap-2 text-xs">
+              <span className="me-auto">{t('chat.message.editHint')}</span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-7"
+                onClick={onCancelEdit}
+              >
+                {t('chat.cancel')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                className="h-7"
+                onClick={() => void handleSave()}
+                disabled={isSaving || !draft.trim()}
+              >
+                {isSaving ? <Loader2 className="me-1.5 h-3.5 w-3.5 animate-spin" /> : null}
+                {t('chat.message.save')}
+              </Button>
+            </div>
+          </div>
+        ) : message.body || message.deletedAt ? (
+          <div
+            className={cn(
+              'text-foreground mt-0.5 whitespace-pre-wrap break-words text-sm leading-relaxed',
+              message.deletedAt && 'text-muted-foreground italic',
+              isOwn &&
+                !message.deletedAt &&
+                'bg-primary/8 inline-block max-w-full rounded-md px-3 py-1.5 text-start'
+            )}
+          >
+            {message.deletedAt ? (
+              t('chat.message.messageDeleted')
+            ) : (
+              <ChatMessageBody body={message.body} selfAliases={selfAliases} />
+            )}
+            {isContinuation && message.editedAt && !message.deletedAt ? (
+              <span className="text-muted-foreground ms-1 text-[11px]">
+                ({t('chat.message.edited')})
+              </span>
+            ) : null}
+          </div>
+        ) : null}
 
         {message.deletedAt && message.moderation?.deletedBody ? (
           <div className="surface-inset mt-2 rounded-md px-3 py-2 text-start">
@@ -1584,13 +2122,35 @@ function ChatMessageRow({
           </div>
         ) : null}
 
-        {message.attachments.length ? (
-          <div className={cn('mt-2 flex flex-wrap gap-2', isOwnMessage && 'justify-end')}>
-            {message.attachments.map((attachment) =>
+        {imageAttachments.length ? (
+          <div className={cn('mt-2 flex flex-wrap gap-2', isOwn && 'justify-end')}>
+            {imageAttachments.map((attachment) => (
+              <a
+                key={attachment.id}
+                href={attachmentHref(attachment)}
+                target="_blank"
+                rel="noreferrer"
+                className="border-border focus-visible:ring-ring block overflow-hidden rounded-md border transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- authenticated upload route, not a static asset */}
+                <img
+                  src={attachmentHref(attachment)}
+                  alt={attachment.fileName}
+                  loading="lazy"
+                  className="max-h-60 max-w-[min(20rem,100%)] object-cover"
+                />
+              </a>
+            ))}
+          </div>
+        ) : null}
+
+        {fileAttachments.length ? (
+          <div className={cn('mt-2 flex flex-wrap gap-2', isOwn && 'justify-end')}>
+            {fileAttachments.map((attachment) =>
               attachment.filePath ? (
                 <a
                   key={attachment.id}
-                  href={`/api/uploads/${attachment.filePath.split('/').pop()}`}
+                  href={attachmentHref(attachment)}
                   target="_blank"
                   rel="noreferrer"
                   className="chip hover:text-foreground transition-colors duration-200"
@@ -1616,13 +2176,14 @@ function ChatMessageRow({
           </div>
         ) : null}
 
-        {!message.deletedAt && !message.optimistic ? (
-          <div className={cn('mt-2 flex flex-wrap gap-1.5', isOwnMessage && 'justify-end')}>
+        {!message.deletedAt && !message.optimistic && message.reactions.length ? (
+          <div className={cn('mt-1.5 flex flex-wrap gap-1.5', isOwn && 'justify-end')}>
             {message.reactions.map((reaction) => (
               <button
                 key={`${message.id}-${reaction.emoji}`}
                 type="button"
                 onClick={() => void onToggleReaction(message.id, reaction.emoji)}
+                aria-pressed={reaction.reactedByCurrentUser}
                 className={cn(
                   'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors duration-200',
                   reaction.reactedByCurrentUser
@@ -1634,19 +2195,54 @@ function ChatMessageRow({
                 <span className="tabular-nums">{reaction.count}</span>
               </button>
             ))}
-            {QUICK_REACTIONS.map((emoji) => (
-              <button
-                key={`${message.id}-${emoji}-quick`}
-                type="button"
-                onClick={() => void onToggleReaction(message.id, emoji)}
-                className="border-border text-muted-foreground hover:bg-accent hover:text-foreground inline-flex items-center rounded-full border border-dashed px-2 py-0.5 text-xs opacity-0 transition-colors duration-200 group-hover:opacity-100"
-              >
-                {emoji}
-              </button>
-            ))}
           </div>
         ) : null}
       </div>
+
+      {showActions ? (
+        <div
+          role="toolbar"
+          aria-label={t('chat.message.actions')}
+          className={cn(
+            'surface-card absolute -top-3 z-10 flex items-center gap-0.5 rounded-md p-0.5 opacity-0 shadow-sm transition-opacity duration-150 focus-within:opacity-100 group-hover:opacity-100',
+            isOwn ? 'start-10' : 'end-2'
+          )}
+        >
+          {QUICK_REACTIONS.map((emoji) => (
+            <button
+              key={`${message.id}-${emoji}-quick`}
+              type="button"
+              onClick={() => void onToggleReaction(message.id, emoji)}
+              aria-label={t('chat.message.react', { emoji })}
+              className="hover:bg-accent focus-visible:ring-ring flex h-7 w-7 items-center justify-center rounded-sm text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2"
+            >
+              {emoji}
+            </button>
+          ))}
+          {message.canEdit ? (
+            <button
+              type="button"
+              onClick={() => onStartEdit(message.id)}
+              aria-label={t('chat.message.edit')}
+              title={t('chat.message.edit')}
+              className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring flex h-7 w-7 items-center justify-center rounded-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+          ) : null}
+          {message.canDelete ? (
+            <button
+              type="button"
+              onClick={() => void onDelete(message.id)}
+              aria-label={t('chat.message.delete')}
+              title={t('chat.message.delete')}
+              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:ring-ring flex h-7 w-7 items-center justify-center rounded-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

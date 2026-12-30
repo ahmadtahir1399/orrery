@@ -678,7 +678,7 @@ function ScimSection({ organizationId }: { organizationId: string }) {
       </form>
 
       {createdToken && (
-        <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-4">
+        <div className="border-warning/40 bg-warning-soft rounded-md border p-4">
           <p className="text-sm font-medium">{tr('sso.token_copy_warning')}</p>
           <code className="bg-background mt-2 block break-all rounded px-2 py-1 text-xs">
             {createdToken}

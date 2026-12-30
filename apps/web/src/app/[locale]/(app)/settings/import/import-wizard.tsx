@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { isImportErrorCode } from '@/lib/importers/errors';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   Select,
   SelectContent,
@@ -24,7 +26,7 @@ import {
  * Polling cadence is intentionally simple (no exponential backoff) —
  * imports are short-lived enough that a fixed interval is fine. When
  * a real queue + websocket push lands, swap polling for the realtime
- * channel TaskNebula already runs.
+ * channel Orrery already runs.
  */
 
 type SourceKey = 'csv' | 'linear' | 'jira' | 'plane' | 'github';
@@ -108,6 +110,10 @@ export function ImportWizard({
   const [jiraSite, setJiraSite] = useState('');
   const [jiraEmail, setJiraEmail] = useState('');
   const [jiraToken, setJiraToken] = useState('');
+  // Connected Jira site (Settings → Integrations). When present, the import
+  // uses that OAuth connection instead of an email + API token.
+  const [jiraConnectedSite, setJiraConnectedSite] = useState<string | null>(null);
+  const [useJiraConnection, setUseJiraConnection] = useState(true);
   const [ghToken, setGhToken] = useState('');
   const [ghOwner, setGhOwner] = useState('');
   const [ghRepo, setGhRepo] = useState('');
@@ -117,6 +123,29 @@ export function ImportWizard({
   const [jobStatus, setJobStatus] = useState<JobStatusResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (source !== 'jira') return;
+    let cancelled = false;
+    // Members without integration permission get 403 here and simply keep the
+    // email + API token form.
+    void fetch(`/api/integrations/jira?organizationId=${encodeURIComponent(workspaceId)}`, {
+      cache: 'no-store',
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { connected?: boolean; siteName?: string | null } | null) => {
+        if (cancelled) return;
+        setJiraConnectedSite(data?.connected ? (data.siteName ?? '') : null);
+      })
+      .catch(() => {
+        if (!cancelled) setJiraConnectedSite(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [source, workspaceId]);
+
+  const jiraViaConnection = jiraConnectedSite !== null && useJiraConnection;
 
   async function handleFile(file: File) {
     const text = await file.text();
@@ -136,12 +165,29 @@ export function ImportWizard({
       case 'linear':
         return { ...base, apiKey: linearKey, teamKey: linearTeam || undefined };
       case 'jira':
-        return { ...base, site: jiraSite, email: jiraEmail, apiToken: jiraToken };
+        return jiraViaConnection
+          ? { ...base, useConnection: true }
+          : { ...base, site: jiraSite, email: jiraEmail, apiToken: jiraToken };
       case 'github':
         return { ...base, accessToken: ghToken, owner: ghOwner, repo: ghRepo };
       default:
         return base;
     }
+  }
+
+  /**
+   * Prefer the server's typed reason (`{ code }`) over the bare HTTP status,
+   * so "Jira is not connected" or "check the JQL" reach the user translated.
+   */
+  async function describeFailure(
+    res: Response,
+    fallbackKey: 'import.previewFailed' | 'import.importFailedStatus'
+  ): Promise<string> {
+    const payload = (await res.json().catch(() => null)) as { code?: unknown } | null;
+    if (isImportErrorCode(payload?.code)) {
+      return t(`import.errors.${payload.code}`);
+    }
+    return t(fallbackKey, { status: res.status });
   }
 
   async function runPreview() {
@@ -156,7 +202,7 @@ export function ImportWizard({
         body: JSON.stringify(buildPreviewBody()),
       });
       if (!res.ok) {
-        throw new Error(t('import.previewFailed', { status: res.status }));
+        throw new Error(await describeFailure(res, 'import.previewFailed'));
       }
       const data = await res.json();
       setPreview(data.sample ?? []);
@@ -199,7 +245,7 @@ export function ImportWizard({
         body: JSON.stringify(body),
       });
       if (!res.ok) {
-        throw new Error(t('import.importFailedStatus', { status: res.status }));
+        throw new Error(await describeFailure(res, 'import.importFailedStatus'));
       }
       const { jobId } = await res.json();
       pollJob(jobId);
@@ -330,27 +376,48 @@ export function ImportWizard({
 
         {source === 'jira' && (
           <div className="space-y-2">
-            <Label htmlFor="jiraSite">{t('import.jiraSite')}</Label>
-            <Input
-              id="jiraSite"
-              value={jiraSite}
-              onChange={(e) => setJiraSite(e.target.value)}
-              placeholder={t('import.jiraSitePlaceholder')}
-            />
-            <Label htmlFor="jiraEmail">{t('import.jiraEmail')}</Label>
-            <Input
-              id="jiraEmail"
-              type="email"
-              value={jiraEmail}
-              onChange={(e) => setJiraEmail(e.target.value)}
-            />
-            <Label htmlFor="jiraToken">{t('import.jiraToken')}</Label>
-            <Input
-              id="jiraToken"
-              type="password"
-              value={jiraToken}
-              onChange={(e) => setJiraToken(e.target.value)}
-            />
+            {jiraConnectedSite !== null && (
+              <div className="border-border flex items-start justify-between gap-3 rounded-md border p-3">
+                <div className="space-y-0.5">
+                  <Label htmlFor="jiraUseConnection">
+                    {t('import.jiraUseConnection', { site: jiraConnectedSite })}
+                  </Label>
+                  <p className="text-muted-foreground text-xs">
+                    {t('import.jiraUseConnectionHint')}
+                  </p>
+                </div>
+                <Switch
+                  id="jiraUseConnection"
+                  checked={useJiraConnection}
+                  onCheckedChange={setUseJiraConnection}
+                />
+              </div>
+            )}
+            {!jiraViaConnection && (
+              <>
+                <Label htmlFor="jiraSite">{t('import.jiraSite')}</Label>
+                <Input
+                  id="jiraSite"
+                  value={jiraSite}
+                  onChange={(e) => setJiraSite(e.target.value)}
+                  placeholder={t('import.jiraSitePlaceholder')}
+                />
+                <Label htmlFor="jiraEmail">{t('import.jiraEmail')}</Label>
+                <Input
+                  id="jiraEmail"
+                  type="email"
+                  value={jiraEmail}
+                  onChange={(e) => setJiraEmail(e.target.value)}
+                />
+                <Label htmlFor="jiraToken">{t('import.jiraToken')}</Label>
+                <Input
+                  id="jiraToken"
+                  type="password"
+                  value={jiraToken}
+                  onChange={(e) => setJiraToken(e.target.value)}
+                />
+              </>
+            )}
           </div>
         )}
 

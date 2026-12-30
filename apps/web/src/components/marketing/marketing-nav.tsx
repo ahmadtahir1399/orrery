@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
-import { TaskNebulaLogo } from '@/components/branding/tasknebula-logo';
+import { OrreryWordmark } from '@/components/branding/orrery-logo';
 import { MobileMenu } from './mobile-menu';
 import { Shell, focusRingClass } from './primitives';
 
@@ -73,10 +73,7 @@ export function MarketingNav() {
           className={`lp-nav-brand -my-2 flex min-h-11 shrink-0 items-center gap-2.5 rounded-md py-2 ${focusRingClass}`}
           aria-label={t('homeAria')}
         >
-          <TaskNebulaLogo compact className="shrink-0" />
-          <span className="text-[17px] font-semibold tracking-[-0.02em] text-[var(--landing-text-dark)]">
-            {'Orrery'}
-          </span>
+          <OrreryWordmark className="h-[18px] w-auto shrink-0" />
         </Link>
 
         <div

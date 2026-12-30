@@ -9,6 +9,11 @@ import {
   isPromptCacheEnabled,
 } from '../ai/cache-blocks';
 import { createProviderDeadline, type ProviderAbortKind } from './provider-deadline';
+import {
+  chatCompletionsHeaders,
+  fetchChatCompletion,
+  resolveChatModel,
+} from '@/lib/ai/llm-providers';
 
 const PRIORITY_VALUES = ['critical', 'high', 'medium', 'low', 'none'] as const;
 
@@ -312,7 +317,7 @@ export function buildAgentProviderPrompt(
           'Produce a health summary, a short recommendation list, and optional issue highlights.',
         ].join(' '),
         input: createTrackingInput(params.context),
-        schemaName: 'tasknebula_project_tracking',
+        schemaName: 'orrery_project_tracking',
         schema: {
           type: 'object',
           additionalProperties: false,
@@ -352,7 +357,7 @@ export function buildAgentProviderPrompt(
           'Do not downgrade urgent work without a strong reason.',
         ].join(' '),
         input: createBacklogInput(params.context, params.effectiveSettings),
-        schemaName: 'tasknebula_backlog_triage',
+        schemaName: 'orrery_backlog_triage',
         schema: {
           type: 'object',
           additionalProperties: false,
@@ -395,7 +400,7 @@ export function buildAgentProviderPrompt(
           'Every issue key can appear at most once.',
         ].join(' '),
         input: createSprintPlanningInput(params.context, params.effectiveSettings),
-        schemaName: 'tasknebula_sprint_plan',
+        schemaName: 'orrery_sprint_plan',
         schema: {
           type: 'object',
           additionalProperties: false,
@@ -479,12 +484,18 @@ function extractStructuredText(payload: Record<string, unknown>) {
   );
 }
 
-function createOpenAiError(status: number, payload: OpenAiErrorPayload, model: string) {
-  const message = payload.error?.message || 'OpenAI request failed.';
+function createOpenAiError(
+  status: number,
+  rawPayload: OpenAiErrorPayload | OpenAiErrorPayload[],
+  model: string,
+  providerName: 'OpenAI' | 'Gemini' = 'OpenAI'
+) {
+  const payload = (Array.isArray(rawPayload) ? rawPayload[0] : rawPayload) ?? {};
+  const message = payload.error?.message || `${providerName} request failed.`;
 
   if (status === 401 || status === 403) {
     return new AgentExecutionError(
-      `OpenAI rejected the request for model ${model}. Check OPENAI_API_KEY and model access.`,
+      `${providerName} rejected the request for model ${model}. Check the ${providerName === 'Gemini' ? 'GEMINI_API_KEY' : 'OPENAI_API_KEY'} and model access.`,
       'provider_auth_failed',
       502
     );
@@ -492,7 +503,7 @@ function createOpenAiError(status: number, payload: OpenAiErrorPayload, model: s
 
   if (status === 429) {
     return new AgentExecutionError(
-      `OpenAI rate limited the agent run: ${message}`,
+      `${providerName} rate limited the agent run: ${message}`,
       'provider_rate_limited',
       429
     );
@@ -500,21 +511,21 @@ function createOpenAiError(status: number, payload: OpenAiErrorPayload, model: s
 
   if (status >= 400 && status < 500) {
     return new AgentExecutionError(
-      `OpenAI request for model ${model} was rejected: ${message}`,
+      `${providerName} request for model ${model} was rejected: ${message}`,
       'provider_request_rejected',
       502
     );
   }
 
   return new AgentExecutionError(
-    `OpenAI failed while running ${model}: ${message}`,
+    `${providerName} failed while running ${model}: ${message}`,
     'provider_server_error',
     502
   );
 }
 
 function createProviderTransportError(
-  provider: 'OpenAI' | 'Anthropic',
+  provider: 'OpenAI' | 'Anthropic' | 'Gemini',
   abortKind: ProviderAbortKind
 ) {
   if (abortKind === 'caller') {
@@ -540,7 +551,7 @@ async function generateOpenAiPlan(params: ProviderParams): Promise<AgentProvider
     );
   }
 
-  if (!params.model.trim() || params.model.startsWith('tasknebula-')) {
+  if (!params.model.trim() || params.model.startsWith('orrery-')) {
     throw new AgentExecutionError(
       'OpenAI is selected but the configured model is still a native placeholder. Pick a real OpenAI model such as gpt-5.4.',
       'provider_model_invalid',
@@ -626,6 +637,104 @@ async function generateOpenAiPlan(params: ProviderParams): Promise<AgentProvider
   }
 }
 
+/**
+ * Google Gemini through its OpenAI-compatible Chat Completions endpoint (free
+ * tier). Gemini does not implement the Responses API or strict OpenAI JSON
+ * schemas, so the schema travels in the system prompt and the reply is parsed
+ * and validated exactly like the other providers.
+ */
+async function generateGeminiPlan(params: ProviderParams): Promise<AgentProviderPlan> {
+  const apiKey = params.apiKey || process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new AgentExecutionError(
+      'Gemini is selected but no workspace credential or GEMINI_API_KEY server variable is configured.',
+      'provider_not_configured',
+      503
+    );
+  }
+
+  const model = resolveChatModel('gemini', params.model);
+  const prompt = buildAgentProviderPrompt(params);
+  const deadline = createProviderDeadline({
+    signal: params.signal,
+    timeoutMs: params.providerTimeoutMs,
+  });
+  let response: Response;
+  let payload: Record<string, unknown>;
+  try {
+    response = await fetchChatCompletion('gemini', {
+      method: 'POST',
+      signal: deadline.signal,
+      headers: chatCompletionsHeaders(apiKey),
+      body: JSON.stringify({
+        model,
+        messages: [
+          {
+            role: 'system',
+            content: [
+              prompt.instructions,
+              `Requested flow: ${getRunKindSummary(params.kind)}.`,
+              'Respond with a single JSON object that matches this schema exactly — no prose, no markdown fences:',
+              JSON.stringify(prompt.schema),
+            ].join('\n\n'),
+          },
+          { role: 'user', content: JSON.stringify(prompt.input, null, 2) },
+        ],
+        response_format: { type: 'json_object' },
+        ...(params.modelTuning?.temperature !== null &&
+        params.modelTuning?.temperature !== undefined
+          ? { temperature: params.modelTuning.temperature }
+          : {}),
+        ...(params.modelTuning?.maxOutputTokens
+          ? { max_tokens: params.modelTuning.maxOutputTokens }
+          : {}),
+      }),
+    });
+    payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+    if (deadline.abortKind()) {
+      throw createProviderTransportError('Gemini', deadline.abortKind());
+    }
+  } catch (error) {
+    if (error instanceof AgentExecutionError) throw error;
+    throw createProviderTransportError('Gemini', deadline.abortKind());
+  } finally {
+    deadline.dispose();
+  }
+  if (!response.ok) {
+    throw createOpenAiError(response.status, payload as OpenAiErrorPayload, model, 'Gemini');
+  }
+
+  const choices = (payload as { choices?: Array<{ message?: { content?: unknown } }> }).choices;
+  const rawText =
+    typeof choices?.[0]?.message?.content === 'string' ? choices[0].message.content : '';
+  const cleaned = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(cleaned);
+  } catch {
+    throw new AgentExecutionError(
+      'Gemini returned invalid JSON for the structured agent response.',
+      'provider_invalid_output',
+      502
+    );
+  }
+
+  try {
+    return prompt.parser(parsedJson);
+  } catch {
+    throw new AgentExecutionError(
+      'Gemini returned structured output that does not match the Orrery agent schema.',
+      'provider_invalid_output',
+      502
+    );
+  }
+}
+
 export function normalizeAgentLabels(labels: string[]) {
   const seen = new Set<string>();
   const normalized: string[] = [];
@@ -653,7 +762,7 @@ async function generateAnthropicPlan(params: ProviderParams): Promise<AgentProvi
     );
   }
 
-  if (!params.model.trim() || params.model.startsWith('tasknebula-')) {
+  if (!params.model.trim() || params.model.startsWith('orrery-')) {
     throw new AgentExecutionError(
       'Anthropic is selected but the configured model is still a native placeholder. Pick a Claude model such as claude-sonnet-4-6.',
       'provider_model_invalid',
@@ -803,6 +912,8 @@ export async function generateAgentPlan(params: ProviderParams): Promise<AgentPr
       return generateOpenAiPlan(params);
     case 'anthropic':
       return generateAnthropicPlan(params);
+    case 'gemini':
+      return generateGeminiPlan(params);
     case 'native':
       throw new AgentExecutionError(
         'Native provider plans are generated directly inside the Orrery engine.',

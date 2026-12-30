@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import { db, initiatives, initiativeProjects, projects } from '@tasknebula/db';
+import { db, initiatives, initiativeProjects, projects } from '@orrery/db';
 import { eq, and, inArray } from 'drizzle-orm';
+import { z } from 'zod';
 import { resolveInitiativeAccess } from '@/lib/initiatives/access';
 import {
   buildInitiativeIndex,
-  validateInitiativeDepth,
+  validateInitiativeMove,
   wouldCreateInitiativeCycle,
 } from '@/lib/initiatives/depth';
 
@@ -18,7 +19,7 @@ async function loadAndAuthorize(initiativeId: string, userId: string) {
   return { initiative };
 }
 
-// GET /api/initiatives/[id] — single initiative + linked projects + direct children.
+// GET /api/initiatives/[id] — single initiative + linked projects + direct children + parent.
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -46,8 +47,50 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     .from(initiatives)
     .where(eq(initiatives.parentInitiativeId, id));
 
-  return NextResponse.json({ initiative, projects: links, children });
+  // Parent summary so the detail page can link back up the tree. The parent
+  // always lives in the same workspace (enforced on create/update).
+  let parent: { id: string; name: string } | null = null;
+  if (initiative.parentInitiativeId) {
+    const [row] = await db
+      .select({ id: initiatives.id, name: initiatives.name })
+      .from(initiatives)
+      .where(
+        and(
+          eq(initiatives.id, initiative.parentInitiativeId),
+          eq(initiatives.workspaceId, initiative.workspaceId)
+        )
+      )
+      .limit(1);
+    parent = row ?? null;
+  }
+
+  return NextResponse.json({ initiative, projects: links, children, parent });
 }
+
+const INITIATIVE_STATUSES = ['planned', 'active', 'paused', 'complete', 'cancelled'] as const;
+
+const patchInitiativeSchema = z.object({
+  name: z.string().trim().min(1).max(200).optional(),
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[a-z0-9-]+$/i)
+    .optional(),
+  description: z.string().max(5000).nullable().optional(),
+  status: z.enum(INITIATIVE_STATUSES).optional(),
+  ownerUserId: z.string().min(1).nullable().optional(),
+  targetDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .optional(),
+  color: z.string().max(32).nullable().optional(),
+  sortOrder: z.number().int().optional(),
+  parentInitiativeId: z.string().min(1).nullable().optional(),
+  projectIds: z.array(z.string().min(1)).max(500).optional(),
+});
 
 // PATCH /api/initiatives/[id]
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -66,11 +109,20 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
   }
 
-  const patch = body as Record<string, unknown>;
+  const parsed = patchInitiativeSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: 'Invalid body', code: 'VALIDATION_FAILED', issues: parsed.error.issues },
+      { status: 400 }
+    );
+  }
+  const patch = parsed.data;
 
-  // Re-parenting: must keep the resulting subtree under MAX_INITIATIVE_DEPTH.
-  if ('parentInitiativeId' in patch) {
-    const nextParent = patch.parentInitiativeId as string | null;
+  // Re-parenting: the parent must live in this workspace, must not be a
+  // descendant (cycle), and the moved subtree must stay within
+  // MAX_INITIATIVE_DEPTH.
+  if (patch.parentInitiativeId !== undefined) {
+    const nextParent = patch.parentInitiativeId;
     if (nextParent === id) {
       return NextResponse.json({ error: 'Cannot parent an initiative to itself' }, { status: 400 });
     }
@@ -82,91 +134,109 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         })
         .from(initiatives)
         .where(eq(initiatives.workspaceId, initiative.workspaceId));
+      if (!rows.some((row) => row.id === nextParent)) {
+        return NextResponse.json(
+          { error: 'parentInitiativeId does not belong to this workspace' },
+          { status: 400 }
+        );
+      }
       const index = buildInitiativeIndex(rows);
       // Reject indirect cycles: setting `parentInitiativeId = descendant`
       // forms a loop that the depth-walk alone can't detect (the new edge
       // isn't in the index yet).
       if (wouldCreateInitiativeCycle(id, nextParent, index)) {
         return NextResponse.json(
-          { error: 'Cannot parent an initiative to one of its descendants' },
+          { error: 'Cannot parent an initiative to one of its descendants', code: 'CYCLE' },
           { status: 400 }
         );
       }
-      const verdict = validateInitiativeDepth(nextParent, index);
+      const verdict = validateInitiativeMove(id, nextParent, index);
       if (!verdict.allowed) {
         return NextResponse.json(
-          { error: `Initiative depth ${verdict.depth} exceeds max ${verdict.max}` },
+          {
+            error: `Initiative depth ${verdict.depth} exceeds max ${verdict.max}`,
+            code: 'DEPTH_EXCEEDED',
+          },
           { status: 400 }
         );
       }
     }
   }
 
-  const updates: Record<string, unknown> = { updatedAt: new Date(), updatedBy: session.user.id };
-  for (const field of [
-    'name',
-    'slug',
-    'description',
-    'status',
-    'ownerUserId',
-    'targetDate',
-    'color',
-    'sortOrder',
-    'parentInitiativeId',
-  ] as const) {
-    if (field in patch) updates[field] = patch[field];
+  // Validate every requested project belongs to this initiative's workspace
+  // *before* writing anything, so a foreign id can't leave a half-applied
+  // update behind.
+  const requestedProjectIds = patch.projectIds ? Array.from(new Set(patch.projectIds)) : null;
+  if (requestedProjectIds && requestedProjectIds.length > 0) {
+    const owned = await db
+      .select({ id: projects.id })
+      .from(projects)
+      .where(
+        and(
+          eq(projects.organizationId, initiative.workspaceId),
+          inArray(projects.id, requestedProjectIds)
+        )
+      );
+    const ownedIds = new Set(owned.map((row) => row.id));
+    const stranger = requestedProjectIds.find((projectId) => !ownedIds.has(projectId));
+    if (stranger) {
+      return NextResponse.json(
+        { error: `Project ${stranger} does not belong to this workspace` },
+        { status: 400 }
+      );
+    }
+  }
+
+  const updates: Partial<typeof initiatives.$inferInsert> = {
+    updatedAt: new Date(),
+    updatedBy: session.user.id,
+  };
+  if (patch.name !== undefined) updates.name = patch.name;
+  if (patch.slug !== undefined) updates.slug = patch.slug.toLowerCase();
+  if (patch.description !== undefined) updates.description = patch.description || null;
+  if (patch.status !== undefined) updates.status = patch.status;
+  if (patch.ownerUserId !== undefined) updates.ownerUserId = patch.ownerUserId;
+  if (patch.targetDate !== undefined) updates.targetDate = patch.targetDate;
+  if (patch.color !== undefined) updates.color = patch.color;
+  if (patch.sortOrder !== undefined) updates.sortOrder = patch.sortOrder;
+  if (patch.parentInitiativeId !== undefined) {
+    updates.parentInitiativeId = patch.parentInitiativeId;
   }
 
   let updated;
   try {
-    [updated] = await db
-      .update(initiatives)
-      .set(updates as any)
-      .where(eq(initiatives.id, id))
-      .returning();
+    updated = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(initiatives)
+        .set(updates)
+        .where(eq(initiatives.id, id))
+        .returning();
+
+      // Replace project links when a `projectIds` array is provided.
+      if (requestedProjectIds) {
+        await tx.delete(initiativeProjects).where(eq(initiativeProjects.initiativeId, id));
+        if (requestedProjectIds.length > 0) {
+          await tx
+            .insert(initiativeProjects)
+            .values(requestedProjectIds.map((projectId) => ({ initiativeId: id, projectId })));
+        }
+      }
+      return row;
+    });
   } catch (err: unknown) {
     // Same `23505` unique-violation translation as POST — a workspace-wide
     // duplicate slug would otherwise surface as a 500.
     if (typeof err === 'object' && err !== null && (err as { code?: string }).code === '23505') {
       const slugValue = typeof updates.slug === 'string' ? updates.slug : (initiative.slug ?? '');
       return NextResponse.json(
-        { error: `Slug "${slugValue}" is already in use in this workspace.` },
+        {
+          error: `Slug "${slugValue}" is already in use in this workspace.`,
+          code: 'SLUG_TAKEN',
+        },
         { status: 409 }
       );
     }
     throw err;
-  }
-
-  // Replace project links if a `projectIds` array is provided. Validate
-  // every id belongs to this initiative's workspace before touching
-  // `initiative_projects` — otherwise a cross-workspace id would 500 on
-  // the FK after we'd already wiped the existing rows.
-  if (Array.isArray((patch as { projectIds?: unknown }).projectIds)) {
-    const requested = ((patch as { projectIds?: unknown }).projectIds as unknown[]).filter(
-      (p): p is string => typeof p === 'string' && p.length > 0
-    );
-    if (requested.length > 0) {
-      const owned = await db
-        .select({ id: projects.id })
-        .from(projects)
-        .where(
-          and(eq(projects.organizationId, initiative.workspaceId), inArray(projects.id, requested))
-        );
-      const ownedIds = new Set(owned.map((row) => row.id));
-      const stranger = requested.find((projectId) => !ownedIds.has(projectId));
-      if (stranger) {
-        return NextResponse.json(
-          { error: `Project ${stranger} does not belong to this workspace` },
-          { status: 400 }
-        );
-      }
-    }
-    await db.delete(initiativeProjects).where(eq(initiativeProjects.initiativeId, id));
-    if (requested.length > 0) {
-      await db
-        .insert(initiativeProjects)
-        .values(requested.map((projectId) => ({ initiativeId: id, projectId })));
-    }
   }
 
   return NextResponse.json({ initiative: updated });

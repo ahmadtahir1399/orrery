@@ -1,3 +1,4 @@
+import { ScopedIntlProvider } from '@/lib/i18n/scoped-intl-provider';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import webPackage from '../../package.json';
@@ -9,6 +10,7 @@ import { FinalCta } from '@/components/marketing/final-cta';
 import { Hero } from '@/components/marketing/hero';
 import { MarketingFooter } from '@/components/marketing/marketing-footer';
 import { MarketingNav } from '@/components/marketing/marketing-nav';
+import { LandingMotionScript } from '@/components/marketing/landing-motion-script';
 import { PrinciplesSection } from '@/components/marketing/principles-section';
 import { StorySection } from '@/components/marketing/story-section';
 
@@ -70,34 +72,38 @@ export default async function HomePage() {
   } as const;
 
   return (
-    <div className="landing-dark relative isolate min-h-screen overflow-x-hidden bg-[var(--landing-bg)] text-[var(--landing-text)] antialiased">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-[var(--landing-bg-elevated)] focus:px-3 focus:py-2 focus:text-sm focus:text-[var(--landing-text-dark)] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[var(--landing-accent-blue)]"
-      >
-        {t('skipToContent')}
-      </a>
+    <ScopedIntlProvider area="landing">
+      {/* Must precede the landing markup: arms entrance motion before first paint. */}
+      <LandingMotionScript />
+      <div className="landing-dark relative isolate min-h-screen overflow-x-hidden bg-[var(--landing-bg)] text-[var(--landing-text)] antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-[var(--landing-bg-elevated)] focus:px-3 focus:py-2 focus:text-sm focus:text-[var(--landing-text-dark)] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[var(--landing-accent-blue)]"
+        >
+          {t('skipToContent')}
+        </a>
 
-      <MarketingNav />
+        <MarketingNav />
 
-      <main id="main-content" className="relative">
-        <Hero />
-        <FactsStrip />
-        <StorySection />
-        <FeatureBento />
-        <AiMcpSection />
-        <PrinciplesSection />
-        <Faq />
-        <FinalCta />
-      </main>
+        <main id="main-content" className="relative">
+          <Hero />
+          <FactsStrip />
+          <StorySection />
+          <FeatureBento />
+          <AiMcpSection />
+          <PrinciplesSection />
+          <Faq />
+          <FinalCta />
+        </main>
 
-      <MarketingFooter />
+        <MarketingFooter />
 
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationJsonLd) }}
-      />
-    </div>
+        <script
+          type="application/ld+json"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationJsonLd) }}
+        />
+      </div>
+    </ScopedIntlProvider>
   );
 }

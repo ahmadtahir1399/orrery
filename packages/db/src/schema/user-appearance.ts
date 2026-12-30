@@ -19,8 +19,15 @@ export const userAppearanceSettings = pgTable('user_appearance_settings', {
   // next-themes color mode: 'light' | 'dark' | 'system'
   theme: text('theme'),
 
-  // Zustand store: ColorTheme ('default' | 'ocean' | 'forest' | 'sunset' | 'purple' | 'rose')
+  // Legacy accent-only theme ('default' | 'ocean' | 'forest' | 'sunset' |
+  // 'purple' | 'rose'). No longer written; read only to derive a light/dark
+  // pair for rows saved before `light_theme` / `dark_theme` existed.
   colorTheme: text('color_theme'),
+
+  // Theme palette ids (apps/web/src/lib/theme/palettes.ts). The color mode
+  // above decides which of the two is on screen.
+  lightTheme: text('light_theme'),
+  darkTheme: text('dark_theme'),
 
   // Zustand store: VisualStyle ('modern' | 'minimal' | 'glass')
   visualStyle: text('visual_style'),

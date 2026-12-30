@@ -1,15 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createId } from '@paralleldrive/cuid2';
-import {
-  auditLogs,
-  db,
-  desc,
-  eq,
-  projectInviteLinks,
-  users,
-  type ProjectRole,
-} from '@tasknebula/db';
+import { auditLogs, db, desc, eq, projectInviteLinks, users, type ProjectRole } from '@orrery/db';
 import { auth } from '@/auth';
 import {
   buildProjectInviteUrl,

@@ -45,7 +45,6 @@ import { TypePicker } from './type-picker';
 import { IssueCustomFields } from '@/components/custom-fields/issue-custom-fields';
 import { WatchersList } from '@/components/watchers/watchers-list';
 import { AiIssueAssistPanel } from '@/components/ai/ai-issue-assist-panel';
-import { AgentActivityPanel } from './agent-activity-panel';
 import { useOrganization } from '@/lib/hooks/use-organization';
 import { useOrganizationMembers } from '@/lib/hooks/use-members';
 import { useIssue, useUpdateIssue, type Issue } from '@/lib/hooks/use-issues';
@@ -105,10 +104,6 @@ export function IssueSidebar({ issue }: IssueSidebarProps) {
 
   const [affectsExpanded, setAffectsExpanded] = useState(false);
 
-  const assignee = issue.assigneeId
-    ? membersData?.members.find((m) => m.id === issue.assigneeId)
-    : null;
-  const agentAssignee = assignee && assignee.isAgent && assignee.agentProvider ? assignee : null;
   const reporter = membersData?.members.find((m) => m.id === issue.reporterId);
 
   const handleAssigneeChange = async (assigneeId: string | null) => {
@@ -495,11 +490,8 @@ export function IssueSidebar({ issue }: IssueSidebarProps) {
         </div>
       </section>
 
-      <AgentActivityPanel
-        issueId={issue.id}
-        agentProvider={agentAssignee?.agentProvider ?? null}
-        assigneeName={agentAssignee?.name}
-      />
+      {/* The coding-agent hand-off (Codex, Claude Code, Cursor, Devin, Copilot,
+          OpenHands) needs paid subscriptions, so it is not shown. */}
 
       <section className="space-y-3">
         <IssueCustomFields issueId={issue.id} />

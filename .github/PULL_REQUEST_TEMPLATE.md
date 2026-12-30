@@ -12,7 +12,7 @@
 
 - [ ] Unit tests added or updated
 - [ ] Manual test of the affected flow
-- [ ] `pnpm --filter @tasknebula/mcp-server build` passes
+- [ ] `pnpm --filter @orrery/mcp-server build` passes
 - [ ] `pnpm i18n:check` passes (for every web change)
 - [ ] `pnpm hygiene:check` passes
 - [ ] `pnpm ui:check` passes (for UI/route changes)
@@ -20,7 +20,7 @@
 - [ ] `pnpm type-check` passes
 - [ ] `pnpm lint` passes
 - [ ] `pnpm test` passes
-- [ ] `pnpm --filter @tasknebula/web openapi:check` passes (for API changes)
+- [ ] `pnpm --filter @orrery/web openapi:check` passes (for API changes)
 - [ ] `git diff --check` passes
 - [ ] Migrations (if any) run cleanly against a fresh DB
 

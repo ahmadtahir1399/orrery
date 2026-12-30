@@ -8,7 +8,7 @@
  *
  * Configuration (environment):
  *   RESEND_API_KEY   — API key (`re_…`). Presence enables Resend.
- *   EMAIL_FROM       — Sender, e.g. `TaskNebula <notifications@your-domain.com>`.
+ *   EMAIL_FROM       — Sender, e.g. `Orrery <notifications@your-domain.com>`.
  *                      The domain must be verified in Resend. Without it, the
  *                      Resend sandbox sender is used, which can only deliver to
  *                      the Resend account owner's address.
@@ -183,7 +183,7 @@ export async function sendWithResend(
   const headers: Record<string, string> = {
     Authorization: `Bearer ${apiKey}`,
     'Content-Type': 'application/json',
-    'User-Agent': 'tasknebula-email/1.0',
+    'User-Agent': 'orrery-email/1.0',
     'Idempotency-Key': (input.idempotencyKey || globalThis.crypto.randomUUID()).slice(0, 256),
   };
 

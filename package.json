@@ -1,17 +1,16 @@
 {
-  "name": "tasknebula",
+  "name": "orrery",
   "version": "0.17.2",
   "private": true,
   "description": "AI-native, real-time, keyboard-first project management platform",
-  "author": "Neura Parse <hello@neuraparse.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/neuraparse/tasknebula.git"
+    "url": "https://github.com/ahmadtahir1399/orrery.git"
   },
-  "homepage": "https://tasknebula.io",
+  "homepage": "https://github.com/ahmadtahir1399/orrery",
   "bugs": {
-    "url": "https://github.com/neuraparse/tasknebula/issues"
+    "url": "https://github.com/ahmadtahir1399/orrery/issues"
   },
   "keywords": [
     "project-management",
@@ -38,7 +37,7 @@
     "clean": "turbo run clean && rm -rf node_modules",
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,md,json}\"",
-    "i18n:check": "node --test scripts/i18n-check.test.mjs && node scripts/i18n-check.mjs",
+    "i18n:check": "node --test scripts/i18n-check.test.mjs && node scripts/i18n-check.mjs && node apps/web/scripts/i18n-client-namespaces.mjs --check",
     "docs:check": "node scripts/docs-check.mjs",
     "hygiene:check": "node scripts/repository-hygiene-check.mjs",
     "ui:check": "node scripts/ui-quality-check.mjs",
@@ -117,6 +116,9 @@
       "nanoid@>=3.0.0 <3.3.17": "3.3.17",
       "protobufjs@<7.6.5": "7.6.5",
       "sharp@<0.35.0": "0.35.0"
+    },
+    "patchedDependencies": {
+      "postgres@3.4.7": "patches/postgres@3.4.7.patch"
     }
   }
 }

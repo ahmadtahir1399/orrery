@@ -10,8 +10,8 @@ import { LOCALE_COOKIE, defaultLocale, isSupportedLocale, type Locale } from './
  * next-intl's own `requestLocale` signal isn't reliably populated. We resolve
  * the active locale in order:
  *   1. `requestLocale` (the `[locale]` route segment, when present)
- *   2. the `x-tasknebula-locale` request header the middleware forwards
- *   3. the persisted `tasknebula-locale` cookie
+ *   2. the `x-orrery-locale` request header the middleware forwards
+ *   3. the persisted `orrery-locale` cookie
  *   4. the default locale
  * This keeps getMessages()/getTranslations() — and therefore every server
  * component and the client provider — in sync with the chosen language.
@@ -21,7 +21,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   if (!isSupportedLocale(resolved)) {
     const headerStore = await headers();
-    resolved = headerStore.get('x-tasknebula-locale') ?? undefined;
+    resolved = headerStore.get('x-orrery-locale') ?? undefined;
   }
   if (!isSupportedLocale(resolved)) {
     const cookieStore = await cookies();

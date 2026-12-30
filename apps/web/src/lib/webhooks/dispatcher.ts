@@ -11,25 +11,15 @@
  * of `runAutomations`.
  *
  * Headers emitted:
- *   - X-TaskNebula-Event:     the event name (e.g. issue.created)
- *   - X-TaskNebula-Signature: sha256=<hmac> over the raw JSON body
- *   - X-TaskNebula-Delivery:  unique id of the delivery row (for idempotency)
+ *   - X-Orrery-Event:     the event name (e.g. issue.created)
+ *   - X-Orrery-Signature: sha256=<hmac> over the raw JSON body
+ *   - X-Orrery-Delivery:  unique id of the delivery row (for idempotency)
  *   - X-Webhook-Signature:    legacy alias of the signature (without prefix)
  *   - X-Webhook-ID:           webhook id, useful for receiver-side debugging
  */
 
 import crypto from 'crypto';
-import {
-  auditLogs,
-  db,
-  webhooks,
-  webhookDeliveries,
-  and,
-  eq,
-  or,
-  isNull,
-  sql,
-} from '@tasknebula/db';
+import { auditLogs, db, webhooks, webhookDeliveries, and, eq, or, isNull, sql } from '@orrery/db';
 import { postPublicEndpoint } from '@/lib/agents/provider-endpoint';
 import { webhookEndpointPolicy } from '@/lib/webhooks/url-policy';
 
@@ -170,9 +160,9 @@ export async function deliverWebhookRequest(params: {
           maxResponseBytes: 1000,
           headers: {
             'Content-Type': 'application/json',
-            'X-TaskNebula-Event': params.event,
-            'X-TaskNebula-Signature': `sha256=${params.signature}`,
-            'X-TaskNebula-Delivery': params.deliveryId,
+            'X-Orrery-Event': params.event,
+            'X-Orrery-Signature': `sha256=${params.signature}`,
+            'X-Orrery-Delivery': params.deliveryId,
             'X-Webhook-Signature': params.signature,
             'X-Webhook-ID': params.webhookId,
           },

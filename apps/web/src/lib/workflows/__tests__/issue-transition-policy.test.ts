@@ -8,7 +8,7 @@ const mockSelectFrom: string[] = [];
 const mockUpdates: Array<{ table: string; values: Row }> = [];
 const mockInserts: Array<{ table: string; values: Row }> = [];
 
-jest.mock('@tasknebula/db', () => {
+jest.mock('@orrery/db', () => {
   const table = (name: string) =>
     new Proxy({ __name: name } as Record<string, string>, {
       get(target, property: string) {
@@ -44,6 +44,8 @@ jest.mock('drizzle-orm', () => ({
 import {
   applyBulkIssueStatusTransitions,
   applyPreparedIssueStatusTransition,
+  isTransitionDirectlyExecutable,
+  listAllowedIssueTransitions,
   prepareIssueStatusTransition,
   WorkflowTransitionError,
   type PreparedIssueStatusTransition,
@@ -406,5 +408,93 @@ describe('atomic application', () => {
 
     expect(mockUpdates).toHaveLength(0);
     expect(mockInserts).toHaveLength(0);
+  });
+});
+
+describe('listAllowedIssueTransitions', () => {
+  const listInput = (transitions: Row[]) => ({
+    organizationId: 'org-a',
+    projectId: 'project-a',
+    workflowId: 'workflow-a',
+    actorUserId: 'user-a',
+    transitions: transitions as never,
+  });
+
+  it('lists only edges the actor can take directly', async () => {
+    mockSelectQueue.push(
+      [{ isSuperAdmin: false, status: 'active' }],
+      [{ role: 'member' }],
+      [{ role: 'developer', canTransitionIssues: 'true' }]
+    );
+
+    const allowed = await listAllowedIssueTransitions(
+      mockTx as never,
+      listInput([
+        transition(),
+        transition({ id: 'admin-only', allowedRoles: ['admin'] }),
+        transition({ id: 'needs-approval', requiresApproval: true }),
+        transition({ id: 'has-condition', conditions: [{ type: 'field' }] }),
+        transition({ id: 'other-workflow', workflowId: 'workflow-b' }),
+      ])
+    );
+
+    expect(allowed).toEqual([
+      { id: 'transition-a-b', fromStatusId: 'status-a', toStatusId: 'status-b' },
+    ]);
+  });
+
+  it('returns nothing when the actor cannot transition issues in the project', async () => {
+    mockSelectQueue.push(
+      [{ isSuperAdmin: false, status: 'active' }],
+      [{ role: 'member' }],
+      [{ role: 'viewer', canTransitionIssues: null }]
+    );
+
+    await expect(
+      listAllowedIssueTransitions(mockTx as never, listInput([transition()]))
+    ).resolves.toEqual([]);
+  });
+
+  it('returns nothing for an inactive or non-member actor', async () => {
+    mockSelectQueue.push([{ isSuperAdmin: false, status: 'active' }], []);
+    await expect(
+      listAllowedIssueTransitions(mockTx as never, listInput([transition()]))
+    ).resolves.toEqual([]);
+
+    mockSelectQueue.push([{ isSuperAdmin: false, status: 'disabled' }]);
+    await expect(
+      listAllowedIssueTransitions(mockTx as never, listInput([transition()]))
+    ).resolves.toEqual([]);
+  });
+
+  it('lets organization admins take admin-only edges without project membership', async () => {
+    mockSelectQueue.push([{ isSuperAdmin: false, status: 'active' }], [{ role: 'admin' }]);
+
+    const allowed = await listAllowedIssueTransitions(
+      mockTx as never,
+      listInput([transition({ allowedRoles: ['admin'] })])
+    );
+
+    expect(allowed).toHaveLength(1);
+    expect(mockSelectFrom).not.toContain('project_members');
+  });
+});
+
+describe('isTransitionDirectlyExecutable', () => {
+  it('rejects malformed role lists and policy the gate cannot execute', () => {
+    expect(isTransitionDirectlyExecutable(transition() as never, 'member')).toBe(true);
+    expect(isTransitionDirectlyExecutable(transition() as never, 'guest')).toBe(false);
+    expect(
+      isTransitionDirectlyExecutable(transition({ allowedRoles: 'admin' }) as never, 'admin')
+    ).toBe(false);
+    expect(
+      isTransitionDirectlyExecutable(
+        transition({ approvedTargetStatusId: 'status-b' }) as never,
+        'admin'
+      )
+    ).toBe(false);
+    expect(
+      isTransitionDirectlyExecutable(transition({ postActions: null }) as never, 'admin')
+    ).toBe(false);
   });
 });

@@ -34,13 +34,13 @@ docker compose up -d
 Fill in `APP_URL` and the secrets in `.env` before the first `up`. Compose
 builds the web image from this checkout, applies the database migrations, and
 serves the app on `127.0.0.1:3000`. Put a TLS reverse proxy in front (the
-`nginx/tasknebula.conf` template works), open your domain, and finish the
+`nginx/orrery.conf` template works), open your domain, and finish the
 first-run admin wizard.
 
 ### Update
 
 ```bash
-./scripts/tasknebula-backup.sh
+./scripts/orrery-backup.sh
 git pull
 docker compose up -d
 ```
@@ -163,7 +163,7 @@ cp apps/web/.env.example apps/web/.env.local
 pnpm install
 docker compose up -d --wait postgres redis
 pnpm db:migrate
-pnpm --filter @tasknebula/web dev
+pnpm --filter @orrery/web dev
 ```
 
 For bundled voice, set `LIVEKIT_URL` and `NEXT_PUBLIC_LIVEKIT_URL`, then run
@@ -177,7 +177,7 @@ that command.
 Before pushing code, run:
 
 ```bash
-pnpm --filter @tasknebula/mcp-server build
+pnpm --filter @orrery/mcp-server build
 pnpm i18n:check
 pnpm hygiene:check
 pnpm ui:check
@@ -185,7 +185,7 @@ pnpm docs:check
 pnpm type-check
 pnpm lint
 pnpm test
-pnpm --filter @tasknebula/web openapi:check
+pnpm --filter @orrery/web openapi:check
 git diff --check
 ```
 
@@ -194,5 +194,3 @@ git diff --check
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-Orrery is built on [TaskNebula](https://github.com/neuraparse/tasknebula) by Neura Parse, also MIT licensed. The original copyright notice is kept in the license file.

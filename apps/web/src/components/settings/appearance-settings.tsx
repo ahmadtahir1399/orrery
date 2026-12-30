@@ -5,13 +5,17 @@ import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useSession } from 'next-auth/react';
 import { useQuery } from '@tanstack/react-query';
+import { useThemeStore, type InterfaceFont } from '@/lib/stores/theme-store';
 import {
-  useThemeStore,
-  themeInfo,
-  type ColorTheme,
-  type InterfaceFont,
-  type VisualStyle,
-} from '@/lib/stores/theme-store';
+  DARK_PALETTES,
+  DEFAULT_DARK_THEME,
+  DEFAULT_LIGHT_THEME,
+  LIGHT_PALETTES,
+  isDarkThemeId,
+  isLightThemeId,
+} from '@/lib/theme/palettes';
+import { useAppTheme } from '@/components/providers/theme-provider';
+import { ThemeGallery, VisualStylePicker } from '@/components/settings/theme-gallery';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -28,8 +32,8 @@ const COLOR_MODES = [
 
 type ColorMode = (typeof COLOR_MODES)[number]['value'];
 
-const COLOR_MODE_STORAGE_KEY = 'tasknebula-color-mode';
-const PENDING_COLOR_MODE_STORAGE_KEY = 'tasknebula-color-mode-pending-sync';
+const COLOR_MODE_STORAGE_KEY = 'orrery-color-mode';
+const PENDING_COLOR_MODE_STORAGE_KEY = 'orrery-color-mode-pending-sync';
 const LEGACY_COLOR_MODE_STORAGE_KEY = 'theme';
 
 function isColorMode(value: unknown): value is ColorMode {
@@ -100,12 +104,6 @@ function shouldLocalColorModeWin(localMode: ColorMode, serverMode: ColorMode | n
   return serverMode === 'system';
 }
 
-const VISUAL_STYLES: { value: VisualStyle; labelKey: string }[] = [
-  { value: 'modern', labelKey: 'appearance.style_modern' },
-  { value: 'glass', labelKey: 'appearance.style_glass' },
-  { value: 'minimal', labelKey: 'appearance.style_minimal' },
-];
-
 const INTERFACE_FONTS: {
   value: InterfaceFont;
   labelKey: string;
@@ -126,20 +124,12 @@ const INTERFACE_FONTS: {
   },
 ];
 
-const COLOR_THEMES: ColorTheme[] = ['default', 'ocean', 'forest', 'sunset', 'purple', 'rose'];
-const COLOR_THEME_LABEL_KEYS: Record<ColorTheme, string> = {
-  default: 'appearance.theme_default',
-  ocean: 'appearance.theme_ocean',
-  forest: 'appearance.theme_forest',
-  sunset: 'appearance.theme_sunset',
-  purple: 'appearance.theme_purple',
-  rose: 'appearance.theme_rose',
-};
-
 interface ServerAppearanceResponse {
   settings: {
     userId: string;
     theme: 'light' | 'dark' | 'system' | null;
+    lightTheme: string | null;
+    darkTheme: string | null;
     colorTheme: string | null;
     visualStyle: string | null;
     interfaceFont: string | null;
@@ -156,16 +146,19 @@ type SyncStatus = 'idle' | 'saving' | 'saved' | 'error';
 export function AppearanceSettings() {
   const t = useTranslations('settingsConfig');
   const { theme, setTheme } = useTheme();
+  const appTheme = useAppTheme();
   const { status: authStatus } = useSession();
   const isAuthenticated = authStatus === 'authenticated';
 
   const {
-    colorTheme,
+    lightTheme,
+    darkTheme,
     visualStyle,
     interfaceFont,
     enableAnimations,
     enableGradients,
-    setColorTheme,
+    setLightTheme,
+    setDarkTheme,
     setVisualStyle,
     setInterfaceFont,
     setEnableAnimations,
@@ -211,13 +204,22 @@ export function AppearanceSettings() {
   const buildAppearancePayload = useCallback(
     (mode: ColorMode = selectedColorMode) => ({
       theme: mode,
-      colorTheme,
+      lightTheme,
+      darkTheme,
       visualStyle,
       interfaceFont,
       animationsEnabled: enableAnimations,
       gradientsEnabled: enableGradients,
     }),
-    [selectedColorMode, colorTheme, visualStyle, interfaceFont, enableAnimations, enableGradients]
+    [
+      selectedColorMode,
+      lightTheme,
+      darkTheme,
+      visualStyle,
+      interfaceFont,
+      enableAnimations,
+      enableGradients,
+    ]
   );
 
   const persistAppearance = useCallback(
@@ -270,6 +272,8 @@ export function AppearanceSettings() {
 
     if (hasPersistedServerSettings) {
       hydrateFromServer({
+        lightTheme: s.lightTheme,
+        darkTheme: s.darkTheme,
         colorTheme: s.colorTheme,
         visualStyle: s.visualStyle,
         interfaceFont: s.interfaceFont,
@@ -304,7 +308,8 @@ export function AppearanceSettings() {
           ? { theme: localColorMode }
           : {
               theme: localColorMode,
-              colorTheme,
+              lightTheme,
+              darkTheme,
               visualStyle,
               interfaceFont,
               animationsEnabled: enableAnimations,
@@ -329,7 +334,8 @@ export function AppearanceSettings() {
     serverData,
     hydrateFromServer,
     setTheme,
-    colorTheme,
+    lightTheme,
+    darkTheme,
     visualStyle,
     interfaceFont,
     enableAnimations,
@@ -365,7 +371,8 @@ export function AppearanceSettings() {
   }, [
     isAuthenticated,
     selectedColorMode,
-    colorTheme,
+    lightTheme,
+    darkTheme,
     visualStyle,
     interfaceFont,
     enableAnimations,
@@ -386,7 +393,7 @@ export function AppearanceSettings() {
       localColorModeTouchedRef.current = true;
       storeColorMode(mode, { pendingSync: true });
       setSelectedColorMode(mode);
-      setTheme(mode);
+      appTheme.setMode(mode);
 
       if (isAuthenticated && serverHydrated) {
         const payload = buildAppearancePayload(mode);
@@ -395,7 +402,7 @@ export function AppearanceSettings() {
         void persistAppearance(payload);
       }
     },
-    [buildAppearancePayload, isAuthenticated, persistAppearance, serverHydrated, setTheme]
+    [appTheme, buildAppearancePayload, isAuthenticated, persistAppearance, serverHydrated]
   );
 
   const handleReset = useCallback(() => {
@@ -403,7 +410,8 @@ export function AppearanceSettings() {
     try {
       reset();
     } catch {
-      setColorTheme('default');
+      setLightTheme(DEFAULT_LIGHT_THEME);
+      setDarkTheme(DEFAULT_DARK_THEME);
       setVisualStyle('modern');
       setInterfaceFont('figtree');
       setEnableAnimations(true);
@@ -414,7 +422,8 @@ export function AppearanceSettings() {
     setTheme('system');
   }, [
     reset,
-    setColorTheme,
+    setLightTheme,
+    setDarkTheme,
     setVisualStyle,
     setInterfaceFont,
     setEnableAnimations,
@@ -464,106 +473,80 @@ export function AppearanceSettings() {
         </div>
       )}
 
-      {/* Color Mode */}
-      <section className="space-y-4">
-        <div className="space-y-1">
-          <span className="kicker">{t('appearance.preference_kicker')}</span>
-          <h2 className="text-lg font-semibold tracking-tight">
-            {t('appearance.color_mode_heading')}
-          </h2>
-          <p className="text-muted-foreground max-w-prose text-sm">
-            {t('appearance.color_mode_desc')}
-          </p>
-        </div>
-        <div className="surface-card rounded-lg p-6">
-          <div role="group" aria-labelledby="color-mode-heading" className="grid grid-cols-3 gap-3">
-            <span id="color-mode-heading" className="sr-only">
-              {t('appearance.color_mode_sr')}
-            </span>
-            {COLOR_MODES.map((mode) => {
-              const isActive = selectedColorMode === mode.value;
-              return (
-                <button
-                  key={mode.value}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => handleColorModeChange(mode.value)}
-                  className={cn(
-                    'ease-snap flex items-center justify-center gap-2 rounded-md border px-3 py-2.5 text-sm transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-150',
-                    'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-                    isActive
-                      ? 'border-primary bg-primary/10 text-primary font-medium'
-                      : 'border-border text-muted-foreground hover:bg-accent/50 hover:text-foreground'
-                  )}
-                >
-                  <mode.icon className="h-4 w-4" />
-                  {t(mode.labelKey)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Color Theme — swatch grid per spec */}
-      <section className="space-y-4">
+      {/* Theme customization: color mode + one light and one dark palette */}
+      <section className="space-y-4" aria-labelledby="theme-customization-heading">
         <div className="space-y-1">
           <span className="kicker">{t('appearance.palette_kicker')}</span>
-          <h2 className="text-lg font-semibold tracking-tight">
-            {t('appearance.color_theme_heading')}
+          <h2 id="theme-customization-heading" className="text-lg font-semibold tracking-tight">
+            {t('appearance.themes_heading')}
           </h2>
-          <p className="text-muted-foreground max-w-prose text-sm">
-            {t('appearance.color_theme_desc')}
-          </p>
+          <p className="text-muted-foreground max-w-prose text-sm">{t('appearance.themes_desc')}</p>
         </div>
-        <div className="surface-card rounded-lg p-6">
-          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[240px_1fr]">
-            <div className="space-y-1">
-              <Label className="text-sm font-medium">{t('appearance.accent_label')}</Label>
-              <p className="text-muted-foreground mt-1 text-xs">
-                {t(COLOR_THEME_LABEL_KEYS[colorTheme] ?? 'appearance.theme_default')}
+        <div className="surface-card space-y-7 rounded-lg p-4 sm:p-6">
+          <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-[200px_1fr]">
+            <div>
+              <h3 className="text-sm font-semibold">{t('appearance.color_mode_heading')}</h3>
+              <p className="text-muted-foreground mt-0.5 text-xs">
+                {t('appearance.color_mode_desc')}
               </p>
             </div>
             <div
               role="group"
-              aria-labelledby="color-theme-heading"
-              className="flex flex-wrap gap-3"
+              aria-labelledby="color-mode-heading"
+              className="bg-muted grid grid-cols-3 gap-1 rounded-md p-1"
             >
-              <span id="color-theme-heading" className="sr-only">
-                {t('appearance.color_theme_sr')}
+              <span id="color-mode-heading" className="sr-only">
+                {t('appearance.color_mode_sr')}
               </span>
-              {COLOR_THEMES.map((themeKey) => {
-                const info = themeInfo[themeKey];
-                const [primary] = info.preview;
-                const label = t(COLOR_THEME_LABEL_KEYS[themeKey]);
-                const isActive = colorTheme === themeKey;
+              {COLOR_MODES.map((mode) => {
+                const isActive = selectedColorMode === mode.value;
                 return (
                   <button
-                    key={themeKey}
+                    key={mode.value}
                     type="button"
-                    aria-label={label}
                     aria-pressed={isActive}
-                    data-theme={themeKey}
-                    onClick={() => setColorTheme(themeKey)}
+                    onClick={() => handleColorModeChange(mode.value)}
                     className={cn(
-                      'border-border ease-snap relative h-10 w-10 rounded-md border transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-150',
-                      'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-                      isActive && 'ring-ring ring-offset-background ring-2 ring-offset-2'
+                      'ease-snap flex items-center justify-center gap-2 rounded-sm px-3 py-1.5 text-sm transition-[color,background-color,box-shadow] duration-150',
+                      'focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-2',
+                      isActive
+                        ? 'bg-card text-foreground shadow-xs font-medium'
+                        : 'text-muted-foreground hover:text-foreground'
                     )}
-                    style={{ background: primary }}
                   >
-                    {isActive && (
-                      <Check className="absolute inset-0 m-auto h-4 w-4 text-white drop-shadow" />
-                    )}
+                    <mode.icon className="h-4 w-4" aria-hidden="true" />
+                    {t(mode.labelKey)}
                   </button>
                 );
               })}
             </div>
           </div>
+
+          <ThemeGallery
+            mode="light"
+            palettes={LIGHT_PALETTES}
+            selected={lightTheme}
+            onScreen={appTheme.resolvedMode === 'light'}
+            onSelect={(id) => {
+              if (isLightThemeId(id)) appTheme.setLightTheme(id);
+            }}
+            onShowMode={() => handleColorModeChange('light')}
+          />
+
+          <ThemeGallery
+            mode="dark"
+            palettes={DARK_PALETTES}
+            selected={darkTheme}
+            onScreen={appTheme.resolvedMode === 'dark'}
+            onSelect={(id) => {
+              if (isDarkThemeId(id)) appTheme.setDarkTheme(id);
+            }}
+            onShowMode={() => handleColorModeChange('dark')}
+          />
         </div>
       </section>
 
-      {/* Visual Style */}
+      {/* Surface style: Solid / Glass / Minimal */}
       <section className="space-y-4">
         <div className="space-y-1">
           <span className="kicker">{t('appearance.appearance_kicker')}</span>
@@ -574,36 +557,8 @@ export function AppearanceSettings() {
             {t('appearance.visual_style_desc')}
           </p>
         </div>
-        <div className="surface-card rounded-lg p-6">
-          <div
-            role="group"
-            aria-labelledby="visual-style-heading"
-            className="grid grid-cols-3 gap-3"
-          >
-            <span id="visual-style-heading" className="sr-only">
-              {t('appearance.visual_style_sr')}
-            </span>
-            {VISUAL_STYLES.map((style) => {
-              const isActive = visualStyle === style.value;
-              return (
-                <button
-                  key={style.value}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setVisualStyle(style.value)}
-                  className={cn(
-                    'ease-snap flex items-center justify-center rounded-md border px-3 py-2.5 text-sm transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-150',
-                    'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-                    isActive
-                      ? 'border-primary bg-primary/10 text-primary font-medium'
-                      : 'border-border text-muted-foreground hover:bg-accent/50 hover:text-foreground'
-                  )}
-                >
-                  {t(style.labelKey)}
-                </button>
-              );
-            })}
-          </div>
+        <div className="surface-card rounded-lg p-4 sm:p-6">
+          <VisualStylePicker value={visualStyle} onChange={appTheme.setVisualStyle} />
         </div>
       </section>
 
@@ -688,9 +643,14 @@ export function AppearanceSettings() {
         </div>
         <div className="surface-card space-y-5 rounded-lg p-6">
           <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[240px_1fr]">
-            <Label htmlFor="animations" className="text-sm font-medium">
-              {t('appearance.animations_label')}
-            </Label>
+            <div>
+              <Label htmlFor="animations" className="text-sm font-medium">
+                {t('appearance.animations_label')}
+              </Label>
+              <p className="text-muted-foreground mt-0.5 text-xs">
+                {t('appearance.animations_desc')}
+              </p>
+            </div>
             <div className="flex md:justify-end">
               <Switch
                 id="animations"
@@ -700,9 +660,14 @@ export function AppearanceSettings() {
             </div>
           </div>
           <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[240px_1fr]">
-            <Label htmlFor="gradients" className="text-sm font-medium">
-              {t('appearance.gradients_label')}
-            </Label>
+            <div>
+              <Label htmlFor="gradients" className="text-sm font-medium">
+                {t('appearance.gradients_label')}
+              </Label>
+              <p className="text-muted-foreground mt-0.5 text-xs">
+                {t('appearance.gradients_desc')}
+              </p>
+            </div>
             <div className="flex md:justify-end">
               <Switch
                 id="gradients"

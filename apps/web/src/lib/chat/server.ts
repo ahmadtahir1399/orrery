@@ -28,7 +28,7 @@ import {
   roomReadStates,
   sql,
   users,
-} from '@tasknebula/db';
+} from '@orrery/db';
 import {
   buildLivekitParticipantIdentity,
   buildLivekitRoomName,
@@ -53,6 +53,9 @@ import {
   type WorkspaceCommunicationsSettings,
 } from '@/lib/chat/config';
 import { listRoomPresence, publishRoomEvent } from '@/lib/chat/realtime';
+import { extractMentionedUserIds, getMentionHandle } from '@/lib/chat/mentions';
+import { notifyChatMentions } from '@/lib/notifications/chat-notifications';
+import { publishEvent } from '@/lib/realtime/events';
 import { resolveDocumentPageAccess } from '@/lib/docs/server';
 import { resolveProjectByIdOrKey } from '@/lib/projects/server';
 import { resolveProjectChatPermissions, type ChatPermissionSet } from '@/lib/chat/access';
@@ -815,28 +818,65 @@ function extractMentions(
   body: string,
   projectMembersList: Array<{ userId: string; name: string | null; email: string | null }>
 ) {
-  const matches = [...body.matchAll(/@([a-z0-9._-]+)/gi)]
-    .map((match) => match[1]?.toLowerCase())
-    .filter((match): match is string => Boolean(match));
-  if (matches.length === 0) {
-    return [];
+  return extractMentionedUserIds(body, projectMembersList);
+}
+
+/**
+ * Side effects of a new or edited message that must not delay or fail the
+ * request: org-wide activity ping (ids only) and @mention notifications.
+ */
+function dispatchChatMessageSideEffects(params: {
+  context: ProjectChatContext;
+  room: typeof conversationRooms.$inferSelect;
+  messageId: string;
+  actorUserId: string;
+  body: string;
+  mentionedUserIds: string[];
+  announce: boolean;
+}) {
+  const { context, room } = params;
+  if (params.announce) {
+    publishEvent('chat.message.created', params.actorUserId, {
+      organizationId: context.project.organizationId,
+      projectId: context.project.id,
+      roomId: room.id,
+      ...(room.issueId ? { issueId: room.issueId } : {}),
+    });
   }
 
-  const mentionedIds = new Set<string>();
-  for (const member of projectMembersList) {
-    const nameParts = member.name?.toLowerCase().split(/\s+/).filter(Boolean) || [];
-    const aliases = new Set<string>([
-      ...nameParts,
-      member.name?.toLowerCase().replace(/\s+/g, '') || '',
-      member.email?.split('@')[0]?.toLowerCase() || '',
-    ]);
-
-    if (matches.some((match) => aliases.has(match))) {
-      mentionedIds.add(member.userId);
-    }
+  if (params.mentionedUserIds.length === 0) {
+    return;
   }
 
-  return [...mentionedIds];
+  void buildConversationContext(room.id)
+    .then((conversation) => {
+      const conversationContext = conversation?.context;
+      const roomTitle = conversationContext
+        ? conversationContext.type === 'issue'
+          ? `${conversationContext.key} ${conversationContext.title}`
+          : conversationContext.title
+        : room.title;
+      notifyChatMentions({
+        organizationId: context.project.organizationId,
+        projectId: context.project.id,
+        projectKey: context.project.key,
+        projectName: context.project.name,
+        roomId: room.id,
+        roomKind: room.kind,
+        roomTitle: roomTitle || null,
+        issueId: room.issueId,
+        actorUserId: params.actorUserId,
+        body: params.body,
+        recipientUserIds: params.mentionedUserIds,
+      });
+    })
+    .catch((error) => {
+      chatServerError('chat.mention-notify.error', {
+        roomId: room.id,
+        messageId: params.messageId,
+        error: error instanceof Error ? error : new Error('Failed to notify chat mentions'),
+      });
+    });
 }
 
 async function listActiveProjectMentionCandidates(projectId: string, organizationId: string) {
@@ -845,6 +885,7 @@ async function listActiveProjectMentionCandidates(projectId: string, organizatio
       userId: projectMembers.userId,
       name: users.name,
       email: users.email,
+      image: users.image,
     })
     .from(projectMembers)
     .innerJoin(users, eq(users.id, projectMembers.userId))
@@ -967,6 +1008,16 @@ export async function createConversationMessage(params: {
     },
   });
 
+  dispatchChatMessageSideEffects({
+    context: access.context,
+    room: access.room,
+    messageId: message.id,
+    actorUserId: params.userId,
+    body: params.body,
+    mentionedUserIds: mentions,
+    announce: true,
+  });
+
   return responseMessage;
 }
 
@@ -1057,6 +1108,8 @@ export async function updateConversationMessage(params: {
     access.context.project.organizationId
   );
   const mentions = extractMentions(params.body, projectMemberList);
+  const previousMentions = new Set(parseMentions(existing.mentions));
+  const addedMentions = mentions.filter((userId) => !previousMentions.has(userId));
 
   await db
     .update(chatMessages)
@@ -1088,6 +1141,16 @@ export async function updateConversationMessage(params: {
       roomId: params.roomId,
       message,
     },
+  });
+
+  dispatchChatMessageSideEffects({
+    context: access.context,
+    room: access.room,
+    messageId: params.messageId,
+    actorUserId: params.userId,
+    body: params.body,
+    mentionedUserIds: addedMentions,
+    announce: false,
   });
 
   return message;
@@ -1598,6 +1661,14 @@ async function finalizeActiveCallSession(
     },
   });
 
+  // Auto-closed calls have no human actor; 'system' never matches a user id,
+  // so the SSE stream delivers the event to everyone in the organization.
+  publishEvent('call.ended', options.endedByUserId || 'system', {
+    organizationId: finalizedCall.organizationId,
+    projectId: finalizedCall.projectId,
+    roomId: finalizedCall.roomId,
+  });
+
   chatServerDebug('call.finalize.success', {
     callId: finalizedCall.id,
     roomId: finalizedCall.roomId,
@@ -1938,6 +2009,12 @@ export async function listAccessibleActiveCalls(userId: string) {
         )
         .limit(1);
 
+      const [starter] = await db
+        .select({ id: users.id, name: users.name, image: users.image })
+        .from(users)
+        .where(eq(users.id, call.startedBy))
+        .limit(1);
+
       const roomContext = await buildConversationContext(call.roomId);
       const room = roomContext?.room || access.room;
       const conversationTitle =
@@ -1969,6 +2046,7 @@ export async function listAccessibleActiveCalls(userId: string) {
         startedAt: summary.startedAt,
         joinedParticipantId: participant ? participant.id : null,
         isParticipant: Boolean(participant),
+        startedBy: starter ? { id: starter.id, name: starter.name, image: starter.image } : null,
         project: {
           id: access.context.project.id,
           key: access.context.project.key,
@@ -2123,6 +2201,12 @@ export async function startConversationCall(roomId: string, userId: string) {
       roomId,
       call: summary,
     },
+  });
+
+  publishEvent('call.started', userId, {
+    organizationId: access.context.project.organizationId,
+    projectId: access.context.project.id,
+    roomId,
   });
 
   chatServerDebug('call.start.success', {
@@ -2547,6 +2631,8 @@ export async function getProjectChatBootstrap(userId: string, projectIdOrKey: st
       channels: [],
       recentDiscussions: [],
       activeCalls: [],
+      members: [],
+      currentUserId: userId,
       lastActiveRoomId: null,
     };
   }
@@ -2663,6 +2749,15 @@ export async function getProjectChatBootstrap(userId: string, projectIdOrKey: st
     channels: channelItems,
     recentDiscussions,
     activeCalls: [...activeCallsByRoom.values()],
+    members: (
+      await listActiveProjectMentionCandidates(context.project.id, context.project.organizationId)
+    ).map((member) => ({
+      userId: member.userId,
+      name: member.name,
+      image: member.image,
+      handle: getMentionHandle(member),
+    })),
+    currentUserId: userId,
     lastActiveRoomId: latestReadState?.[0] || fallbackRoom?.id || null,
   };
 }

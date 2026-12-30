@@ -44,7 +44,10 @@
     "audit_logs": "감사 로그",
     "system": "시스템",
     "updates": "업데이트",
-    "ai_transparency": "AI 투명성"
+    "ai_transparency": "AI 투명성",
+    "all_projects": "모든 프로젝트",
+    "initiatives": "이니셔티브",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "이슈 만들기",
@@ -410,6 +413,9 @@
       "openInNewTab": "새 탭에서 열기",
       "more": "추가 작업",
       "duplicate": "복제",
+      "duplicateTitle": "{title} (사본)",
+      "duplicated": "{key} 생성됨",
+      "duplicateFailed": "이슈를 복제하지 못했습니다",
       "archive": "보관",
       "delete": "삭제",
       "deleteConfirm": "이 이슈를 삭제할까요? 이 작업은 취소할 수 없습니다.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Docker 태그 보기",
     "published": "{date}에 게시됨",
     "lastChecked": "마지막 확인 {time}",
-    "checksDisabledHint": "업데이트 확인이 꺼져 있습니다. 여기에서 새 릴리스를 보려면 TASKNEBULA_ENABLE_UPDATE_CHECK=true로 설정하세요.",
+    "checksDisabledHint": "업데이트 확인이 꺼져 있습니다. 여기에서 새 릴리스를 보려면 ORRERY_ENABLE_UPDATE_CHECK=true로 설정하세요.",
     "notCheckedHint": "아직 릴리스 정보가 없습니다. 확인을 실행하여 최신 게시된 릴리스와 비교하세요.",
     "releaseNotes": "릴리스 노트",
     "viewRelease": "GitHub에서 릴리스 보기",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "플래그 제거",
     "copyMarkdown": "Markdown으로 복사",
     "copied": "클립보드에 복사됨",
-    "comingSoon": "곧 제공 예정",
-    "flagFailed": "플래그 업데이트에 실패했습니다"
+    "comingSoon": "곧 제공 예정"
   },
   "issueHeaderExtra": {
     "flagged": "플래그됨",
@@ -713,7 +718,10 @@
         "voiceRoom": "음성 룸"
       },
       "live": "연결됨",
-      "offline": "오프라인"
+      "offline": "오프라인",
+      "callControls": "통화 컨트롤",
+      "openCall": "{room} 열기",
+      "muteShortcut": "{shortcut}로 음소거 또는 음소거 해제"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "아직 멘션이 없습니다",
           "hint": "팀원이 회원님을 @멘션하거나 댓글을 남기면 여기에 표시됩니다."
         }
-      }
+      },
+      "mute_sounds": "알림 소리 끄기",
+      "unmute_sounds": "알림 소리 켜기"
     },
     "filter": {
       "search_placeholder": "알림 검색…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "다시 알림 설정됨",
         "snooze_description": "내일까지 다시 알림(백엔드 스텁)."
       }
+    },
+    "realtime": {
+      "someone": "누군가",
+      "mentionTitle": "{name}님이 회원님을 멘션했습니다",
+      "mentionTitleIn": "{name}님이 {place}에서 회원님을 멘션했습니다",
+      "mentionFallbackBody": "대화를 열어 답장하세요.",
+      "open": "열기",
+      "callStartedTitle": "{name}님이 {place}에서 통화를 시작했습니다",
+      "callStartedBody": "{project} · 참여해서 실시간으로 대화하세요.",
+      "joinCall": "참여"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count}개 선택됨",
+      "select_issue": "{key} 선택",
+      "clear_selection": "선택 해제",
       "update": "업데이트",
       "change_status": "상태 변경",
       "change_priority": "우선순위 변경",
@@ -1463,7 +1485,9 @@
     "log_work": "작업 기록",
     "add_log_work": "+ 작업 기록",
     "no_work_logged": "아직 기록된 작업이 없습니다.",
-    "anon_user_name": "나"
+    "anon_user_name": "나",
+    "status_transition_not_allowed": "이 프로젝트의 워크플로에서는 현재 상태에서 이 상태로 이동할 수 없습니다",
+    "status_transition_not_allowed_short": "허용되지 않음"
   },
   "kanban": {
     "loadFailed": "이슈를 불러오지 못했습니다",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "아직 이슈가 없습니다",
       "emptyBody": "<strong>{name}</strong>에 작업을 끌어다 놓거나 새로 만드세요.",
       "newIssue": "새 이슈",
-      "generateWithAi": "AI로 생성"
+      "generateWithAi": "AI로 생성",
+      "dropNotAllowed": "워크플로에서 허용되지 않음"
     },
     "card": {
       "urgentPriority": "긴급 우선순위",
@@ -1550,6 +1575,10 @@
     "org_created_title": "조직 생성됨",
     "org_created_description": "{name}이(가) 성공적으로 생성되었습니다.",
     "org_create_error_title": "조직 생성 실패",
+    "org_create_error_description": "문제가 발생했습니다. 다시 시도해 주세요.",
+    "org_slug_taken": "이 URL 슬러그는 이미 사용 중입니다. 다른 것을 시도하세요.",
+    "org_create_limit": "소유할 수 있는 조직의 최대 수에 도달했습니다.",
+    "org_create_disabled": "이 서버에서는 조직 생성이 꺼져 있습니다. 관리자에게 초대를 요청하세요.",
     "org_switch_aria": "조직 전환",
     "org_select": "조직 선택",
     "org_none": "조직 없음",
@@ -1800,6 +1829,11 @@
       "coming_soon": "곧 제공 예정",
       "connect": "연결",
       "connect_jira": "Jira 연결",
+      "connect_slack": "Slack 연결",
+      "slack_workspace": "워크스페이스: {label}",
+      "slack_disconnect_confirm": "이 워크스페이스에서 Slack 연결을 해제할까요?",
+      "slack_not_configured": "이 서버에 설정되어 있지 않습니다. 플랫폼 관리자가 관리 → 통합에서 Slack 자격 증명을 추가할 수 있습니다.",
+      "jira_not_configured": "이 서버에 설정되어 있지 않습니다. 플랫폼 관리자가 관리 → 통합에서 Jira 자격 증명을 추가할 수 있습니다.",
       "connect_github": "GitHub 연결",
       "connect_sentry": "Sentry 연결",
       "disconnect": "연결 해제",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "웹훅 설정이 성공적으로 저장되었습니다.",
       "created_toast_desc": "웹훅이 성공적으로 생성되었습니다.",
       "save_failed_title": "저장 실패",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "이 시간 동안에는 이메일을 보내지 않습니다. 22:00–08:00과 같은 야간 범위를 지원합니다.",
       "working": "처리 중…",
       "save_changes": "변경 사항 저장",
-      "skeleton_loading": "알림 설정 불러오는 중..."
+      "skeleton_loading": "알림 설정 불러오는 중...",
+      "alerts_heading": "소리 및 데스크톱 알림",
+      "alerts_desc": "이 설정은 이 브라우저에만 적용되며 즉시 저장됩니다.",
+      "alerts_sound_title": "알림 소리",
+      "alerts_sound_desc": "누군가 회원님을 멘션하면 알림음을 재생합니다.",
+      "alerts_test_sound": "소리 테스트",
+      "alerts_chat_title": "채팅 메시지 소리",
+      "alerts_chat_desc": "열려 있는 프로젝트 채팅의 새 메시지에 부드러운 소리를 재생합니다.",
+      "alerts_volume_title": "음량",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "데스크톱 알림",
+      "alerts_desktop_desc": "Orrery가 백그라운드에 있을 때 시스템 알림을 표시합니다.",
+      "alerts_desktop_denied": "이 사이트의 알림이 차단되어 있습니다. 브라우저의 사이트 설정에서 허용한 후 다시 시도하세요.",
+      "alerts_desktop_unsupported": "이 브라우저는 데스크톱 알림을 지원하지 않습니다.",
+      "alerts_desktop_test_title": "데스크톱 알림이 켜졌습니다",
+      "alerts_desktop_test_body": "Orrery가 백그라운드에 있을 때 멘션이 여기에 표시됩니다.",
+      "alerts_call_title": "수신 통화 알림",
+      "alerts_call_desc": "접근할 수 있는 방에서 팀원이 통화를 시작하면 벨을 울리고 참여 안내를 표시합니다.",
+      "alerts_call_sounds_title": "통화 참여 및 나가기 소리",
+      "alerts_call_sounds_desc": "누군가 통화에 참여하거나 나갈 때 부드러운 소리를 재생합니다.",
+      "alerts_test_call_sound": "통화 소리 테스트"
     },
     "appearance": {
       "load_failed": "모양 설정을 불러오지 못했습니다",
@@ -2110,10 +2164,6 @@
       "mode_dark": "다크",
       "mode_system": "시스템",
       "palette_kicker": "팔레트",
-      "color_theme_heading": "색상 테마",
-      "color_theme_desc": "인터랙티브 및 브랜드 강조에 사용되는 기본 색조.",
-      "accent_label": "강조색",
-      "color_theme_sr": "색상 테마 선택",
       "appearance_kicker": "모양",
       "visual_style_heading": "비주얼 스타일",
       "visual_style_desc": "워크스페이스 전반의 전체적인 표면 처리.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "이전 버전의 간결한 기하학적 서체입니다.",
       "font_sample": "Aa",
-      "theme_default": "파란색",
-      "theme_ocean": "청록색",
-      "theme_forest": "초록색",
-      "theme_sunset": "주황색",
-      "theme_purple": "보라색",
-      "theme_rose": "분홍색",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "테마 사용자 지정",
+      "themes_desc": "라이트 모드용 테마와 다크 모드용 테마를 하나씩 고르세요. 색상 모드에 따라 화면에 표시될 테마가 정해집니다.",
+      "light_themes_heading": "라이트 테마",
+      "dark_themes_heading": "다크 테마",
+      "themes_on_screen": "표시 중",
+      "switch_to_light": "라이트 모드로 전환",
+      "switch_to_dark": "다크 모드로 전환",
+      "style_modern_desc": "부드러운 깊이감이 있는 불투명한 레이어 표면.",
+      "style_glass_desc": "주변광 위에 놓인 반투명하고 흐릿한 표면.",
+      "style_minimal_desc": "모서리를 더 좁힌 평평한 표면.",
+      "animations_desc": "인터페이스 움직임과 부드러운 테마 전환.",
+      "gradients_desc": "워크스페이스 뒤의 은은한 주변 색상.",
+      "theme_name_orrery_light": "Orrery 라이트",
+      "theme_name_porcelain": "포슬린",
+      "theme_name_linen": "리넨",
+      "theme_name_sage": "세이지",
+      "theme_name_lavender": "라벤더",
+      "theme_name_blush": "블러시",
+      "theme_name_glacier": "글레이셔",
+      "theme_name_dune": "듄",
+      "theme_name_slate": "슬레이트",
+      "theme_name_plum": "플럼",
+      "theme_name_orrery_dark": "Orrery 다크",
+      "theme_name_midnight": "미드나이트",
+      "theme_name_obsidian": "옵시디언",
+      "theme_name_carbon": "카본",
+      "theme_name_ember": "엠버",
+      "theme_name_fjord": "피오르",
+      "theme_name_evergreen": "에버그린",
+      "theme_name_nebula": "네뷸라",
+      "theme_name_merlot": "메를로",
+      "theme_name_abyss": "어비스"
     },
     "orgComms": {
       "toggle_enabled_label": "모듈 활성화",
@@ -2218,6 +2294,8 @@
       "intro": "제공자를 선택하면 적절한 모델을 자동으로 채워드립니다. API 키를 붙여넣으세요(또는 플랫폼 기본값을 사용하려면 비워 두세요). 클릭 한 번이면 완료입니다. 아래에서 세부 조정할 수 있습니다.",
       "provider_label": "제공자",
       "provider_native": "Orrery 네이티브 (LLM 없음)",
+      "provider_gemini": "Google Gemini (무료)",
+      "gemini_catalog": "Gemini 모델",
       "model_label": "모델",
       "manage_profiles": "저장된 프로필 관리",
       "select_model": "모델 선택",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "제공자",
       "provider_native": "Orrery 네이티브",
+      "provider_gemini": "Google Gemini (무료)",
       "provider_custom": "사용자 지정 어댑터",
       "quick_picks": "현재 모델 빠른 선택",
       "custom_model_id": "사용자 지정 모델 ID",
@@ -2726,6 +2805,10 @@
         "selectPage": "시작하려면 사이드바에서 페이지를 선택하세요.",
         "noPages": "이 공간에 아직 페이지가 없습니다.",
         "readOnly": "읽기 전용 공간"
+      },
+      "accessDenied": {
+        "title": "이 워크스페이스의 문서에 접근할 권한이 없습니다",
+        "description": "워크스페이스 관리자에게 추가를 요청하거나 소속된 워크스페이스로 전환하세요."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "아직 템플릿이 없습니다",
+    "no_templates_yet_hint": "템플릿을 만들어 작업 항목, 프로젝트, 페이지를 재사용하세요.",
+    "no_templates_yet_hint_member": "워크스페이스 관리자에게 템플릿 추가를 요청하세요."
   },
   "projectConfig": {
     "loading": "불러오는 중…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "{date} 업데이트됨",
       "hint": {
         "openai": "워크스페이스가 자체 OpenAI 키를 입력하지 않았을 때 사용됩니다. sk-…로 시작합니다",
-        "anthropic": "워크스페이스가 자체 Anthropic 키를 입력하지 않았을 때 사용됩니다. sk-ant-…로 시작합니다"
+        "anthropic": "워크스페이스가 자체 Anthropic 키를 입력하지 않았을 때 사용됩니다. sk-ant-…로 시작합니다",
+        "gemini": "Google AI Studio의 무료 키로, 자체 키가 없는 모든 워크스페이스에서 사용됩니다. AIza…로 시작합니다"
       },
       "saveFailedDescription": "자격 증명을 저장할 수 없습니다. 다시 시도해 주세요.",
       "removeFailedDescription": "자격 증명을 제거할 수 없습니다. 다시 시도해 주세요.",
@@ -3930,7 +4017,7 @@
         "testSent": "테스트 이메일 전송됨",
         "testSentDescription": "{source} 구성을 통해 {recipient}에게 전달되었습니다.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "호스트",
         "port": "포트",
         "username": "사용자 이름",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3 시크릿 키",
         "s3SecretKeyStored": "S3 시크릿 키 (저장됨: {preview})",
         "s3SecretPlaceholder": "S3 시크릿",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "사용자 지정 S3 엔드포인트",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "익명",
     "initiative_detail_blockers_label": "차단 요소:",
     "initiative_detail_next_label": "다음:",
-    "initiative_detail_error_load": "이니셔티브를 불러오지 못했습니다."
+    "initiative_detail_error_load": "이니셔티브를 불러오지 못했습니다.",
+    "initiative_form_edit_title": "이니셔티브 편집",
+    "initiative_form_dialog_description": "관련 프로젝트를 하나의 업무 흐름으로 묶습니다. 진행률은 연결된 모든 프로젝트에서 집계됩니다.",
+    "initiative_form_target_date": "목표일",
+    "initiative_form_parent": "상위 이니셔티브",
+    "initiative_form_parent_none": "없음(최상위)",
+    "initiative_form_parent_hint": "이 이니셔티브를 다른 이니셔티브 아래에 둡니다. 최대 5단계까지 가능합니다.",
+    "initiative_form_projects": "프로젝트",
+    "initiative_form_projects_hint": "진행률은 이 프로젝트들의 이슈에서 계산됩니다.",
+    "initiative_form_projects_empty": "이 워크스페이스에는 아직 프로젝트가 없습니다.",
+    "initiative_form_projects_create": "프로젝트 만들기",
+    "initiative_form_save": "변경 사항 저장",
+    "initiative_form_saving": "저장 중...",
+    "initiative_form_saved_title": "이니셔티브가 업데이트되었습니다",
+    "initiative_form_saved_description": "변경 사항이 저장되었습니다.",
+    "initiative_form_error_depth": "이니셔티브는 최대 5단계까지만 중첩할 수 있습니다.",
+    "initiative_form_error_name_taken": "이 워크스페이스에 같은 이름의 이니셔티브가 이미 있습니다.",
+    "initiative_form_error_cycle": "이니셔티브를 자신의 하위 이니셔티브 아래로 옮길 수 없습니다.",
+    "initiative_detail_edit": "편집",
+    "initiative_detail_delete": "이니셔티브 삭제",
+    "initiative_detail_delete_title": "이 이니셔티브를 삭제할까요?",
+    "initiative_detail_delete_description": "“{name}” 및 상태 업데이트가 영구적으로 삭제됩니다. 연결된 프로젝트에는 영향이 없습니다.",
+    "initiative_detail_delete_has_children": "먼저 하위 이니셔티브를 옮기거나 삭제하세요.",
+    "initiative_detail_deleted_title": "이니셔티브가 삭제되었습니다",
+    "initiative_detail_target": "목표: {date}",
+    "initiative_detail_no_target": "목표일 없음",
+    "initiative_detail_parent": "상위",
+    "initiative_detail_manage_projects": "관리",
+    "initiative_detail_link_projects": "프로젝트 연결",
+    "initiative_detail_add_sub_initiative": "하위 이니셔티브 추가",
+    "initiative_detail_no_sub_initiatives": "아직 하위 이니셔티브가 없습니다."
   },
   "pagesProjects": {
     "metaTitle": "프로젝트 | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, other {이슈}}",
     "sprintLabel": "{count, plural, other {스프린트}}",
     "dialogDescription": "프로젝트는 현재 조직을 상속하며 선택적으로 팀스페이스에 속할 수 있습니다.",
-    "closeDialog": "대화 상자 닫기",
     "projectName": "프로젝트 이름",
     "projectNamePlaceholder": "내 멋진 프로젝트",
     "projectKey": "프로젝트 키",
@@ -5062,6 +5178,10 @@
       "body": "인증 링크를 보내드렸습니다. 링크를 클릭하여 이메일 주소를 확인하고 계속하세요. 링크는 24시간 후에 만료됩니다.",
       "didntGet": "이메일을 받지 못하셨나요? 스팸 폴더를 확인하거나 다시 보내세요.",
       "backToSignIn": "로그인으로 돌아가기"
+    },
+    "signOut": {
+      "title": "로그아웃하는 중",
+      "description": "잠시 후 로그인 페이지로 이동합니다."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Sign in",
           "createWorkspace": "Create workspace"
         },
-        "copyright": "© {year} Orrery. 모든 권리 보유.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear, and Plane are trademarks of their respective owners."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Atlassian 이메일 + API 토큰으로 연결하세요. 스프린트와 첨부 파일은 아직 지원되지 않습니다."
+          "description": "연결된 Jira 사이트 또는 Atlassian 이메일과 API 토큰을 사용합니다. 이슈 유형, 댓글, 스프린트, 첨부 파일을 가져옵니다."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "프로젝트 선택",
       "noProjectsAvailable": "가져오기를 실행하기 전에 프로젝트를 생성하세요.",
       "noPreviewRows": "이 소스에는 가져올 수 있는 레코드가 없습니다.",
-      "networkError": "네트워크 오류입니다. 다시 시도해 주세요."
+      "networkError": "네트워크 오류입니다. 다시 시도해 주세요.",
+      "jiraUseConnection": "연결된 Jira 사이트 사용 ({site})",
+      "jiraUseConnectionHint": "설정 → 통합에서 연결한 Jira 계정으로 가져옵니다. API 토큰이 필요 없습니다.",
+      "errors": {
+        "invalid_request": "가져오기 요청이 불완전합니다. 페이지를 새로 고친 후 다시 시도하세요.",
+        "forbidden": "이 워크스페이스나 프로젝트로 가져올 권한이 없습니다.",
+        "project_not_found": "대상 프로젝트가 더 이상 존재하지 않습니다.",
+        "unknown_source": "지원되지 않는 가져오기 소스입니다.",
+        "jira_not_connected": "Jira가 연결되어 있지 않습니다. 통합 설정에서 연결하거나 API 토큰을 사용하세요.",
+        "jira_connection_invalid": "Jira 연결이 불완전합니다. 통합 설정에서 Jira를 다시 연결하세요.",
+        "jira_session_expired": "Jira 세션이 만료되었습니다. 통합 설정에서 Jira를 다시 연결하세요.",
+        "jira_settings_permission": "연결된 Jira 사이트를 통한 가져오기는 워크스페이스 관리자만 할 수 있습니다.",
+        "jira_credentials_missing": "Atlassian 사이트, 이메일, API 토큰을 입력하세요.",
+        "jira_auth_failed": "Jira가 자격 증명을 거부했습니다. 이메일과 API 토큰을 확인하거나 Jira를 다시 연결하세요.",
+        "jira_forbidden": "이 Jira 계정은 해당 프로젝트를 볼 수 없습니다.",
+        "jira_site_not_found": "해당 Jira 사이트를 찾을 수 없습니다. 주소를 확인하세요.",
+        "jira_query_invalid": "Jira가 검색을 거부했습니다. JQL 쿼리를 확인하세요.",
+        "jira_rate_limited": "Jira가 요청을 제한하고 있습니다. 몇 분 후에 다시 시도하세요.",
+        "jira_unavailable": "지금은 Jira를 사용할 수 없습니다. 나중에 다시 시도하세요.",
+        "jira_too_many_issues": "20,000개가 넘는 이슈가 일치합니다. JQL 쿼리 범위를 좁히세요.",
+        "source_request_failed": "소스가 요청을 거부했습니다. 자격 증명을 확인한 후 다시 시도하세요."
+      }
     },
     "members": {
       "kicker": "액세스",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "{count}시간 전 편집됨",
     "editedDaysAgo": "{count}일 전 편집됨",
     "keyboardShortcuts": "키보드 단축키",
-    "keyboardShortcutsDescription": "이 단축키로 taskNebula를 더 빠르게 사용하세요."
+    "keyboardShortcutsDescription": "이 단축키로 Orrery를 더 빠르게 사용하세요."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "전송 중…",
         "edited": "편집됨",
         "delete": "삭제",
-        "messageDeleted": "메시지가 삭제되었습니다"
+        "messageDeleted": "메시지가 삭제되었습니다",
+        "edit": "편집",
+        "editLabel": "메시지 편집",
+        "editHint": "Enter로 저장 · Esc로 취소",
+        "save": "저장",
+        "editFailed": "메시지를 편집하지 못했습니다",
+        "actions": "메시지 작업",
+        "react": "{emoji}(으)로 반응"
       },
       "moderation": {
         "deletedCleared": "삭제된 메시지가 정리되었습니다",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter로 전송 · Shift+Enter로 줄바꿈 · @로 멘션",
+      "newMessages": "{count, plural, other {새 메시지 #개}}",
+      "typing": {
+        "someone": "누군가",
+        "one": "{name}님이 입력 중…",
+        "two": "{first}님과 {second}님이 입력 중…",
+        "many": "여러 사람이 입력 중…"
+      },
+      "mentions": {
+        "listLabel": "팀원 멘션",
+        "noMatches": "일치하는 팀원이 없습니다"
+      },
+      "day": {
+        "today": "오늘",
+        "yesterday": "어제"
+      },
+      "notify": {
+        "newMessageIn": "{place}에 새 메시지",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, other {첨부 파일 #개를 보냈습니다}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "이슈를 업데이트할 수 없습니다"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "조직을 만드세요",
+    "description": "조직에는 프로젝트, 이슈, 팀이 담깁니다. 조직을 만들어 시작하세요. 소유자가 되어 팀원을 초대할 수 있습니다.",
+    "create_button": "조직 만들기",
+    "invite_hint": "기존 팀에 합류하시나요? 팀 관리자에게 초대를 요청하세요."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "이 이슈가 더 이상 없거나 접근 권한이 없습니다",
+    "workflowNotFound": "이 프로젝트에는 상태 변경용 워크플로가 없습니다",
+    "statusInvalid": "해당 상태는 이 프로젝트 워크플로에 속하지 않습니다",
+    "notAllowed": "프로젝트 워크플로에서 이 상태 변경을 허용하지 않습니다",
+    "actorForbidden": "이 상태 변경을 수행할 권한이 없습니다",
+    "approvalRequired": "이 상태 변경은 적용 전에 승인이 필요합니다",
+    "policyInvalid": "이 워크플로 전환이 잘못 구성되었습니다. 관리자에게 수정을 요청하세요.",
+    "policyUnsupported": "이 전환은 아직 적용할 수 없는 규칙을 사용합니다",
+    "relationshipInvalid": "선택한 담당자 또는 스프린트가 이 프로젝트에 속하지 않습니다",
+    "conflict": "그 사이에 이슈가 변경되었습니다. 새로고침 후 다시 시도하세요."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "프로젝트 도우미",
+    "openButton": "Orrey에게 묻기",
+    "openFullPage": "전체 페이지로 열기",
+    "emptyState": "프로젝트 개요를 요청하거나, 만들거나 변경할 이슈를 알려 주세요.",
+    "placeholder": "Orrey에게 메시지…",
+    "send": "보내기",
+    "thinking": "생각 중…",
+    "errorGeneric": "문제가 발생했습니다. 다시 시도해 주세요.",
+    "rateLimited": "메시지를 너무 빨리 보내고 있습니다. 잠시 후 다시 시도해 주세요.",
+    "budgetExhausted": "이 워크스페이스의 AI 예산이 현재 소진되었습니다. 계속 대화하려면 내 키를 추가하세요.",
+    "newChat": "새 채팅",
+    "conversations": "채팅",
+    "noConversations": "아직 채팅이 없습니다.",
+    "untitledChat": "제목 없는 채팅",
+    "suggestionOverview": "모든 프로젝트 개요를 알려줘",
+    "suggestionMine": "나에게 할당된 건 뭐야?",
+    "suggestionUnassigned": "할당되지 않은 이슈는?",
+    "freeRemaining": "남은 무료 메시지: {remaining}/{limit}",
+    "freeResets": "초기화: {time}",
+    "freeLimitTitle": "무료 메시지를 모두 사용했습니다",
+    "freeLimitBody": "내 AI 키를 추가하면 제한 없이 대화할 수 있습니다. 또는 무료 메시지가 초기화될 때까지 기다리세요.",
+    "noKeyTitle": "Orrey가 아직 AI 제공업체에 연결되지 않았습니다",
+    "noKeyBody": "대화를 시작하려면 내 AI 키를 추가하세요.",
+    "addKey": "키 추가",
+    "usingOwnKey": "내 {provider} 키 사용 중",
+    "usingWorkspaceKey": "워크스페이스의 {provider} 키 사용 중",
+    "providerError": "AI 제공업체에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    "providerAuthError": "AI 제공업체가 키를 거부했습니다. 모델 및 키에서 확인하세요.",
+    "providerBusy": "AI 제공업체가 현재 혼잡합니다. 잠시 후 다시 시도해 주세요.",
+    "settingsButton": "모델 및 키",
+    "settingsTitle": "모델 및 API 키",
+    "settingsDescription": "내 키를 사용하면 제한 없이 대화할 수 있습니다. 키는 암호화되어 저장되며 저장 후에는 다시 표시되지 않습니다.",
+    "provider": "제공업체",
+    "model": "모델",
+    "modelHint": "추천 항목을 고르거나 내 키로 사용할 수 있는 모델을 입력하세요.",
+    "apiKey": "API 키",
+    "apiKeyKeepHint": "저장된 키({preview})를 유지하려면 비워 두세요.",
+    "getKey": "키 발급받기",
+    "save": "저장",
+    "removeKey": "내 키 삭제",
+    "saved": "Orrey 설정이 저장되었습니다",
+    "removed": "키가 삭제되었습니다",
+    "saveFailed": "저장하지 못했습니다. 다시 시도해 주세요.",
+    "keyRequired": "이 제공업체의 API 키를 입력하세요.",
+    "actionCreate": "이슈 만들기",
+    "actionUpdate": "이슈 업데이트",
+    "actionAssign": "이슈 할당",
+    "actionTransition": "상태 변경",
+    "actionComment": "댓글 추가",
+    "confirm": "확인",
+    "cancel": "취소",
+    "actionDone": "완료",
+    "actionDoneKey": "완료 · {key}",
+    "actionCancelled": "취소됨",
+    "actionFailed": "이 변경을 완료하지 못했습니다",
+    "fieldProject": "프로젝트",
+    "fieldTitle": "제목",
+    "fieldPriority": "우선순위",
+    "fieldAssignee": "담당자",
+    "fieldStatus": "상태",
+    "fieldIssue": "이슈",
+    "fieldComment": "댓글",
+    "fieldDescription": "설명",
+    "unassigned": "미할당",
+    "notAllowedForRole": "이 요청의 일부는 내 역할로는 허용되지 않습니다.",
+    "priority": {
+      "critical": "긴급",
+      "high": "높음",
+      "medium": "보통",
+      "low": "낮음",
+      "none": "없음"
+    }
   }
 }

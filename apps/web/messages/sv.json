@@ -44,7 +44,10 @@
     "audit_logs": "Granskningsloggar",
     "system": "System",
     "updates": "Uppdateringar",
-    "ai_transparency": "AI-transparens"
+    "ai_transparency": "AI-transparens",
+    "all_projects": "Alla projekt",
+    "initiatives": "Initiativ",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Skapa ärende",
@@ -410,6 +413,9 @@
       "openInNewTab": "Öppna i ny flik",
       "more": "Fler åtgärder",
       "duplicate": "Duplicera",
+      "duplicateTitle": "{title} (kopia)",
+      "duplicated": "Skapade {key}",
+      "duplicateFailed": "Det gick inte att duplicera ärendet",
       "archive": "Arkivera",
       "delete": "Ta bort",
       "deleteConfirm": "Ta bort det här ärendet? Detta kan inte ångras.",
@@ -463,7 +469,7 @@
   },
   "adminUpdates": {
     "title": "Uppdateringar",
-    "description": "Följ plattformsversionen och hämta nya TaskNebula-versioner.",
+    "description": "Följ plattformsversionen och hämta nya Orrery-versioner.",
     "statusUpdateAvailable": "Uppdatering tillgänglig",
     "statusUpToDate": "Uppdaterad",
     "statusUnknown": "Inte kontrollerad ännu",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Visa Docker-tagg",
     "published": "Publicerad {date}",
     "lastChecked": "Senast kontrollerad {time}",
-    "checksDisabledHint": "Uppdateringskontroller är avstängda. Ange TASKNEBULA_ENABLE_UPDATE_CHECK=true för att se nya versioner här.",
+    "checksDisabledHint": "Uppdateringskontroller är avstängda. Ange ORRERY_ENABLE_UPDATE_CHECK=true för att se nya versioner här.",
     "notCheckedHint": "Ingen versionsinformation ännu. Kör en kontroll för att jämföra med den senaste publicerade versionen.",
     "releaseNotes": "Versionsinformation",
     "viewRelease": "Visa versionen på GitHub",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Ta bort flagga",
     "copyMarkdown": "Kopiera som Markdown",
     "copied": "Kopierat till urklipp",
-    "comingSoon": "Kommer snart",
-    "flagFailed": "Det gick inte att uppdatera flaggan"
+    "comingSoon": "Kommer snart"
   },
   "issueHeaderExtra": {
     "flagged": "Flaggad",
@@ -713,7 +718,10 @@
         "voiceRoom": "Röstrum"
       },
       "live": "live",
-      "offline": "offline"
+      "offline": "offline",
+      "callControls": "Samtalskontroller",
+      "openCall": "Öppna {room}",
+      "muteShortcut": "{shortcut} för att stänga av eller slå på ljudet"
     }
   },
   "dashboardExtra": {
@@ -994,7 +1002,9 @@
           "title": "Inga omnämnanden ännu",
           "hint": "När teammedlemmar @nämner eller kommenterar dig visas de här."
         }
-      }
+      },
+      "mute_sounds": "Stäng av aviseringsljud",
+      "unmute_sounds": "Slå på aviseringsljud"
     },
     "filter": {
       "search_placeholder": "Sök aviseringar…",
@@ -1102,6 +1112,16 @@
         "snooze_title": "Snoozad",
         "snooze_description": "Snooza till imorgon (backend-stub)."
       }
+    },
+    "realtime": {
+      "someone": "Någon",
+      "mentionTitle": "{name} nämnde dig",
+      "mentionTitleIn": "{name} nämnde dig i {place}",
+      "mentionFallbackBody": "Öppna konversationen för att svara.",
+      "open": "Öppna",
+      "callStartedTitle": "{name} startade ett samtal i {place}",
+      "callStartedBody": "{project} · Gå med för att prata live.",
+      "joinCall": "Gå med"
     }
   },
   "uiCommon": {
@@ -1310,6 +1330,8 @@
     },
     "bulk": {
       "selected_count": "{count} markerade",
+      "select_issue": "Markera {key}",
+      "clear_selection": "Rensa markering",
       "update": "Uppdatera",
       "change_status": "Ändra status",
       "change_priority": "Ändra prioritet",
@@ -1529,7 +1551,9 @@
     "log_work": "Logga arbete",
     "add_log_work": "+ Logga arbete",
     "no_work_logged": "Inget arbete loggat ännu.",
-    "anon_user_name": "Du"
+    "anon_user_name": "Du",
+    "status_transition_not_allowed": "Projektets arbetsflöde tillåter inte att gå till den här statusen från den nuvarande",
+    "status_transition_not_allowed_short": "Inte tillåtet"
   },
   "kanban": {
     "loadFailed": "Det gick inte att läsa in ärenden",
@@ -1570,7 +1594,8 @@
       "emptyTitle": "Inga ärenden här ännu",
       "emptyBody": "Släpp arbete i <strong>{name}</strong> eller skapa ett.",
       "newIssue": "Nytt ärende",
-      "generateWithAi": "Generera med AI"
+      "generateWithAi": "Generera med AI",
+      "dropNotAllowed": "Inte tillåtet av arbetsflödet"
     },
     "card": {
       "urgentPriority": "Brådskande prioritet",
@@ -1616,6 +1641,10 @@
     "org_created_title": "Organisation skapad",
     "org_created_description": "{name} har skapats.",
     "org_create_error_title": "Det gick inte att skapa organisationen",
+    "org_create_error_description": "Något gick fel. Försök igen.",
+    "org_slug_taken": "Den URL-sluggen används redan. Prova en annan.",
+    "org_create_limit": "Du har nått det högsta antalet organisationer du kan äga.",
+    "org_create_disabled": "Att skapa organisationer är avstängt på den här servern. Be en administratör om en inbjudan.",
     "org_switch_aria": "Byt organisation",
     "org_select": "Välj organisation",
     "org_none": "Inga organisationer",
@@ -1866,6 +1895,11 @@
       "coming_soon": "Kommer snart",
       "connect": "Anslut",
       "connect_jira": "Anslut Jira",
+      "connect_slack": "Anslut Slack",
+      "slack_workspace": "Arbetsyta: {label}",
+      "slack_disconnect_confirm": "Koppla från Slack från den här arbetsytan?",
+      "slack_not_configured": "Inte konfigurerat på den här servern. En plattformsadministratör kan lägga till Slack-uppgifter under Admin → Integrationer.",
+      "jira_not_configured": "Inte konfigurerat på den här servern. En plattformsadministratör kan lägga till Jira-uppgifter under Admin → Integrationer.",
       "connect_github": "Anslut GitHub",
       "connect_sentry": "Anslut Sentry",
       "disconnect": "Koppla från",
@@ -1994,7 +2028,7 @@
       "updated_toast_desc": "Webhook-inställningarna sparades.",
       "created_toast_desc": "Webhook skapad.",
       "save_failed_title": "Sparandet misslyckades",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2160,7 +2194,27 @@
       "quiet_hours_note": "Under dessa timmar skickar vi inga mejl. Stödjer intervall över natten som 22:00–08:00.",
       "working": "Arbetar…",
       "save_changes": "Spara ändringar",
-      "skeleton_loading": "Läser in aviseringsinställningar..."
+      "skeleton_loading": "Läser in aviseringsinställningar...",
+      "alerts_heading": "Ljud- och skrivbordsaviseringar",
+      "alerts_desc": "De här inställningarna gäller bara den här webbläsaren och sparas direkt.",
+      "alerts_sound_title": "Aviseringsljud",
+      "alerts_sound_desc": "Spela upp en signal när någon nämner dig.",
+      "alerts_test_sound": "Testa ljud",
+      "alerts_chat_title": "Ljud för chattmeddelanden",
+      "alerts_chat_desc": "Spela upp en mjuk ton för nya meddelanden i den öppna projektchatten.",
+      "alerts_volume_title": "Volym",
+      "alerts_volume_desc": "{percent} %",
+      "alerts_desktop_title": "Skrivbordsaviseringar",
+      "alerts_desktop_desc": "Visa systemaviseringar medan Orrery körs i bakgrunden.",
+      "alerts_desktop_denied": "Aviseringar är blockerade för den här webbplatsen. Tillåt dem i webbläsarens webbplatsinställningar och försök igen.",
+      "alerts_desktop_unsupported": "Den här webbläsaren stöder inte skrivbordsaviseringar.",
+      "alerts_desktop_test_title": "Skrivbordsaviseringar är på",
+      "alerts_desktop_test_body": "Du ser omnämnanden här medan Orrery körs i bakgrunden.",
+      "alerts_call_title": "Aviseringar om inkommande samtal",
+      "alerts_call_desc": "Ring och visa en inbjudan att gå med när en kollega startar ett samtal i ett rum du har åtkomst till.",
+      "alerts_call_sounds_title": "Ljud när någon går med eller lämnar",
+      "alerts_call_sounds_desc": "Spela upp en mjuk ton när någon går med i eller lämnar ditt samtal.",
+      "alerts_test_call_sound": "Testa samtalsljud"
     },
     "appearance": {
       "load_failed": "Det gick inte att läsa in utseendeinställningarna",
@@ -2176,10 +2230,6 @@
       "mode_dark": "Mörkt",
       "mode_system": "System",
       "palette_kicker": "Palett",
-      "color_theme_heading": "Färgtema",
-      "color_theme_desc": "Primär nyans som används för interaktiva accenter och varumärkesaccenter.",
-      "accent_label": "Accent",
-      "color_theme_sr": "Val av färgtema",
       "appearance_kicker": "Utseende",
       "visual_style_heading": "Visuell stil",
       "visual_style_desc": "Övergripande ytbehandling i hela arbetsytan.",
@@ -2201,13 +2251,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Kompakt geometriskt typsnitt från tidigare versioner.",
       "font_sample": "Aa",
-      "theme_default": "Blå",
-      "theme_ocean": "Turkos",
-      "theme_forest": "Grön",
-      "theme_sunset": "Orange",
-      "theme_purple": "Lila",
-      "theme_rose": "Rosa",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Temaanpassning",
+      "themes_desc": "Välj ett tema för ljust läge och ett för mörkt läge. Ditt färgläge avgör vilket som visas.",
+      "light_themes_heading": "Ljusa teman",
+      "dark_themes_heading": "Mörka teman",
+      "themes_on_screen": "Visas nu",
+      "switch_to_light": "Byt till ljust läge",
+      "switch_to_dark": "Byt till mörkt läge",
+      "style_modern_desc": "Ogenomskinliga, skiktade ytor med mjuk djup.",
+      "style_glass_desc": "Genomskinliga, suddiga ytor över omgivande ljus.",
+      "style_minimal_desc": "Platta ytor med snävare hörn.",
+      "animations_desc": "Rörelse i gränssnittet och mjuka temabyten.",
+      "gradients_desc": "Mjuk omgivande färg bakom arbetsytan.",
+      "theme_name_orrery_light": "Orrery ljust",
+      "theme_name_porcelain": "Porslin",
+      "theme_name_linen": "Linne",
+      "theme_name_sage": "Salvia",
+      "theme_name_lavender": "Lavendel",
+      "theme_name_blush": "Rodnad",
+      "theme_name_glacier": "Glaciär",
+      "theme_name_dune": "Dyn",
+      "theme_name_slate": "Skiffer",
+      "theme_name_plum": "Plommon",
+      "theme_name_orrery_dark": "Orrery mörkt",
+      "theme_name_midnight": "Midnatt",
+      "theme_name_obsidian": "Obsidian",
+      "theme_name_carbon": "Kol",
+      "theme_name_ember": "Glöd",
+      "theme_name_fjord": "Fjord",
+      "theme_name_evergreen": "Vintergrön",
+      "theme_name_nebula": "Nebulosa",
+      "theme_name_merlot": "Merlot",
+      "theme_name_abyss": "Avgrund"
     },
     "orgComms": {
       "toggle_enabled_label": "Aktivera modul",
@@ -2284,6 +2360,8 @@
       "intro": "Välj en leverantör, så fyller vi automatiskt i en lämplig modell. Klistra in din API-nyckel (eller lämna tomt för att använda plattformens standard). Ett klick — klart. Du kan finjustera nedan.",
       "provider_label": "Leverantör",
       "provider_native": "Orrery inbyggd (ingen LLM)",
+      "provider_gemini": "Google Gemini (gratis)",
+      "gemini_catalog": "Gemini-modeller",
       "model_label": "Modell",
       "manage_profiles": "Hantera sparade profiler",
       "select_model": "Välj en modell",
@@ -2411,6 +2489,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Leverantör",
       "provider_native": "Orrery inbyggd",
+      "provider_gemini": "Google Gemini (gratis)",
       "provider_custom": "Anpassad adapter",
       "quick_picks": "Snabbval för aktuell modell",
       "custom_model_id": "Anpassat modell-ID",
@@ -2792,6 +2871,10 @@
         "selectPage": "Välj en sida i sidofältet för att komma igång.",
         "noPages": "Inga sidor ännu i det här utrymmet.",
         "readOnly": "Skrivskyddat utrymme"
+      },
+      "accessDenied": {
+        "title": "Du har inte åtkomst till den här arbetsytans dokument",
+        "description": "Be en administratör för arbetsytan att lägga till dig, eller byt till en arbetsyta som du tillhör."
       }
     },
     "editor": {
@@ -3348,7 +3431,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Inga mallar ännu",
+    "no_templates_yet_hint": "Skapa en mall för att återanvända arbetsobjekt, projekt och sidor.",
+    "no_templates_yet_hint_member": "Be en administratör för arbetsytan att lägga till mallar."
   },
   "projectConfig": {
     "loading": "Läser in…",
@@ -3866,7 +3952,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3924,7 +4010,7 @@
         "jira": "Atlassian 3LO-app för att synkronisera ärenden och projekt.",
         "github": "GitHub OAuth-app för inloggning och synkronisering av repo / ärenden / pull requests.",
         "google": "Google OAuth-klient för inloggning och arbetsyteintegrationer.",
-        "sentry": "OAuth-app för att synkronisera Sentry-ärenden med TaskNebula-arbetsobjekt."
+        "sentry": "OAuth-app för att synkronisera Sentry-ärenden med Orrery-arbetsobjekt."
       }
     },
     "platformAi": {
@@ -3945,7 +4031,8 @@
       "updated": "Uppdaterad {date}",
       "hint": {
         "openai": "Används när en arbetsyta inte har angett sin egen OpenAI-nyckel. Börjar med sk-…",
-        "anthropic": "Används när en arbetsyta inte har angett sin egen Anthropic-nyckel. Börjar med sk-ant-…"
+        "anthropic": "Används när en arbetsyta inte har angett sin egen Anthropic-nyckel. Börjar med sk-ant-…",
+        "gemini": "Gratis nyckel från Google AI Studio som används av alla arbetsytor utan egen nyckel. Börjar med AIza…"
       },
       "saveFailedDescription": "Det gick inte att spara autentiseringsuppgiften. Försök igen.",
       "removeFailedDescription": "Det gick inte att ta bort autentiseringsuppgiften. Försök igen.",
@@ -3996,7 +4083,7 @@
         "testSent": "Testmejl skickat",
         "testSentDescription": "Levererat till {recipient} via {source}-konfiguration.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Värd",
         "port": "Port",
         "username": "Användarnamn",
@@ -4053,8 +4140,8 @@
         "s3SecretKey": "S3-hemlig nyckel",
         "s3SecretKeyStored": "S3-hemlig nyckel (lagrad: {preview})",
         "s3SecretPlaceholder": "S3-hemlighet",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Anpassad S3-slutpunkt",
@@ -4344,7 +4431,7 @@
     },
     "disclosure": {
       "title": "Du är på väg att interagera med AI",
-      "description": "Vissa TaskNebula-funktioner använder AI-modeller från tredje part för att generera text, förslag och sammanfattningar. Läs vad det innebär för dig innan du fortsätter.",
+      "description": "Vissa Orrery-funktioner använder AI-modeller från tredje part för att generera text, förslag och sammanfattningar. Läs vad det innebär för dig innan du fortsätter.",
       "whatRunsTitle": "Vad som körs i din arbetsyta",
       "rightsTitle": "Vad du kan förvänta dig",
       "rightLabelled": "I Orrery bär stödd användarvänd AI-genererad utdata etiketten <label>Genererad med AI</label>.",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Anonym",
     "initiative_detail_blockers_label": "Hinder:",
     "initiative_detail_next_label": "Nästa:",
-    "initiative_detail_error_load": "Det gick inte att läsa in initiativet."
+    "initiative_detail_error_load": "Det gick inte att läsa in initiativet.",
+    "initiative_form_edit_title": "Redigera initiativ",
+    "initiative_form_dialog_description": "Samla relaterade projekt i ett arbetsspår. Framstegen summeras från varje länkat projekt.",
+    "initiative_form_target_date": "Måldatum",
+    "initiative_form_parent": "Överordnat initiativ",
+    "initiative_form_parent_none": "Inget (översta nivån)",
+    "initiative_form_parent_hint": "Placera initiativet under ett annat, upp till 5 nivåer djupt.",
+    "initiative_form_projects": "Projekt",
+    "initiative_form_projects_hint": "Framstegen beräknas från ärendena i dessa projekt.",
+    "initiative_form_projects_empty": "Den här arbetsytan har inga projekt ännu.",
+    "initiative_form_projects_create": "Skapa ett projekt",
+    "initiative_form_save": "Spara ändringar",
+    "initiative_form_saving": "Sparar...",
+    "initiative_form_saved_title": "Initiativet har uppdaterats",
+    "initiative_form_saved_description": "Dina ändringar har sparats.",
+    "initiative_form_error_depth": "Initiativ kan nästlas högst 5 nivåer djupt.",
+    "initiative_form_error_name_taken": "Det finns redan ett initiativ med det här namnet i arbetsytan.",
+    "initiative_form_error_cycle": "Ett initiativ kan inte flyttas under ett av sina egna underinitiativ.",
+    "initiative_detail_edit": "Redigera",
+    "initiative_detail_delete": "Ta bort initiativ",
+    "initiative_detail_delete_title": "Ta bort det här initiativet?",
+    "initiative_detail_delete_description": "”{name}” och dess statusuppdateringar tas bort permanent. Länkade projekt påverkas inte.",
+    "initiative_detail_delete_has_children": "Flytta eller ta bort dess underinitiativ först.",
+    "initiative_detail_deleted_title": "Initiativet har tagits bort",
+    "initiative_detail_target": "Mål: {date}",
+    "initiative_detail_no_target": "Inget måldatum",
+    "initiative_detail_parent": "Del av",
+    "initiative_detail_manage_projects": "Hantera",
+    "initiative_detail_link_projects": "Länka projekt",
+    "initiative_detail_add_sub_initiative": "Lägg till underinitiativ",
+    "initiative_detail_no_sub_initiatives": "Inga underinitiativ ännu."
   },
   "pagesProjects": {
     "metaTitle": "Projekt | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {ärende} other {ärenden}}",
     "sprintLabel": "{count, plural, one {sprint} other {sprintar}}",
     "dialogDescription": "Projekt ärver den aktuella organisationen och kan valfritt ligga i ett teamutrymme.",
-    "closeDialog": "Stäng dialogruta",
     "projectName": "Projektnamn",
     "projectNamePlaceholder": "Mitt fantastiska projekt",
     "projectKey": "Projektnyckel",
@@ -4770,7 +4886,7 @@
     },
     "apiDocs": {
       "title": "API-referens",
-      "description": "OpenAPI 3.1-dokumentation för TaskNebulas HTTP-API. Specifikationskälla: <link>/openapi.json</link>",
+      "description": "OpenAPI 3.1-dokumentation för Orrerys HTTP-API. Specifikationskälla: <link>/openapi.json</link>",
       "loading": "Läser in API-referens…"
     }
   },
@@ -5062,6 +5178,10 @@
       "body": "Vi har skickat dig en verifieringslänk. Klicka på den för att bekräfta din e-postadress och fortsätta. Länken går ut om 24 timmar.",
       "didntGet": "Fick du inte mejlet? Kontrollera din skräppostmapp eller skicka igen.",
       "backToSignIn": "Tillbaka till inloggning"
+    },
+    "signOut": {
+      "title": "Loggar ut dig",
+      "description": "Du skickas till inloggningssidan om ett ögonblick."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Logga in",
           "createWorkspace": "Skapa workspace"
         },
-        "copyright": "© {year} Orrery. Alla rättigheter förbehållna.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear och Plane är varumärken som tillhör sina respektive ägare."
       },
       "finalCta": {
@@ -5769,7 +5889,7 @@
     },
     "stepStart": "Start",
     "setupImportRedirecting": "Omdirigerar för att logga in, alltså{source}importera…",
-    "setupProductName": "TaskNebula-inställning",
+    "setupProductName": "Orrery-inställning",
     "setupProductSubtitle": "Första start på arbetsytan",
     "setupInstanceEmpty": "Tom instans",
     "setupKicker": "Första löpningen",
@@ -5809,7 +5929,7 @@
       },
       "plane": {
         "label": "Plane",
-        "description": "Börja från en Plane CSV-export och mappa kolumner till TaskNebula-fält.",
+        "description": "Börja från en Plane CSV-export och mappa kolumner till Orrery-fält.",
         "nextStep": "Plane hanteras idag via CSV-importören. Exportera problem från Plane, ladda upp CSV och kartlägg sedan fält innan du kör importen."
       },
       "csv": {
@@ -5851,7 +5971,7 @@
       "loading": "Läser in...",
       "preview": "Förhandsvisning",
       "columnMapping": "Kolumnmappning",
-      "columnMappingHint": "Välj den CSV-kolumn som ligger bakom varje TaskNebula-fält. Lämna tomt för att hoppa över.",
+      "columnMappingHint": "Välj den CSV-kolumn som ligger bakom varje Orrery-fält. Lämna tomt för att hoppa över.",
       "none": "— ingen —",
       "previewCount": "Förhandsvisning ({shown} av {total})",
       "runImport": "Kör import",
@@ -5866,7 +5986,7 @@
       "source": {
         "csv": {
           "label": "CSV-fil",
-          "description": "Ladda upp en CSV-fil exporterad från valfritt verktyg. Mappa kolumner till TaskNebula-fält."
+          "description": "Ladda upp en CSV-fil exporterad från valfritt verktyg. Mappa kolumner till Orrery-fält."
         },
         "linear": {
           "label": "Linear",
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Anslut med en Atlassian-e-post + API-token. Sprintar och bifogade filer stöds inte ännu."
+          "description": "Använder din anslutna Jira-webbplats, eller en Atlassian-e-post + API-token. Importerar ärendetyper, kommentarer, sprintar och bilagor."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Välj ett projekt",
       "noProjectsAvailable": "Skapa ett projekt innan du kör en import.",
       "noPreviewRows": "Inga importerbara poster hittades i den här källan.",
-      "networkError": "Nätverksfel. Försök igen."
+      "networkError": "Nätverksfel. Försök igen.",
+      "jiraUseConnection": "Använd den anslutna Jira-webbplatsen ({site})",
+      "jiraUseConnectionHint": "Importerar med Jira-kontot som är anslutet under Inställningar → Integrationer. Ingen API-token behövs.",
+      "errors": {
+        "invalid_request": "Importbegäran var ofullständig. Ladda om sidan och försök igen.",
+        "forbidden": "Du har inte behörighet att importera till den här arbetsytan eller projektet.",
+        "project_not_found": "Målprojektet finns inte längre.",
+        "unknown_source": "Den här importkällan stöds inte.",
+        "jira_not_connected": "Jira är inte ansluten. Anslut den i integrationsinställningarna eller använd en API-token.",
+        "jira_connection_invalid": "Jira-anslutningen är ofullständig. Anslut Jira igen i integrationsinställningarna.",
+        "jira_session_expired": "Jira-sessionen har gått ut. Anslut Jira igen i integrationsinställningarna.",
+        "jira_settings_permission": "Endast administratörer för arbetsytan kan importera via den anslutna Jira-webbplatsen.",
+        "jira_credentials_missing": "Ange Atlassian-webbplats, e-post och API-token.",
+        "jira_auth_failed": "Jira avvisade inloggningsuppgifterna. Kontrollera e-post och API-token, eller anslut Jira igen.",
+        "jira_forbidden": "Jira-kontot kan inte se de här projekten.",
+        "jira_site_not_found": "Jira-webbplatsen hittades inte. Kontrollera adressen.",
+        "jira_query_invalid": "Jira avvisade sökningen. Kontrollera JQL-frågan.",
+        "jira_rate_limited": "Jira begränsar förfrågningar. Försök igen om några minuter.",
+        "jira_unavailable": "Jira är inte tillgänglig just nu. Försök igen senare.",
+        "jira_too_many_issues": "Fler än 20 000 ärenden matchar. Begränsa JQL-frågan.",
+        "source_request_failed": "Källan avvisade begäran. Kontrollera inloggningsuppgifterna och försök igen."
+      }
     },
     "members": {
       "kicker": "Åtkomst",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "redigerad för {count} tim sedan",
     "editedDaysAgo": "redigerad för {count} d sedan",
     "keyboardShortcuts": "Kortkommandon",
-    "keyboardShortcutsDescription": "Rör dig snabbare i taskNebula med dessa kortkommandon."
+    "keyboardShortcutsDescription": "Rör dig snabbare i Orrery med dessa kortkommandon."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Skickar…",
         "edited": "redigerad",
         "delete": "Ta bort",
-        "messageDeleted": "Meddelande borttaget"
+        "messageDeleted": "Meddelande borttaget",
+        "edit": "Redigera",
+        "editLabel": "Redigera meddelande",
+        "editHint": "Enter sparar · Esc avbryter",
+        "save": "Spara",
+        "editFailed": "Det gick inte att redigera meddelandet",
+        "actions": "Meddelandeåtgärder",
+        "react": "Reagera med {emoji}"
       },
       "moderation": {
         "deletedCleared": "Borttagna meddelanden rensade",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter skickar · Skift+Enter ger ny rad · @ för att nämna",
+      "newMessages": "{count, plural, one {# nytt meddelande} other {# nya meddelanden}}",
+      "typing": {
+        "someone": "Någon",
+        "one": "{name} skriver…",
+        "two": "{first} och {second} skriver…",
+        "many": "Flera personer skriver…"
+      },
+      "mentions": {
+        "listLabel": "Nämn en kollega",
+        "noMatches": "Inga matchande kollegor"
+      },
+      "day": {
+        "today": "I dag",
+        "yesterday": "I går"
+      },
+      "notify": {
+        "newMessageIn": "Nytt meddelande i {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {Skickade en bilaga} other {Skickade # bilagor}}"
       }
     }
   },
@@ -6737,7 +6906,7 @@
     "back": "Tillbaka till Orrery",
     "disclosureBadge": "AI-transparensinformation",
     "title": "AI-modellkort",
-    "intro": "Den här sidan beskriver TaskNebulas dokumenterade AI-funktioner och standardkonfiguration. Faktiska modeller, datahantering, lagring och granskningskontroller kan variera beroende på arbetsyta och distribution; bekräfta de aktiva inställningarna med din administratör. Transparensmeddelande version <version></version>.",
+    "intro": "Den här sidan beskriver Orrerys dokumenterade AI-funktioner och standardkonfiguration. Faktiska modeller, datahantering, lagring och granskningskontroller kan variera beroende på arbetsyta och distribution; bekräfta de aktiva inställningarna med din administratör. Transparensmeddelande version <version></version>.",
     "lastReviewed": "Senast granskad 2026-08-12.",
     "onThisPage": "På den här sidan",
     "model": "Modell",
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Ärendet kunde inte uppdateras"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7116,11 +7286,11 @@
     }
   },
   "slackCommands": {
-    "userUnmapped": "Det gick inte att koppla ditt Slack-konto till en TaskNebula-användare. Be en administratör att koppla Slack-profiler till TaskNebula-konton.",
+    "userUnmapped": "Det gick inte att koppla ditt Slack-konto till en Orrery-användare. Be en administratör att koppla Slack-profiler till Orrery-konton.",
     "statusUsage": "Användning: `/tn status TN-123 done`",
     "statusUnavailable": "Den här statusändringen är inte tillgänglig. Se `/tn help` för statusar som stöds.",
     "notInstalled": "Orrery är ännu inte installerat i den här Slack-arbetsytan. Be en administratör ansluta det under Inställningar → Integrationer.",
-    "help": "*TaskNebula-kommandon*\n`/tn new titel` — öppnar dialogen för ett nytt ärende med din titel\n`/tn list` — visar dina tilldelade öppna ärenden\n`/tn search fråga` — visar de 5 bästa tillgängliga träffarna\n`/tn assign TN-123 @användare` — tilldelar om ett ärende\n`/tn status TN-123 done` — ändrar ärendets status (backlog | in_progress | in_review | done | blocked)",
+    "help": "*Orrery-kommandon*\n`/tn new titel` — öppnar dialogen för ett nytt ärende med din titel\n`/tn list` — visar dina tilldelade öppna ärenden\n`/tn search fråga` — visar de 5 bästa tillgängliga träffarna\n`/tn assign TN-123 @användare` — tilldelar om ett ärende\n`/tn status TN-123 done` — ändrar ärendets status (backlog | in_progress | in_review | done | blocked)",
     "unknownCommand": "Okänt kommando.",
     "noOpenAssigned": "Du har inga tilldelade öppna ärenden.",
     "openIssuesHeader": "Dina öppna ärenden:",
@@ -7132,7 +7302,7 @@
     "assignUsage": "Användning: `/tn assign TN-123 @användare`",
     "invalidUserMention": "`{mention}` ser inte ut som ett Slack-användaromnämnande.",
     "issueNotFound": "Ärendet `{issueKey}` hittades inte i den här arbetsytan.",
-    "assigneeUnmapped": "Det gick inte att koppla den Slack-användaren till ett TaskNebula-konto. Be en administratör lägga till kopplingen under Inställningar → Integrationer.",
+    "assigneeUnmapped": "Det gick inte att koppla den Slack-användaren till ett Orrery-konto. Be en administratör lägga till kopplingen under Inställningar → Integrationer.",
     "assignmentSuccess": "*{issueKey}* tilldelades om till <@{slackUserId}> (begärt av <@{requestedBy}>).",
     "statusSuccess": "*{issueKey}* flyttades till *{statusName}* (begärt av <@{requestedBy}>).",
     "newUsage": "Användning: `/tn new titel` — öppnar dialogen för ett nytt ärende.",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Skapa din organisation",
+    "description": "En organisation samlar dina projekt, ärenden och ditt team. Skapa en för att komma igång. Du blir ägare och kan bjuda in dina kollegor.",
+    "create_button": "Skapa organisation",
+    "invite_hint": "Ska du gå med i ett befintligt team? Be dess administratör att skicka en inbjudan."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Det här ärendet finns inte längre eller så har du inte åtkomst till det",
+    "workflowNotFound": "Det här projektet har inget arbetsflöde för statusändringar",
+    "statusInvalid": "Den statusen ingår inte i projektets arbetsflöde",
+    "notAllowed": "Projektets arbetsflöde tillåter inte den här statusändringen",
+    "actorForbidden": "Du har inte behörighet att göra den här statusändringen",
+    "approvalRequired": "Den här statusändringen måste godkännas innan den kan tillämpas",
+    "policyInvalid": "Den här övergången i arbetsflödet är felkonfigurerad. Be en administratör att åtgärda den.",
+    "policyUnsupported": "Den här övergången använder regler som inte kan tillämpas ännu",
+    "relationshipInvalid": "Den valda ansvariga eller sprinten tillhör inte det här projektet",
+    "conflict": "Ärendet har ändrats under tiden. Uppdatera och försök igen."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Din projektassistent",
+    "openButton": "Fråga Orrey",
+    "openFullPage": "Öppna helsida",
+    "emptyState": "Be om en översikt över dina projekt, eller säg vilket ärende jag ska skapa eller ändra.",
+    "placeholder": "Skriv till Orrey…",
+    "send": "Skicka",
+    "thinking": "Tänker…",
+    "errorGeneric": "Något gick fel. Försök igen.",
+    "rateLimited": "Du skickar meddelanden för snabbt. Vänta en stund och försök igen.",
+    "budgetExhausted": "Den här arbetsytans AI-budget är slut för tillfället. Lägg till din egen nyckel för att fortsätta chatta.",
+    "newChat": "Ny chatt",
+    "conversations": "Chattar",
+    "noConversations": "Inga chattar än.",
+    "untitledChat": "Namnlös chatt",
+    "suggestionOverview": "Ge mig en översikt över alla projekt",
+    "suggestionMine": "Vad är tilldelat mig?",
+    "suggestionUnassigned": "Vilka ärenden är inte tilldelade?",
+    "freeRemaining": "Gratis meddelanden kvar: {remaining}/{limit}",
+    "freeResets": "Återställs {time}",
+    "freeLimitTitle": "Du har använt dina gratis meddelanden",
+    "freeLimitBody": "Lägg till din egen AI-nyckel för att chatta utan gräns, eller vänta tills dina gratis meddelanden återställs.",
+    "noKeyTitle": "Orrey är inte anslutet till någon AI-leverantör än",
+    "noKeyBody": "Lägg till din egen AI-nyckel för att börja chatta.",
+    "addKey": "Lägg till din nyckel",
+    "usingOwnKey": "Använder din {provider}-nyckel",
+    "usingWorkspaceKey": "Använder arbetsytans {provider}-nyckel",
+    "providerError": "Kunde inte nå AI-leverantören. Försök igen om en stund.",
+    "providerAuthError": "AI-leverantören avvisade nyckeln. Kontrollera den under Modell och nyckel.",
+    "providerBusy": "AI-leverantören är upptagen just nu. Försök igen om en stund.",
+    "settingsButton": "Modell och nyckel",
+    "settingsTitle": "Modell och API-nyckel",
+    "settingsDescription": "Använd din egen nyckel för obegränsade chattar. Den lagras krypterad och visas aldrig igen när du har sparat den.",
+    "provider": "Leverantör",
+    "model": "Modell",
+    "modelHint": "Välj ett förslag eller skriv valfri modell som din nyckel kan använda.",
+    "apiKey": "API-nyckel",
+    "apiKeyKeepHint": "Lämna tomt för att behålla din sparade nyckel ({preview}).",
+    "getKey": "Skaffa en nyckel",
+    "save": "Spara",
+    "removeKey": "Ta bort min nyckel",
+    "saved": "Orrey-inställningar sparade",
+    "removed": "Din nyckel har tagits bort",
+    "saveFailed": "Det gick inte att spara. Försök igen.",
+    "keyRequired": "Ange en API-nyckel för den här leverantören.",
+    "actionCreate": "Skapa ärende",
+    "actionUpdate": "Uppdatera ärende",
+    "actionAssign": "Tilldela ärende",
+    "actionTransition": "Ändra status",
+    "actionComment": "Lägg till kommentar",
+    "confirm": "Bekräfta",
+    "cancel": "Avbryt",
+    "actionDone": "Klart",
+    "actionDoneKey": "Klart · {key}",
+    "actionCancelled": "Avbruten",
+    "actionFailed": "Ändringen kunde inte genomföras",
+    "fieldProject": "Projekt",
+    "fieldTitle": "Titel",
+    "fieldPriority": "Prioritet",
+    "fieldAssignee": "Tilldelad",
+    "fieldStatus": "Status",
+    "fieldIssue": "Ärende",
+    "fieldComment": "Kommentar",
+    "fieldDescription": "Beskrivning",
+    "unassigned": "Ej tilldelad",
+    "notAllowedForRole": "En del av den här begäran är inte tillåten för din roll.",
+    "priority": {
+      "critical": "Kritisk",
+      "high": "Hög",
+      "medium": "Medel",
+      "low": "Låg",
+      "none": "Ingen"
+    }
   }
 }

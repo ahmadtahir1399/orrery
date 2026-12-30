@@ -26,6 +26,12 @@
  * live in apps/web/src/app/api/issues/[issueId]/triage routes.
  */
 
+import {
+  chatCompletionsHeaders,
+  fetchChatCompletion,
+  isOpenAiCompatibleProvider,
+  resolveChatModel,
+} from '@/lib/ai/llm-providers';
 import { z } from 'zod';
 import {
   db,
@@ -40,7 +46,7 @@ import {
   teamMembers,
   users,
   ne,
-} from '@tasknebula/db';
+} from '@orrery/db';
 import { AiDraftError } from '@/lib/ai/draft-issue';
 import {
   getOrganizationSettingsForAgentCredentials,
@@ -110,7 +116,7 @@ export interface TriageContext {
 export interface TriageOptions {
   // Override the provider for tests / forced-routing. Defaults to
   // 'anthropic' when an API key is resolvable, otherwise 'native'.
-  provider?: 'native' | 'openai' | 'anthropic';
+  provider?: 'native' | 'openai' | 'anthropic' | 'gemini';
   // Allow callers to inject an LLM client (used by jest tests).
   llmClient?: TriageLlmClient;
   // Override the model identifier — defaults to a cheap Haiku variant.
@@ -123,7 +129,7 @@ export interface TriageLlmClient {
   generate(args: {
     system: string;
     user: string;
-    provider: 'openai' | 'anthropic';
+    provider: 'openai' | 'anthropic' | 'gemini';
     apiKey: string;
     model: string;
   }): Promise<string>;
@@ -321,13 +327,10 @@ function buildPrompt(context: TriageContext) {
 
 const defaultLlmClient: TriageLlmClient = {
   async generate({ system, user, provider, apiKey, model }) {
-    if (provider === 'openai') {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    if (isOpenAiCompatibleProvider(provider)) {
+      const response = await fetchChatCompletion(provider, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers: chatCompletionsHeaders(apiKey),
         body: JSON.stringify({
           model,
           messages: [
@@ -481,22 +484,21 @@ export async function triageIssue(
     context.issue.organizationId
   ).catch(() => null);
 
-  let provider: 'native' | 'openai' | 'anthropic' = options.provider ?? 'anthropic';
+  let provider: 'native' | 'openai' | 'anthropic' | 'gemini' = options.provider ?? 'anthropic';
   let apiKey: string | null = null;
 
   if (provider !== 'native') {
-    apiKey =
-      resolveProviderApiKeyFromSettings(settings, provider) ??
-      // Try the other major provider as a fallback before falling back to native.
-      (() => {
-        const alt = provider === 'anthropic' ? 'openai' : 'anthropic';
-        const altKey = resolveProviderApiKeyFromSettings(settings, alt as any);
-        if (altKey) {
-          provider = alt as typeof provider;
-          return altKey;
-        }
-        return null;
-      })();
+    // Requested provider first, then any other configured provider (free
+    // Gemini before paid ones) before falling back to native.
+    const candidates = [provider, 'gemini', 'anthropic', 'openai'] as const;
+    for (const candidate of candidates) {
+      const key = resolveProviderApiKeyFromSettings(settings, candidate);
+      if (key) {
+        provider = candidate;
+        apiKey = key;
+        break;
+      }
+    }
   }
 
   if (provider === 'native' || !apiKey) {
@@ -504,7 +506,9 @@ export async function triageIssue(
   }
 
   const model =
-    options.model ?? (provider === 'anthropic' ? DEFAULT_HAIKU_MODEL : DEFAULT_OPENAI_MODEL);
+    provider === 'anthropic'
+      ? (options.model ?? DEFAULT_HAIKU_MODEL)
+      : resolveChatModel(provider, options.model ?? DEFAULT_OPENAI_MODEL);
   const llm = options.llmClient ?? defaultLlmClient;
   const { system, user } = buildPrompt(context);
   const raw = await llm.generate({ system, user, provider, apiKey, model });

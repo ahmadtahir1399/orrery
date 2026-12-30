@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createId } from '@paralleldrive/cuid2';
 import { auth } from '@/auth';
 import { isSuperAdmin } from '@/lib/auth/permissions';
-import { db, systemAuditLogs } from '@tasknebula/db';
+import { db, systemAuditLogs } from '@orrery/db';
 import { getSmtpConfig, sanitizeSmtpConfig, upsertSmtpConfig } from '@/lib/admin/system-settings';
 import { resetEmailTransportCache, resolveEmailDelivery } from '@/lib/email/sender';
 

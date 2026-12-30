@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { auth } from '@/auth';
-import { createAuditLog, db, eq, organizations } from '@tasknebula/db';
+import { createAuditLog, db, eq, organizations } from '@orrery/db';
 import { getOrgAgentAccess } from '@/lib/agents/access';
 import { getAgentModelConfigById, updateAgentModelConfig } from '@/lib/agents/model-configs';
 import { aiDisabledResponse, isAiFeatureEnabled } from '@/lib/ai/feature-gate';
@@ -15,7 +15,7 @@ const settingsSchema = z.object({
 
 const updateModelConfigSchema = z.object({
   name: z.string().min(2).max(120).optional(),
-  provider: z.enum(['native', 'openai', 'anthropic', 'azure', 'custom']).optional(),
+  provider: z.enum(['native', 'openai', 'anthropic', 'gemini', 'azure', 'custom']).optional(),
   model: z.string().min(1).max(255).optional(),
   description: z.string().max(1000).nullable().optional(),
   settings: settingsSchema.optional(),

@@ -20,6 +20,8 @@ const prepareTransitionMock = jest.fn();
 const applyTransitionMock = jest.fn();
 const resolveProjectCapabilityAccessMock = jest.fn();
 const resolveOrganizationAccessMock = jest.fn();
+const TRANSACTION = { kind: 'issue-status-transaction' };
+const transactionMock = jest.fn((callback: (tx: unknown) => unknown) => callback(TRANSACTION));
 
 // --- next/server shim ---------------------------------------------------
 // Provide enough of `NextRequest` / `NextResponse` for the route + the
@@ -93,13 +95,16 @@ jest.mock('@/lib/automation/evaluator', () => ({
 }));
 
 jest.mock('@/lib/workflows/issue-transition-policy', () => {
+  const { WORKFLOW_TRANSITION_ERROR_STATUS } = jest.requireActual(
+    '@/lib/workflows/transition-error-codes'
+  ) as { WORKFLOW_TRANSITION_ERROR_STATUS: Record<string, number> };
   class MockWorkflowTransitionError extends Error {
     code: string;
     httpStatus: number;
     constructor(code: string) {
       super(code);
       this.code = code;
-      this.httpStatus = code === 'workflow_transition_status_invalid' ? 400 : 409;
+      this.httpStatus = WORKFLOW_TRANSITION_ERROR_STATUS[code] ?? 500;
     }
   }
   return {
@@ -120,10 +125,10 @@ jest.mock('@/lib/auth/access-control', () => ({
   resolveOrganizationAccess: (...args: unknown[]) => resolveOrganizationAccessMock(...args),
 }));
 
-jest.mock('@tasknebula/db', () => ({
+jest.mock('@orrery/db', () => ({
   db: {
     select: (...args: unknown[]) => dbSelectMock(...args),
-    transaction: (callback: (tx: unknown) => unknown) => callback({}),
+    transaction: (callback: (tx: unknown) => unknown) => transactionMock(callback),
   },
   getIssueById: (...args: unknown[]) => getIssueByIdMock(...args),
   updateIssue: (...args: unknown[]) => updateIssueMock(...args),
@@ -425,5 +430,54 @@ describe('PATCH /api/issues/[issueId] — estimate & rich description persistenc
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toEqual({ error: 'invalid_assignee' });
     expect(updateIssueMock).not.toHaveBeenCalled();
+  });
+
+  it('routes a status change through the transition policy inside one transaction', async () => {
+    const response = await PATCH(makePatch({ statusId: 'status-2' }) as never, {
+      params: Promise.resolve({ issueId: 'issue-1' }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(transactionMock).toHaveBeenCalledTimes(1);
+    expect(prepareTransitionMock).toHaveBeenCalledWith(TRANSACTION, {
+      organizationId: 'org-1',
+      projectId: 'project-1',
+      issueId: 'issue-1',
+      toStatusId: 'status-2',
+      actorUserId: 'user-1',
+      expectedFromStatusId: 'status-1',
+    });
+    expect(applyTransitionMock).toHaveBeenCalledWith(
+      TRANSACTION,
+      expect.objectContaining({ actorUserId: 'user-1', reason: 'user_api' })
+    );
+    // The unguarded single-row update helper never writes a status.
+    expect(updateIssueMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['workflow_transition_issue_not_found', 404],
+    ['workflow_transition_workflow_not_found', 409],
+    ['workflow_transition_not_allowed', 409],
+    ['workflow_transition_actor_forbidden', 403],
+    ['workflow_transition_approval_required', 409],
+    ['workflow_transition_policy_invalid', 422],
+    ['workflow_transition_policy_unsupported', 422],
+    ['workflow_transition_conflict', 409],
+  ])('returns %s from the policy as HTTP %i', async (code, status) => {
+    const { WorkflowTransitionError } = jest.requireMock(
+      '@/lib/workflows/issue-transition-policy'
+    ) as { WorkflowTransitionError: new (code: string) => Error };
+    prepareTransitionMock.mockRejectedValueOnce(new WorkflowTransitionError(code));
+
+    const response = await PATCH(makePatch({ statusId: 'status-2' }) as never, {
+      params: Promise.resolve({ issueId: 'issue-1' }),
+    });
+
+    expect(response.status).toBe(status);
+    await expect(response.json()).resolves.toEqual({ error: code, code });
+    expect(applyTransitionMock).not.toHaveBeenCalled();
+    expect(updateIssueMock).not.toHaveBeenCalled();
+    expect(publishEventMock).not.toHaveBeenCalled();
   });
 });

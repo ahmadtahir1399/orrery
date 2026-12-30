@@ -1,6 +1,13 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { render as rtlRender, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StatusPicker } from '../status-picker';
+
+function render(ui: ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return rtlRender(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
 
 beforeAll(() => {
   class RO {
@@ -24,11 +31,23 @@ const statuses = [
   { id: 'status-3', name: 'Done', category: 'done', color: '#10b981' },
 ];
 
-function mockFetchOk() {
-  fetchMock.mockResolvedValue({
-    ok: true,
-    json: async () => ({ statuses }),
-  } as Response);
+function mockFetchOk(allowedTransitions?: Array<{ fromStatusId: string; toStatusId: string }>) {
+  fetchMock.mockImplementation(async (url: string) => {
+    if (url.endsWith('/workflow-transitions')) {
+      return {
+        ok: true,
+        json: async () => ({
+          statuses,
+          transitions: [],
+          allowedTransitions: allowedTransitions?.map((edge, index) => ({
+            id: `t-${index}`,
+            ...edge,
+          })),
+        }),
+      } as Response;
+    }
+    return { ok: true, json: async () => ({ statuses }) } as Response;
+  });
 }
 
 describe('StatusPicker', () => {
@@ -74,6 +93,30 @@ describe('StatusPicker', () => {
     await user.click(option);
 
     expect(onChange).toHaveBeenCalledWith('status-3');
+  });
+
+  it('disables targets the workflow does not allow from the current status', async () => {
+    mockFetchOk([{ fromStatusId: 'status-1', toStatusId: 'status-2' }]);
+    const onChange = jest.fn();
+    const user = userEvent.setup();
+
+    render(<StatusPicker projectId="project-1" value="status-1" onChange={onChange} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('combobox')).not.toBeDisabled();
+    });
+    await user.click(screen.getByRole('combobox'));
+
+    const done = await screen.findByRole('option', { name: /done/i });
+    await waitFor(() => expect(done).toHaveAttribute('aria-disabled', 'true'));
+    expect(done).toHaveTextContent('Not allowed');
+    expect(screen.getByRole('option', { name: /in progress/i })).toHaveAttribute(
+      'aria-disabled',
+      'false'
+    );
+
+    await user.click(screen.getByRole('option', { name: /in progress/i }));
+    expect(onChange).toHaveBeenCalledWith('status-2');
   });
 
   it('stays disabled while loading', () => {

@@ -181,6 +181,57 @@ describe('agent providers', () => {
     expect(result.plannedSprints[0]?.issueKeys).toEqual(['API-2', 'API-1']);
   });
 
+  it('plans through Gemini chat completions and tolerates fenced JSON', async () => {
+    const originalGemini = process.env.GEMINI_API_KEY;
+    process.env.GEMINI_API_KEY = 'gemini-test-key';
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content:
+                '```json\n' +
+                JSON.stringify({
+                  summary: 'Prepared a free-tier sprint proposal.',
+                  plannedSprints: [
+                    { name: 'Sprint 12', goal: 'Finish auth hardening.', issueKeys: ['API-2'] },
+                  ],
+                }) +
+                '\n```',
+            },
+          },
+        ],
+      }),
+    }) as typeof fetch;
+
+    try {
+      const effectiveSettings = {
+        ...buildEffectiveSettings(),
+        provider: 'gemini' as const,
+        model: 'gpt-5',
+      };
+      const result = await generateAgentPlan({
+        kind: 'sprint_planning',
+        // A stale non-Gemini model id must fall back to the Gemini default.
+        model: 'gpt-5',
+        effectiveSettings,
+        context,
+      });
+
+      expect(result.plannedSprints[0]?.issueKeys).toEqual(['API-2']);
+      const [url, init] = (global.fetch as jest.Mock).mock.calls[0] as [string, RequestInit];
+      expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+      expect((init.headers as Record<string, string>).Authorization).toBe('Bearer gemini-test-key');
+      const body = JSON.parse(String(init.body)) as { model: string; messages: unknown[] };
+      expect(body.model).toBe('gemini-flash-lite-latest');
+      expect(body.messages).toHaveLength(2);
+    } finally {
+      if (originalGemini) process.env.GEMINI_API_KEY = originalGemini;
+      else delete process.env.GEMINI_API_KEY;
+    }
+  });
+
   it('passes model profile tuning into the OpenAI Responses API request', async () => {
     process.env.OPENAI_API_KEY = 'test-key';
     global.fetch = jest.fn().mockResolvedValue({

@@ -220,6 +220,8 @@ jest.mock('@/lib/hooks/use-chat', () => ({
   useCallToken: () => ({ mutateAsync: jest.fn(), isPending: false }),
   useConversationStream: () => ({ isConnected: true, presence: [], activeCall: null }),
   useLiveCalls: () => ({ data: [], isLoading: false }),
+  useTypingSignal: () => ({ notifyTyping: jest.fn(), stopTyping: jest.fn() }),
+  useProjectChatActivity: () => undefined,
 }));
 
 jest.mock('@/components/chat/global-voice-provider', () => ({

@@ -8,7 +8,7 @@ import {
   RESEND_SANDBOX_FROM,
   sanitizeResendTags,
   sendWithResend,
-} from '@tasknebula/db/src/utils/resend';
+} from '@orrery/db/src/utils/resend';
 
 type FetchCall = [string, RequestInit];
 

@@ -1,4 +1,4 @@
-import { TaskNebulaLogo } from '@/components/branding/tasknebula-logo';
+import { OrreryWordmark } from '@/components/branding/orrery-logo';
 import { useTranslations } from 'next-intl';
 import { Shell, focusRingClass } from './primitives';
 
@@ -34,10 +34,8 @@ export function MarketingFooter() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))] lg:gap-12">
           <div className="max-w-sm">
             <div className="flex items-center gap-2.5">
-              <TaskNebulaLogo compact />
-              <span className="text-[17px] font-semibold tracking-[-0.02em] text-[var(--landing-text-dark)]">
-                {'Orrery'}
-              </span>
+              <OrreryWordmark className="h-[18px] w-auto" />
+              <span className="sr-only">{'Orrery'}</span>
             </div>
             <p className="mt-4 text-[14px] leading-6 text-[var(--landing-text-muted)]">
               {t('tagline')}

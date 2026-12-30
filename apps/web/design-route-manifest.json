@@ -62,7 +62,7 @@
     {
       "source": "src/app/(public)/trust/page.tsx",
       "archetype": "public-evidence",
-      "decision": "Assess TaskNebula's operating and security posture from attributable evidence."
+      "decision": "Assess Orrery's operating and security posture from attributable evidence."
     },
     {
       "source": "src/app/(public)/ai-model-cards/page.tsx",
@@ -110,6 +110,11 @@
       "decision": "Understand the authentication failure and take a working recovery action."
     },
     {
+      "source": "src/app/auth/signout/page.tsx",
+      "archetype": "recovery-status",
+      "decision": "Confirm the session is ending and land on sign in without a dead end."
+    },
+    {
       "source": "src/app/setup/page.tsx",
       "archetype": "auth-setup",
       "decision": "Create the first workspace configuration and continue into a usable product."
@@ -143,6 +148,11 @@
       "source": "src/app/[locale]/(app)/my-issues/page.tsx",
       "archetype": "command",
       "decision": "Choose and act on the most important issue assigned to the current user."
+    },
+    {
+      "source": "src/app/[locale]/(app)/orrey/page.tsx",
+      "archetype": "command",
+      "decision": "Ask the project assistant about workspace work and confirm or cancel each change it proposes."
     },
     {
       "source": "src/app/[locale]/(app)/issues/page.tsx",

@@ -44,7 +44,10 @@
     "audit_logs": "Log audit",
     "system": "Sistem",
     "updates": "Pembaruan",
-    "ai_transparency": "Transparansi AI"
+    "ai_transparency": "Transparansi AI",
+    "all_projects": "Semua proyek",
+    "initiatives": "Inisiatif",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Buat isu",
@@ -410,6 +413,9 @@
       "openInNewTab": "Buka di tab baru",
       "more": "Tindakan lainnya",
       "duplicate": "Duplikat",
+      "duplicateTitle": "{title} (salinan)",
+      "duplicated": "{key} dibuat",
+      "duplicateFailed": "Gagal menduplikasi isu",
       "archive": "Arsipkan",
       "delete": "Hapus",
       "deleteConfirm": "Hapus isu ini? Tindakan ini tidak dapat dibatalkan.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Lihat tag Docker",
     "published": "Dipublikasikan {date}",
     "lastChecked": "Terakhir diperiksa {time}",
-    "checksDisabledHint": "Pemeriksaan pembaruan dimatikan. Atur TASKNEBULA_ENABLE_UPDATE_CHECK=true untuk melihat rilis baru di sini.",
+    "checksDisabledHint": "Pemeriksaan pembaruan dimatikan. Atur ORRERY_ENABLE_UPDATE_CHECK=true untuk melihat rilis baru di sini.",
     "notCheckedHint": "Belum ada informasi rilis. Jalankan pemeriksaan untuk membandingkan dengan rilis terpublikasi terbaru.",
     "releaseNotes": "Catatan rilis",
     "viewRelease": "Lihat rilis di GitHub",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Hapus tanda",
     "copyMarkdown": "Salin sebagai Markdown",
     "copied": "Disalin ke papan klip",
-    "comingSoon": "Segera hadir",
-    "flagFailed": "Gagal memperbarui tanda"
+    "comingSoon": "Segera hadir"
   },
   "issueHeaderExtra": {
     "flagged": "Ditandai",
@@ -713,7 +718,10 @@
         "voiceRoom": "Ruang suara"
       },
       "live": "langsung",
-      "offline": "luring"
+      "offline": "luring",
+      "callControls": "Kontrol panggilan",
+      "openCall": "Buka {room}",
+      "muteShortcut": "{shortcut} untuk membisukan atau mengaktifkan suara"
     }
   },
   "dashboardExtra": {
@@ -927,7 +935,9 @@
           "title": "Belum ada sebutan",
           "hint": "Saat rekan tim @menyebut atau berkomentar pada Anda, mereka akan muncul di sini."
         }
-      }
+      },
+      "mute_sounds": "Bisukan suara notifikasi",
+      "unmute_sounds": "Aktifkan suara notifikasi"
     },
     "filter": {
       "search_placeholder": "Cari notifikasi…",
@@ -1035,6 +1045,16 @@
         "snooze_title": "Ditunda",
         "snooze_description": "Tunda hingga besok (stub backend)."
       }
+    },
+    "realtime": {
+      "someone": "Seseorang",
+      "mentionTitle": "{name} menyebut Anda",
+      "mentionTitleIn": "{name} menyebut Anda di {place}",
+      "mentionFallbackBody": "Buka percakapan untuk membalas.",
+      "open": "Buka",
+      "callStartedTitle": "{name} memulai panggilan di {place}",
+      "callStartedBody": "{project} · Bergabunglah untuk berbicara langsung.",
+      "joinCall": "Gabung"
     }
   },
   "authExtra": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} dipilih",
+      "select_issue": "Pilih {key}",
+      "clear_selection": "Hapus pilihan",
       "update": "Perbarui",
       "change_status": "Ubah Status",
       "change_priority": "Ubah Prioritas",
@@ -1463,7 +1485,9 @@
     "log_work": "Catat pekerjaan",
     "add_log_work": "+ Catat pekerjaan",
     "no_work_logged": "Belum ada pekerjaan yang dicatat.",
-    "anon_user_name": "Anda"
+    "anon_user_name": "Anda",
+    "status_transition_not_allowed": "Alur kerja proyek ini tidak mengizinkan perpindahan ke status ini dari status saat ini",
+    "status_transition_not_allowed_short": "Tidak diizinkan"
   },
   "kanban": {
     "loadFailed": "Gagal memuat isu",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "Belum ada isu di sini",
       "emptyBody": "Jatuhkan pekerjaan ke <strong>{name}</strong> atau buat satu.",
       "newIssue": "Isu baru",
-      "generateWithAi": "Hasilkan dengan AI"
+      "generateWithAi": "Hasilkan dengan AI",
+      "dropNotAllowed": "Tidak diizinkan oleh alur kerja"
     },
     "card": {
       "urgentPriority": "Prioritas mendesak",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Organisasi dibuat",
     "org_created_description": "{name} telah berhasil dibuat.",
     "org_create_error_title": "Gagal membuat organisasi",
+    "org_create_error_description": "Terjadi kesalahan. Silakan coba lagi.",
+    "org_slug_taken": "Slug URL tersebut sudah dipakai. Coba yang lain.",
+    "org_create_limit": "Anda telah mencapai jumlah maksimum organisasi yang dapat Anda miliki.",
+    "org_create_disabled": "Pembuatan organisasi dinonaktifkan di server ini. Minta undangan dari admin.",
     "org_switch_aria": "Ganti organisasi",
     "org_select": "Pilih org",
     "org_none": "Tidak ada organisasi",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Segera hadir",
       "connect": "Hubungkan",
       "connect_jira": "Hubungkan Jira",
+      "connect_slack": "Hubungkan Slack",
+      "slack_workspace": "Ruang kerja: {label}",
+      "slack_disconnect_confirm": "Putuskan Slack dari ruang kerja ini?",
+      "slack_not_configured": "Belum disiapkan di server ini. Admin platform dapat menambahkan kredensial Slack di Admin → Integrasi.",
+      "jira_not_configured": "Belum disiapkan di server ini. Admin platform dapat menambahkan kredensial Jira di Admin → Integrasi.",
       "connect_github": "Hubungkan GitHub",
       "connect_sentry": "Hubungkan Sentry",
       "disconnect": "Putuskan",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Pengaturan webhook berhasil disimpan.",
       "created_toast_desc": "Webhook berhasil dibuat.",
       "save_failed_title": "Penyimpanan gagal",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "Selama jam ini, kami tidak akan mengirim email. Mendukung rentang semalam seperti 22:00–08:00.",
       "working": "Bekerja…",
       "save_changes": "Simpan perubahan",
-      "skeleton_loading": "Memuat pengaturan notifikasi..."
+      "skeleton_loading": "Memuat pengaturan notifikasi...",
+      "alerts_heading": "Peringatan suara & desktop",
+      "alerts_desc": "Pengaturan ini hanya berlaku untuk browser ini dan langsung tersimpan.",
+      "alerts_sound_title": "Suara notifikasi",
+      "alerts_sound_desc": "Putar nada saat seseorang menyebut Anda.",
+      "alerts_test_sound": "Uji suara",
+      "alerts_chat_title": "Suara pesan obrolan",
+      "alerts_chat_desc": "Putar nada lembut untuk pesan baru di obrolan proyek yang sedang terbuka.",
+      "alerts_volume_title": "Volume",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "Notifikasi desktop",
+      "alerts_desktop_desc": "Tampilkan notifikasi sistem saat Orrery berjalan di latar belakang.",
+      "alerts_desktop_denied": "Notifikasi diblokir untuk situs ini. Izinkan di pengaturan situs browser Anda, lalu coba lagi.",
+      "alerts_desktop_unsupported": "Browser ini tidak mendukung notifikasi desktop.",
+      "alerts_desktop_test_title": "Notifikasi desktop aktif",
+      "alerts_desktop_test_body": "Sebutan untuk Anda akan muncul di sini saat Orrery berjalan di latar belakang.",
+      "alerts_call_title": "Peringatan panggilan masuk",
+      "alerts_call_desc": "Berdering dan tampilkan ajakan bergabung saat rekan tim memulai panggilan di ruang yang dapat Anda akses.",
+      "alerts_call_sounds_title": "Suara saat bergabung dan keluar panggilan",
+      "alerts_call_sounds_desc": "Putar nada lembut saat seseorang bergabung atau keluar dari panggilan Anda.",
+      "alerts_test_call_sound": "Uji suara panggilan"
     },
     "appearance": {
       "load_failed": "Gagal memuat pengaturan tampilan",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Gelap",
       "mode_system": "Sistem",
       "palette_kicker": "Palet",
-      "color_theme_heading": "Tema warna",
-      "color_theme_desc": "Rona utama yang digunakan untuk aksen interaktif dan merek.",
-      "accent_label": "Aksen",
-      "color_theme_sr": "Pemilihan tema warna",
       "appearance_kicker": "Tampilan",
       "visual_style_heading": "Gaya visual",
       "visual_style_desc": "Perlakuan permukaan keseluruhan di seluruh ruang kerja.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Font geometris ringkas dari versi sebelumnya.",
       "font_sample": "Aa",
-      "theme_default": "Biru",
-      "theme_ocean": "Teal",
-      "theme_forest": "Hijau",
-      "theme_sunset": "Oranye",
-      "theme_purple": "Ungu",
-      "theme_rose": "Merah muda",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Kustomisasi tema",
+      "themes_desc": "Pilih satu tema untuk mode terang dan satu untuk mode gelap. Mode warna Anda menentukan mana yang tampil di layar.",
+      "light_themes_heading": "Tema terang",
+      "dark_themes_heading": "Tema gelap",
+      "themes_on_screen": "Sedang tampil",
+      "switch_to_light": "Beralih ke mode terang",
+      "switch_to_dark": "Beralih ke mode gelap",
+      "style_modern_desc": "Permukaan buram berlapis dengan kedalaman lembut.",
+      "style_glass_desc": "Permukaan tembus pandang dan buram di atas cahaya sekitar.",
+      "style_minimal_desc": "Permukaan datar dengan sudut lebih rapat.",
+      "animations_desc": "Gerakan antarmuka dan transisi tema yang halus.",
+      "gradients_desc": "Warna sekitar yang lembut di belakang ruang kerja.",
+      "theme_name_orrery_light": "Orrery Terang",
+      "theme_name_porcelain": "Porselen",
+      "theme_name_linen": "Linen",
+      "theme_name_sage": "Sage",
+      "theme_name_lavender": "Lavender",
+      "theme_name_blush": "Rona",
+      "theme_name_glacier": "Gletser",
+      "theme_name_dune": "Bukit Pasir",
+      "theme_name_slate": "Batu Sabak",
+      "theme_name_plum": "Plum",
+      "theme_name_orrery_dark": "Orrery Gelap",
+      "theme_name_midnight": "Tengah Malam",
+      "theme_name_obsidian": "Obsidian",
+      "theme_name_carbon": "Karbon",
+      "theme_name_ember": "Bara",
+      "theme_name_fjord": "Fyord",
+      "theme_name_evergreen": "Hijau Abadi",
+      "theme_name_nebula": "Nebula",
+      "theme_name_merlot": "Merlot",
+      "theme_name_abyss": "Palung"
     },
     "orgComms": {
       "toggle_enabled_label": "Aktifkan modul",
@@ -2218,6 +2294,8 @@
       "intro": "Pilih penyedia, kami akan mengisi model yang masuk akal secara otomatis. Tempel kunci API Anda (atau biarkan kosong untuk menggunakan default platform). Satu klik — selesai. Anda dapat menyetel di bawah.",
       "provider_label": "Penyedia",
       "provider_native": "Orrery native (tanpa LLM)",
+      "provider_gemini": "Google Gemini (gratis)",
+      "gemini_catalog": "Model Gemini",
       "model_label": "Model",
       "manage_profiles": "Kelola profil tersimpan",
       "select_model": "Pilih model",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Penyedia",
       "provider_native": "Orrery native",
+      "provider_gemini": "Google Gemini (gratis)",
       "provider_custom": "Adaptor kustom",
       "quick_picks": "Pilihan cepat model saat ini",
       "custom_model_id": "ID model kustom",
@@ -2726,6 +2805,10 @@
         "selectPage": "Pilih halaman dari bilah sisi untuk memulai.",
         "noPages": "Belum ada halaman di ruang ini.",
         "readOnly": "Ruang hanya-baca"
+      },
+      "accessDenied": {
+        "title": "Anda tidak memiliki akses ke dokumen ruang kerja ini",
+        "description": "Minta admin ruang kerja untuk menambahkan Anda, atau beralih ke ruang kerja tempat Anda menjadi anggota."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Belum ada templat",
+    "no_templates_yet_hint": "Buat templat untuk menggunakan ulang item kerja, proyek, dan halaman.",
+    "no_templates_yet_hint_member": "Minta admin ruang kerja untuk menambahkan templat."
   },
   "projectConfig": {
     "loading": "Memuat…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "Diperbarui {date}",
       "hint": {
         "openai": "Digunakan ketika ruang kerja belum memasukkan kunci OpenAI-nya sendiri. Diawali dengan sk-…",
-        "anthropic": "Digunakan ketika ruang kerja belum memasukkan kunci Anthropic-nya sendiri. Diawali dengan sk-ant-…"
+        "anthropic": "Digunakan ketika ruang kerja belum memasukkan kunci Anthropic-nya sendiri. Diawali dengan sk-ant-…",
+        "gemini": "Kunci gratis dari Google AI Studio, dipakai setiap ruang kerja yang tidak punya kunci sendiri. Diawali AIza…"
       },
       "saveFailedDescription": "Tidak dapat menyimpan kredensial. Silakan coba lagi.",
       "removeFailedDescription": "Tidak dapat menghapus kredensial. Silakan coba lagi.",
@@ -3930,7 +4017,7 @@
         "testSent": "Email tes terkirim",
         "testSentDescription": "Dikirim ke {recipient} melalui konfigurasi {source}.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Host",
         "port": "Port",
         "username": "Nama pengguna",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "Kunci secret S3",
         "s3SecretKeyStored": "Kunci secret S3 (tersimpan: {preview})",
         "s3SecretPlaceholder": "Secret S3",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Endpoint S3 kustom",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Anonim",
     "initiative_detail_blockers_label": "Penghambat:",
     "initiative_detail_next_label": "Berikutnya:",
-    "initiative_detail_error_load": "Inisiatif gagal dimuat."
+    "initiative_detail_error_load": "Inisiatif gagal dimuat.",
+    "initiative_form_edit_title": "Edit inisiatif",
+    "initiative_form_dialog_description": "Kelompokkan proyek terkait ke dalam satu alur kerja. Progres dihimpun dari setiap proyek yang ditautkan.",
+    "initiative_form_target_date": "Tanggal target",
+    "initiative_form_parent": "Inisiatif induk",
+    "initiative_form_parent_none": "Tidak ada (tingkat teratas)",
+    "initiative_form_parent_hint": "Tempatkan inisiatif ini di bawah inisiatif lain, hingga kedalaman 5 tingkat.",
+    "initiative_form_projects": "Proyek",
+    "initiative_form_projects_hint": "Progres dihitung dari isu di proyek-proyek ini.",
+    "initiative_form_projects_empty": "Ruang kerja ini belum memiliki proyek.",
+    "initiative_form_projects_create": "Buat proyek",
+    "initiative_form_save": "Simpan perubahan",
+    "initiative_form_saving": "Menyimpan...",
+    "initiative_form_saved_title": "Inisiatif diperbarui",
+    "initiative_form_saved_description": "Perubahan Anda telah disimpan.",
+    "initiative_form_error_depth": "Inisiatif hanya dapat disusun bertingkat paling dalam 5 tingkat.",
+    "initiative_form_error_name_taken": "Sudah ada inisiatif dengan nama ini di ruang kerja ini.",
+    "initiative_form_error_cycle": "Inisiatif tidak dapat dipindahkan ke bawah salah satu sub-inisiatifnya sendiri.",
+    "initiative_detail_edit": "Edit",
+    "initiative_detail_delete": "Hapus inisiatif",
+    "initiative_detail_delete_title": "Hapus inisiatif ini?",
+    "initiative_detail_delete_description": "“{name}” beserta pembaruan statusnya akan dihapus permanen. Proyek yang ditautkan tidak terpengaruh.",
+    "initiative_detail_delete_has_children": "Pindahkan atau hapus dulu sub-inisiatifnya.",
+    "initiative_detail_deleted_title": "Inisiatif dihapus",
+    "initiative_detail_target": "Target: {date}",
+    "initiative_detail_no_target": "Tidak ada tanggal target",
+    "initiative_detail_parent": "Bagian dari",
+    "initiative_detail_manage_projects": "Kelola",
+    "initiative_detail_link_projects": "Tautkan proyek",
+    "initiative_detail_add_sub_initiative": "Tambah sub-inisiatif",
+    "initiative_detail_no_sub_initiatives": "Belum ada sub-inisiatif."
   },
   "pagesProjects": {
     "metaTitle": "Proyek | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {isu} other {isu}}",
     "sprintLabel": "{count, plural, one {sprint} other {sprint}}",
     "dialogDescription": "Proyek mewarisi organisasi saat ini dan secara opsional dapat berada di ruang tim.",
-    "closeDialog": "Tutup dialog",
     "projectName": "Nama Proyek",
     "projectNamePlaceholder": "Proyek Hebat Saya",
     "projectKey": "Kunci Proyek",
@@ -5062,6 +5178,10 @@
       "body": "Kami telah mengirim tautan verifikasi kepada Anda. Klik tautan tersebut untuk mengonfirmasi alamat email Anda dan melanjutkan. Tautan kedaluwarsa dalam 24 jam.",
       "didntGet": "Tidak menerima email? Periksa folder spam Anda atau kirim ulang.",
       "backToSignIn": "Kembali ke halaman masuk"
+    },
+    "signOut": {
+      "title": "Mengeluarkan Anda",
+      "description": "Sebentar lagi Anda akan diarahkan ke halaman masuk."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Sign in",
           "createWorkspace": "Create workspace"
         },
-        "copyright": "© {year} Orrery. Hak cipta dilindungi undang-undang.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear, and Plane are trademarks of their respective owners."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Sambungkan dengan email Atlassian + token API. Sprint dan lampiran belum didukung."
+          "description": "Menggunakan situs Jira yang terhubung, atau email Atlassian + token API. Mengimpor jenis isu, komentar, sprint, dan lampiran."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Pilih proyek",
       "noProjectsAvailable": "Buat proyek sebelum menjalankan impor.",
       "noPreviewRows": "Tidak ada catatan yang dapat diimpor ditemukan dalam sumber ini.",
-      "networkError": "Kesalahan jaringan. Silakan coba lagi."
+      "networkError": "Kesalahan jaringan. Silakan coba lagi.",
+      "jiraUseConnection": "Gunakan situs Jira yang terhubung ({site})",
+      "jiraUseConnectionHint": "Mengimpor dengan akun Jira yang terhubung di Pengaturan → Integrasi. Tidak perlu token API.",
+      "errors": {
+        "invalid_request": "Permintaan impor tidak lengkap. Muat ulang halaman dan coba lagi.",
+        "forbidden": "Anda tidak punya izin untuk mengimpor ke ruang kerja atau proyek ini.",
+        "project_not_found": "Proyek tujuan sudah tidak ada.",
+        "unknown_source": "Sumber impor ini tidak didukung.",
+        "jira_not_connected": "Jira belum terhubung. Hubungkan di pengaturan integrasi, atau gunakan token API.",
+        "jira_connection_invalid": "Koneksi Jira tidak lengkap. Hubungkan ulang Jira di pengaturan integrasi.",
+        "jira_session_expired": "Sesi Jira kedaluwarsa. Hubungkan ulang Jira di pengaturan integrasi.",
+        "jira_settings_permission": "Hanya admin ruang kerja yang dapat mengimpor melalui situs Jira yang terhubung.",
+        "jira_credentials_missing": "Masukkan situs Atlassian, email, dan token API.",
+        "jira_auth_failed": "Jira menolak kredensial. Periksa email dan token API, atau hubungkan ulang Jira.",
+        "jira_forbidden": "Akun Jira tidak dapat melihat proyek-proyek ini.",
+        "jira_site_not_found": "Situs Jira itu tidak ditemukan. Periksa alamatnya.",
+        "jira_query_invalid": "Jira menolak pencarian. Periksa kueri JQL.",
+        "jira_rate_limited": "Jira sedang membatasi permintaan. Coba lagi dalam beberapa menit.",
+        "jira_unavailable": "Jira sedang tidak tersedia. Coba lagi nanti.",
+        "jira_too_many_issues": "Lebih dari 20.000 isu cocok. Persempit kueri JQL.",
+        "source_request_failed": "Sumber menolak permintaan. Periksa kredensial lalu coba lagi."
+      }
     },
     "members": {
       "kicker": "Akses",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "diedit {count} jam lalu",
     "editedDaysAgo": "diedit {count} hr lalu",
     "keyboardShortcuts": "Pintasan keyboard",
-    "keyboardShortcutsDescription": "Bergerak lebih cepat di taskNebula dengan pintasan ini."
+    "keyboardShortcutsDescription": "Bergerak lebih cepat di Orrery dengan pintasan ini."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Mengirim…",
         "edited": "diedit",
         "delete": "Hapus",
-        "messageDeleted": "Pesan dihapus"
+        "messageDeleted": "Pesan dihapus",
+        "edit": "Edit",
+        "editLabel": "Edit pesan",
+        "editHint": "Enter untuk menyimpan · Esc untuk membatalkan",
+        "save": "Simpan",
+        "editFailed": "Gagal mengedit pesan",
+        "actions": "Tindakan pesan",
+        "react": "Tanggapi dengan {emoji}"
       },
       "moderation": {
         "deletedCleared": "Pesan terhapus dibersihkan",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter untuk mengirim · Shift+Enter untuk baris baru · @ untuk menyebut",
+      "newMessages": "{count, plural, other {# pesan baru}}",
+      "typing": {
+        "someone": "Seseorang",
+        "one": "{name} sedang mengetik…",
+        "two": "{first} dan {second} sedang mengetik…",
+        "many": "Beberapa orang sedang mengetik…"
+      },
+      "mentions": {
+        "listLabel": "Sebut rekan tim",
+        "noMatches": "Tidak ada rekan tim yang cocok"
+      },
+      "day": {
+        "today": "Hari ini",
+        "yesterday": "Kemarin"
+      },
+      "notify": {
+        "newMessageIn": "Pesan baru di {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, other {Mengirim # lampiran}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Tidak dapat memperbarui isu"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Buat organisasi Anda",
+    "description": "Organisasi menampung proyek, isu, dan tim Anda. Buat satu untuk memulai. Anda akan menjadi pemiliknya dan dapat mengundang rekan tim.",
+    "create_button": "Buat organisasi",
+    "invite_hint": "Bergabung dengan tim yang sudah ada? Minta admin tim untuk mengirimkan undangan."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Isu ini sudah tidak ada atau Anda tidak memiliki akses",
+    "workflowNotFound": "Proyek ini tidak memiliki alur kerja untuk perubahan status",
+    "statusInvalid": "Status itu bukan bagian dari alur kerja proyek ini",
+    "notAllowed": "Alur kerja proyek tidak mengizinkan perubahan status ini",
+    "actorForbidden": "Anda tidak memiliki izin untuk melakukan perubahan status ini",
+    "approvalRequired": "Perubahan status ini memerlukan persetujuan sebelum diterapkan",
+    "policyInvalid": "Transisi alur kerja ini salah dikonfigurasi. Minta admin untuk memperbaikinya.",
+    "policyUnsupported": "Transisi ini memakai aturan yang belum dapat diterapkan",
+    "relationshipInvalid": "Penerima tugas atau sprint yang dipilih bukan bagian dari proyek ini",
+    "conflict": "Isu telah berubah sementara itu. Muat ulang dan coba lagi."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Asisten proyek Anda",
+    "openButton": "Tanya Orrey",
+    "openFullPage": "Buka satu halaman penuh",
+    "emptyState": "Minta ringkasan proyek Anda, atau beri tahu isu mana yang perlu dibuat atau diubah.",
+    "placeholder": "Pesan untuk Orrey…",
+    "send": "Kirim",
+    "thinking": "Sedang berpikir…",
+    "errorGeneric": "Terjadi kesalahan. Silakan coba lagi.",
+    "rateLimited": "Anda mengirim pesan terlalu cepat. Tunggu sebentar lalu coba lagi.",
+    "budgetExhausted": "Anggaran AI ruang kerja ini sudah habis untuk sementara. Tambahkan kunci Anda sendiri untuk lanjut mengobrol.",
+    "newChat": "Obrolan baru",
+    "conversations": "Obrolan",
+    "noConversations": "Belum ada obrolan.",
+    "untitledChat": "Obrolan tanpa judul",
+    "suggestionOverview": "Beri saya ringkasan semua proyek",
+    "suggestionMine": "Apa yang ditugaskan kepada saya?",
+    "suggestionUnassigned": "Isu mana yang belum ditugaskan?",
+    "freeRemaining": "Sisa pesan gratis: {remaining}/{limit}",
+    "freeResets": "Direset {time}",
+    "freeLimitTitle": "Pesan gratis Anda sudah habis",
+    "freeLimitBody": "Tambahkan kunci AI Anda sendiri untuk mengobrol tanpa batas, atau tunggu hingga pesan gratis Anda direset.",
+    "noKeyTitle": "Orrey belum terhubung ke penyedia AI",
+    "noKeyBody": "Tambahkan kunci AI Anda sendiri untuk mulai mengobrol.",
+    "addKey": "Tambahkan kunci Anda",
+    "usingOwnKey": "Menggunakan kunci {provider} Anda",
+    "usingWorkspaceKey": "Menggunakan kunci {provider} ruang kerja",
+    "providerError": "Tidak dapat menghubungi penyedia AI. Coba lagi sebentar lagi.",
+    "providerAuthError": "Penyedia AI menolak kunci tersebut. Periksa di Model & kunci.",
+    "providerBusy": "Penyedia AI sedang sibuk. Coba lagi sebentar lagi.",
+    "settingsButton": "Model & kunci",
+    "settingsTitle": "Model dan kunci API",
+    "settingsDescription": "Gunakan kunci Anda sendiri untuk obrolan tanpa batas. Kunci disimpan terenkripsi dan tidak pernah ditampilkan lagi setelah disimpan.",
+    "provider": "Penyedia",
+    "model": "Model",
+    "modelHint": "Pilih saran atau ketik model apa pun yang dapat digunakan kunci Anda.",
+    "apiKey": "Kunci API",
+    "apiKeyKeepHint": "Biarkan kosong untuk mempertahankan kunci tersimpan ({preview}).",
+    "getKey": "Dapatkan kunci",
+    "save": "Simpan",
+    "removeKey": "Hapus kunci saya",
+    "saved": "Pengaturan Orrey disimpan",
+    "removed": "Kunci Anda telah dihapus",
+    "saveFailed": "Gagal menyimpan. Silakan coba lagi.",
+    "keyRequired": "Masukkan kunci API untuk penyedia ini.",
+    "actionCreate": "Buat isu",
+    "actionUpdate": "Perbarui isu",
+    "actionAssign": "Tugaskan isu",
+    "actionTransition": "Ubah status",
+    "actionComment": "Tambah komentar",
+    "confirm": "Konfirmasi",
+    "cancel": "Batal",
+    "actionDone": "Selesai",
+    "actionDoneKey": "Selesai · {key}",
+    "actionCancelled": "Dibatalkan",
+    "actionFailed": "Perubahan ini tidak dapat diselesaikan",
+    "fieldProject": "Proyek",
+    "fieldTitle": "Judul",
+    "fieldPriority": "Prioritas",
+    "fieldAssignee": "Penanggung jawab",
+    "fieldStatus": "Status",
+    "fieldIssue": "Isu",
+    "fieldComment": "Komentar",
+    "fieldDescription": "Deskripsi",
+    "unassigned": "Belum ditugaskan",
+    "notAllowedForRole": "Sebagian permintaan ini tidak diizinkan untuk peran Anda.",
+    "priority": {
+      "critical": "Kritis",
+      "high": "Tinggi",
+      "medium": "Sedang",
+      "low": "Rendah",
+      "none": "Tidak ada"
+    }
   }
 }

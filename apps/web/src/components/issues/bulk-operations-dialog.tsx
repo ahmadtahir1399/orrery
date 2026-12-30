@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ApiResponseError, throwApiResponseError } from '@/lib/client-api-errors';
+import { workflowTransitionMessageKey } from '@/lib/workflows/transition-error-codes';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -42,6 +44,7 @@ export function BulkOperationsDialog({
 }: BulkOperationsDialogProps) {
   const t = useTranslations('issuesViews');
   const tActions = useTranslations('actions');
+  const tTransition = useTranslations('workflowTransitionErrors');
   const [operation, setOperation] = useState<'update' | 'delete'>('update');
   const [updateField, setUpdateField] = useState<'statusId' | 'priority'>('statusId');
   const [newValue, setNewValue] = useState('');
@@ -72,7 +75,11 @@ export function BulkOperationsDialog({
     setIsLoading(true);
 
     try {
-      const body: any = {
+      const body: {
+        action: 'update' | 'delete';
+        issueIds: string[];
+        updates?: Record<string, string>;
+      } = {
         action: operation,
         issueIds: selectedIssueIds,
       };
@@ -90,8 +97,7 @@ export function BulkOperationsDialog({
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || t('bulkOps.operation_failed'));
+        await throwApiResponseError(response);
       }
 
       const result = await response.json();
@@ -111,10 +117,14 @@ export function BulkOperationsDialog({
       setOperation('update');
       setUpdateField('statusId');
       setNewValue('');
-    } catch {
+    } catch (error) {
+      // Workflow policy rejections roll the whole batch back; say why.
+      const transitionKey = workflowTransitionMessageKey(
+        error instanceof ApiResponseError ? error.code : undefined
+      );
       toast({
         title: t('bulkOps.error_title'),
-        description: t('bulkOps.bulk_failed'),
+        description: transitionKey ? tTransition(transitionKey) : t('bulkOps.bulk_failed'),
         variant: 'destructive',
       });
     } finally {

@@ -45,6 +45,10 @@ class MockNextResponse {
 jest.mock('next/server', () => ({
   NextRequest: MockNextRequest,
   NextResponse: MockNextResponse,
+  // Run deferred work immediately so assertions see the runner call.
+  after: (callback: () => unknown) => {
+    void callback();
+  },
 }));
 
 jest.mock('@/auth', () => ({
@@ -60,7 +64,7 @@ jest.mock('@/lib/auth/project-access', () => ({
     resolveProjectCapabilityAccessMock(...args),
 }));
 
-jest.mock('@tasknebula/db', () => ({
+jest.mock('@orrery/db', () => ({
   and: (...args: unknown[]) => ({ type: 'and', args }),
   eq: (left: unknown, right: unknown) => ({ type: 'eq', left, right }),
   hasPermission: (...args: unknown[]) => roleHasPermissionMock(...args),
@@ -204,7 +208,10 @@ describe('POST /api/import/[source]/run', () => {
     });
 
     expect(response.status).toBe(404);
-    await expect(response.json()).resolves.toEqual({ error: 'Project not found' });
+    await expect(response.json()).resolves.toEqual({
+      error: 'Project not found',
+      code: 'project_not_found',
+    });
     expect(dbInsertMock).not.toHaveBeenCalled();
     expect(executeImportJobMock).not.toHaveBeenCalled();
   });

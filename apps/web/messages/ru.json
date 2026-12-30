@@ -44,7 +44,10 @@
     "audit_logs": "Журналы аудита",
     "system": "Система",
     "updates": "Обновления",
-    "ai_transparency": "Прозрачность AI"
+    "ai_transparency": "Прозрачность AI",
+    "all_projects": "Все проекты",
+    "initiatives": "Инициативы",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Создать задачу",
@@ -410,6 +413,9 @@
       "openInNewTab": "Открыть в новой вкладке",
       "more": "Ещё действия",
       "duplicate": "Дублировать",
+      "duplicateTitle": "{title} (копия)",
+      "duplicated": "Создано {key}",
+      "duplicateFailed": "Не удалось дублировать задачу",
       "archive": "В архив",
       "delete": "Удалить",
       "deleteConfirm": "Удалить эту задачу? Это действие нельзя отменить.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Открыть Docker-тег",
     "published": "Опубликовано {date}",
     "lastChecked": "Последняя проверка {time}",
-    "checksDisabledHint": "Проверка обновлений выключена. Задайте TASKNEBULA_ENABLE_UPDATE_CHECK=true, чтобы видеть новые релизы здесь.",
+    "checksDisabledHint": "Проверка обновлений выключена. Задайте ORRERY_ENABLE_UPDATE_CHECK=true, чтобы видеть новые релизы здесь.",
     "notCheckedHint": "Информации о релизах пока нет. Запустите проверку для сравнения с последним опубликованным релизом.",
     "releaseNotes": "Примечания к релизу",
     "viewRelease": "Посмотреть релиз на GitHub",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Снять отметку",
     "copyMarkdown": "Копировать как Markdown",
     "copied": "Скопировано в буфер обмена",
-    "comingSoon": "Скоро будет",
-    "flagFailed": "Не удалось обновить отметку"
+    "comingSoon": "Скоро будет"
   },
   "issueHeaderExtra": {
     "flagged": "Отмечено",
@@ -713,7 +718,10 @@
         "voiceRoom": "Голосовая комната"
       },
       "live": "в эфире",
-      "offline": "не в сети"
+      "offline": "не в сети",
+      "callControls": "Управление звонком",
+      "openCall": "Открыть {room}",
+      "muteShortcut": "{shortcut} — выключить или включить микрофон"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "Пока нет упоминаний",
           "hint": "Когда коллеги @упомянут вас или прокомментируют, это появится здесь."
         }
-      }
+      },
+      "mute_sounds": "Отключить звуки уведомлений",
+      "unmute_sounds": "Включить звуки уведомлений"
     },
     "filter": {
       "search_placeholder": "Поиск уведомлений…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "Отложено",
         "snooze_description": "Отложить до завтра (заглушка на бэкенде)."
       }
+    },
+    "realtime": {
+      "someone": "Кто-то",
+      "mentionTitle": "{name} упомянул(а) вас",
+      "mentionTitleIn": "{name} упомянул(а) вас в {place}",
+      "mentionFallbackBody": "Откройте беседу, чтобы ответить.",
+      "open": "Открыть",
+      "callStartedTitle": "{name} начал(а) звонок в {place}",
+      "callStartedBody": "{project} · Присоединяйтесь, чтобы поговорить вживую.",
+      "joinCall": "Присоединиться"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} выбрано",
+      "select_issue": "Выбрать {key}",
+      "clear_selection": "Снять выделение",
       "update": "Обновить",
       "change_status": "Изменить статус",
       "change_priority": "Изменить приоритет",
@@ -1463,7 +1485,9 @@
     "log_work": "Записать работу",
     "add_log_work": "+ Записать работу",
     "no_work_logged": "Работа ещё не записана.",
-    "anon_user_name": "Вы"
+    "anon_user_name": "Вы",
+    "status_transition_not_allowed": "Рабочий процесс этого проекта не разрешает переход в этот статус из текущего",
+    "status_transition_not_allowed_short": "Не разрешено"
   },
   "kanban": {
     "loadFailed": "Не удалось загрузить задачи",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "Пока нет задач",
       "emptyBody": "Перетащите работу в <strong>{name}</strong> или создайте задачу.",
       "newIssue": "Новая задача",
-      "generateWithAi": "Сгенерировать с AI"
+      "generateWithAi": "Сгенерировать с AI",
+      "dropNotAllowed": "Не разрешено рабочим процессом"
     },
     "card": {
       "urgentPriority": "Срочный приоритет",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Организация создана",
     "org_created_description": "{name} успешно создана.",
     "org_create_error_title": "Не удалось создать организацию",
+    "org_create_error_description": "Что-то пошло не так. Попробуйте ещё раз.",
+    "org_slug_taken": "Этот URL-идентификатор уже занят. Попробуйте другой.",
+    "org_create_limit": "Вы достигли максимального числа организаций, которыми можете владеть.",
+    "org_create_disabled": "Создание организаций отключено на этом сервере. Попросите приглашение у администратора.",
     "org_switch_aria": "Сменить организацию",
     "org_select": "Выберите организацию",
     "org_none": "Нет организаций",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Скоро будет",
       "connect": "Подключить",
       "connect_jira": "Подключить Jira",
+      "connect_slack": "Подключить Slack",
+      "slack_workspace": "Рабочее пространство: {label}",
+      "slack_disconnect_confirm": "Отключить Slack от этого рабочего пространства?",
+      "slack_not_configured": "Не настроено на этом сервере. Администратор платформы может добавить учётные данные Slack в разделе Администрирование → Интеграции.",
+      "jira_not_configured": "Не настроено на этом сервере. Администратор платформы может добавить учётные данные Jira в разделе Администрирование → Интеграции.",
       "connect_github": "Подключить GitHub",
       "connect_sentry": "Подключить Sentry",
       "disconnect": "Отключить",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Настройки вебхука успешно сохранены.",
       "created_toast_desc": "Вебхук успешно создан.",
       "save_failed_title": "Не удалось сохранить",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "В эти часы мы не будем отправлять письма. Поддерживаются ночные диапазоны, например 22:00–08:00.",
       "working": "Выполняется…",
       "save_changes": "Сохранить изменения",
-      "skeleton_loading": "Загрузка настроек уведомлений..."
+      "skeleton_loading": "Загрузка настроек уведомлений...",
+      "alerts_heading": "Звуковые и системные оповещения",
+      "alerts_desc": "Эти настройки действуют только в этом браузере и сохраняются сразу.",
+      "alerts_sound_title": "Звуки уведомлений",
+      "alerts_sound_desc": "Проигрывать сигнал, когда вас упоминают.",
+      "alerts_test_sound": "Проверить звук",
+      "alerts_chat_title": "Звуки сообщений чата",
+      "alerts_chat_desc": "Проигрывать тихий сигнал о новых сообщениях в открытом чате проекта.",
+      "alerts_volume_title": "Громкость",
+      "alerts_volume_desc": "{percent} %",
+      "alerts_desktop_title": "Уведомления на рабочем столе",
+      "alerts_desktop_desc": "Показывать системные уведомления, пока Orrery работает в фоне.",
+      "alerts_desktop_denied": "Уведомления для этого сайта заблокированы. Разрешите их в настройках сайта в браузере и повторите попытку.",
+      "alerts_desktop_unsupported": "Этот браузер не поддерживает уведомления на рабочем столе.",
+      "alerts_desktop_test_title": "Уведомления на рабочем столе включены",
+      "alerts_desktop_test_body": "Здесь будут появляться упоминания, пока Orrery работает в фоне.",
+      "alerts_call_title": "Оповещения о входящих звонках",
+      "alerts_call_desc": "Звонить и предлагать присоединиться, когда участник начинает звонок в комнате, к которой у вас есть доступ.",
+      "alerts_call_sounds_title": "Звуки входа и выхода из звонка",
+      "alerts_call_sounds_desc": "Проигрывать тихий сигнал, когда кто-то входит в ваш звонок или выходит из него.",
+      "alerts_test_call_sound": "Проверить звук звонка"
     },
     "appearance": {
       "load_failed": "Не удалось загрузить настройки внешнего вида",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Тёмный",
       "mode_system": "Системный",
       "palette_kicker": "Палитра",
-      "color_theme_heading": "Цветовая тема",
-      "color_theme_desc": "Основной оттенок для интерактивных и брендовых акцентов.",
-      "accent_label": "Акцент",
-      "color_theme_sr": "Выбор цветовой темы",
       "appearance_kicker": "Внешний вид",
       "visual_style_heading": "Визуальный стиль",
       "visual_style_desc": "Общее оформление поверхностей во всём рабочем пространстве.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Компактный геометрический шрифт из прежних версий.",
       "font_sample": "Aa",
-      "theme_default": "Синий",
-      "theme_ocean": "Бирюзовый",
-      "theme_forest": "Зелёный",
-      "theme_sunset": "Оранжевый",
-      "theme_purple": "Фиолетовый",
-      "theme_rose": "Розовый",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Настройка темы",
+      "themes_desc": "Выберите одну тему для светлого режима и одну для тёмного. Цветовой режим определяет, какая из них отображается.",
+      "light_themes_heading": "Светлые темы",
+      "dark_themes_heading": "Тёмные темы",
+      "themes_on_screen": "На экране",
+      "switch_to_light": "Переключить на светлый режим",
+      "switch_to_dark": "Переключить на тёмный режим",
+      "style_modern_desc": "Непрозрачные многослойные поверхности с мягкой глубиной.",
+      "style_glass_desc": "Полупрозрачные размытые поверхности поверх фонового света.",
+      "style_minimal_desc": "Плоские поверхности с более острыми углами.",
+      "animations_desc": "Движение интерфейса и плавная смена тем.",
+      "gradients_desc": "Мягкий фоновый цвет за рабочей областью.",
+      "theme_name_orrery_light": "Orrery светлая",
+      "theme_name_porcelain": "Фарфор",
+      "theme_name_linen": "Лён",
+      "theme_name_sage": "Шалфей",
+      "theme_name_lavender": "Лаванда",
+      "theme_name_blush": "Румянец",
+      "theme_name_glacier": "Ледник",
+      "theme_name_dune": "Дюна",
+      "theme_name_slate": "Сланец",
+      "theme_name_plum": "Слива",
+      "theme_name_orrery_dark": "Orrery тёмная",
+      "theme_name_midnight": "Полночь",
+      "theme_name_obsidian": "Обсидиан",
+      "theme_name_carbon": "Карбон",
+      "theme_name_ember": "Тлеющий уголь",
+      "theme_name_fjord": "Фьорд",
+      "theme_name_evergreen": "Вечнозелёная",
+      "theme_name_nebula": "Туманность",
+      "theme_name_merlot": "Мерло",
+      "theme_name_abyss": "Бездна"
     },
     "orgComms": {
       "toggle_enabled_label": "Включить модуль",
@@ -2218,6 +2294,8 @@
       "intro": "Выберите провайдера, мы автоматически подставим подходящую модель. Вставьте свой API-ключ (или оставьте пустым, чтобы использовать платформу по умолчанию). Один клик — готово. Тонкую настройку можно выполнить ниже.",
       "provider_label": "Провайдер",
       "provider_native": "Встроенный Orrery (без LLM)",
+      "provider_gemini": "Google Gemini (бесплатно)",
+      "gemini_catalog": "Модели Gemini",
       "model_label": "Модель",
       "manage_profiles": "Управление сохранёнными профилями",
       "select_model": "Выберите модель",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Провайдер",
       "provider_native": "Встроенный Orrery",
+      "provider_gemini": "Google Gemini (бесплатно)",
       "provider_custom": "Пользовательский адаптер",
       "quick_picks": "Быстрый выбор текущей модели",
       "custom_model_id": "ID пользовательской модели",
@@ -2726,6 +2805,10 @@
         "selectPage": "Выберите страницу в боковой панели, чтобы начать.",
         "noPages": "В этом пространстве пока нет страниц.",
         "readOnly": "Пространство только для чтения"
+      },
+      "accessDenied": {
+        "title": "У вас нет доступа к документам этого рабочего пространства",
+        "description": "Попросите администратора пространства добавить вас или переключитесь на пространство, в котором вы состоите."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Шаблонов пока нет",
+    "no_templates_yet_hint": "Создайте шаблон, чтобы повторно использовать рабочие элементы, проекты и страницы.",
+    "no_templates_yet_hint_member": "Попросите администратора рабочего пространства добавить шаблоны."
   },
   "projectConfig": {
     "loading": "Загрузка…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "Обновлено {date}",
       "hint": {
         "openai": "Используется, когда рабочее пространство не ввело собственный ключ OpenAI. Начинается с sk-…",
-        "anthropic": "Используется, когда рабочее пространство не ввело собственный ключ Anthropic. Начинается с sk-ant-…"
+        "anthropic": "Используется, когда рабочее пространство не ввело собственный ключ Anthropic. Начинается с sk-ant-…",
+        "gemini": "Бесплатный ключ из Google AI Studio для всех рабочих пространств без собственного ключа. Начинается с AIza…"
       },
       "saveFailedDescription": "Не удалось сохранить учётные данные. Попробуйте ещё раз.",
       "removeFailedDescription": "Не удалось удалить учётные данные. Попробуйте ещё раз.",
@@ -3930,7 +4017,7 @@
         "testSent": "Тестовое письмо отправлено",
         "testSentDescription": "Доставлено на {recipient} через конфигурацию {source}.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Хост",
         "port": "Порт",
         "username": "Имя пользователя",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "Секретный ключ S3",
         "s3SecretKeyStored": "Секретный ключ S3 (сохранён: {preview})",
         "s3SecretPlaceholder": "Секрет S3",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Пользовательская конечная точка S3",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Аноним",
     "initiative_detail_blockers_label": "Препятствия:",
     "initiative_detail_next_label": "Далее:",
-    "initiative_detail_error_load": "Не удалось загрузить инициативу."
+    "initiative_detail_error_load": "Не удалось загрузить инициативу.",
+    "initiative_form_edit_title": "Редактировать инициативу",
+    "initiative_form_dialog_description": "Объедините связанные проекты в одно направление работы. Прогресс суммируется по всем связанным проектам.",
+    "initiative_form_target_date": "Целевая дата",
+    "initiative_form_parent": "Родительская инициатива",
+    "initiative_form_parent_none": "Нет (верхний уровень)",
+    "initiative_form_parent_hint": "Вложите эту инициативу в другую, до 5 уровней вложенности.",
+    "initiative_form_projects": "Проекты",
+    "initiative_form_projects_hint": "Прогресс рассчитывается по задачам этих проектов.",
+    "initiative_form_projects_empty": "В этом рабочем пространстве пока нет проектов.",
+    "initiative_form_projects_create": "Создать проект",
+    "initiative_form_save": "Сохранить изменения",
+    "initiative_form_saving": "Сохранение...",
+    "initiative_form_saved_title": "Инициатива обновлена",
+    "initiative_form_saved_description": "Ваши изменения сохранены.",
+    "initiative_form_error_depth": "Инициативы можно вкладывать не более чем на 5 уровней.",
+    "initiative_form_error_name_taken": "В этом рабочем пространстве уже есть инициатива с таким названием.",
+    "initiative_form_error_cycle": "Инициативу нельзя переместить под одну из её собственных подынициатив.",
+    "initiative_detail_edit": "Редактировать",
+    "initiative_detail_delete": "Удалить инициативу",
+    "initiative_detail_delete_title": "Удалить эту инициативу?",
+    "initiative_detail_delete_description": "«{name}» и её обновления статуса будут удалены безвозвратно. Связанные проекты не затрагиваются.",
+    "initiative_detail_delete_has_children": "Сначала переместите или удалите её подынициативы.",
+    "initiative_detail_deleted_title": "Инициатива удалена",
+    "initiative_detail_target": "Цель: {date}",
+    "initiative_detail_no_target": "Нет целевой даты",
+    "initiative_detail_parent": "Входит в",
+    "initiative_detail_manage_projects": "Управлять",
+    "initiative_detail_link_projects": "Связать проекты",
+    "initiative_detail_add_sub_initiative": "Добавить подынициативу",
+    "initiative_detail_no_sub_initiatives": "Подынициатив пока нет."
   },
   "pagesProjects": {
     "metaTitle": "Проекты | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {задача} few {задачи} many {задач} other {задачи}}",
     "sprintLabel": "{count, plural, one {спринт} few {спринта} many {спринтов} other {спринта}}",
     "dialogDescription": "Проекты наследуют текущую организацию и при желании могут находиться в командном пространстве.",
-    "closeDialog": "Закрыть диалог",
     "projectName": "Название проекта",
     "projectNamePlaceholder": "Мой замечательный проект",
     "projectKey": "Ключ проекта",
@@ -5062,6 +5178,10 @@
       "body": "Мы отправили вам ссылку для подтверждения. Перейдите по ней, чтобы подтвердить ваш email и продолжить. Срок действия ссылки — 24 часа.",
       "didntGet": "Не получили письмо? Проверьте папку «Спам» или отправьте повторно.",
       "backToSignIn": "Назад ко входу"
+    },
+    "signOut": {
+      "title": "Выполняется выход",
+      "description": "Через мгновение вы перейдёте на страницу входа."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Войти",
           "createWorkspace": "Создать workspace"
         },
-        "copyright": "© {year} Orrery. Все права защищены.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear и Plane являются товарными знаками их владельцев."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Подключитесь с помощью email Atlassian и API-токена. Спринты и вложения пока не поддерживаются."
+          "description": "Использует подключённый сайт Jira или email и API-токен Atlassian. Импортирует типы задач, комментарии, спринты и вложения."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Выберите проект",
       "noProjectsAvailable": "Создайте проект перед запуском импорта.",
       "noPreviewRows": "В этом источнике не обнаружено никаких импортируемых записей.",
-      "networkError": "Ошибка сети. Пожалуйста, попробуйте еще раз."
+      "networkError": "Ошибка сети. Пожалуйста, попробуйте еще раз.",
+      "jiraUseConnection": "Использовать подключённый сайт Jira ({site})",
+      "jiraUseConnectionHint": "Импорт выполняется через аккаунт Jira, подключённый в разделе Настройки → Интеграции. API-токен не нужен.",
+      "errors": {
+        "invalid_request": "Запрос на импорт неполный. Перезагрузите страницу и попробуйте снова.",
+        "forbidden": "У вас нет прав на импорт в это рабочее пространство или проект.",
+        "project_not_found": "Целевой проект больше не существует.",
+        "unknown_source": "Этот источник импорта не поддерживается.",
+        "jira_not_connected": "Jira не подключена. Подключите её в настройках интеграций или используйте API-токен.",
+        "jira_connection_invalid": "Подключение к Jira неполное. Переподключите Jira в настройках интеграций.",
+        "jira_session_expired": "Сеанс Jira истёк. Переподключите Jira в настройках интеграций.",
+        "jira_settings_permission": "Импортировать через подключённый сайт Jira могут только администраторы рабочего пространства.",
+        "jira_credentials_missing": "Укажите сайт Atlassian, email и API-токен.",
+        "jira_auth_failed": "Jira отклонила учётные данные. Проверьте email и API-токен или переподключите Jira.",
+        "jira_forbidden": "У учётной записи Jira нет доступа к этим проектам.",
+        "jira_site_not_found": "Этот сайт Jira не найден. Проверьте адрес.",
+        "jira_query_invalid": "Jira отклонила поиск. Проверьте JQL-запрос.",
+        "jira_rate_limited": "Jira ограничивает запросы. Повторите попытку через несколько минут.",
+        "jira_unavailable": "Jira сейчас недоступна. Повторите попытку позже.",
+        "jira_too_many_issues": "Найдено более 20 000 задач. Сузьте JQL-запрос.",
+        "source_request_failed": "Источник отклонил запрос. Проверьте учётные данные и попробуйте снова."
+      }
     },
     "members": {
       "kicker": "Доступ",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "изменено {count} ч назад",
     "editedDaysAgo": "изменено {count} дн назад",
     "keyboardShortcuts": "Сочетания клавиш",
-    "keyboardShortcutsDescription": "Перемещайтесь по taskNebula быстрее с помощью этих сочетаний клавиш."
+    "keyboardShortcutsDescription": "Перемещайтесь по Orrery быстрее с помощью этих сочетаний клавиш."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Отправка…",
         "edited": "изменено",
         "delete": "Удалить",
-        "messageDeleted": "Сообщение удалено"
+        "messageDeleted": "Сообщение удалено",
+        "edit": "Изменить",
+        "editLabel": "Изменить сообщение",
+        "editHint": "Enter — сохранить · Esc — отмена",
+        "save": "Сохранить",
+        "editFailed": "Не удалось изменить сообщение",
+        "actions": "Действия с сообщением",
+        "react": "Отреагировать {emoji}"
       },
       "moderation": {
         "deletedCleared": "Удалённые сообщения очищены",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter — отправить · Shift+Enter — новая строка · @ — упомянуть",
+      "newMessages": "{count, plural, one {# новое сообщение} few {# новых сообщения} many {# новых сообщений} other {# нового сообщения}}",
+      "typing": {
+        "someone": "Кто-то",
+        "one": "{name} печатает…",
+        "two": "{first} и {second} печатают…",
+        "many": "Несколько человек печатают…"
+      },
+      "mentions": {
+        "listLabel": "Упомянуть участника",
+        "noMatches": "Подходящих участников нет"
+      },
+      "day": {
+        "today": "Сегодня",
+        "yesterday": "Вчера"
+      },
+      "notify": {
+        "newMessageIn": "Новое сообщение в {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {Отправлено # вложение} few {Отправлено # вложения} many {Отправлено # вложений} other {Отправлено # вложения}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Не удалось обновить задачу"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Создайте свою организацию",
+    "description": "Организация объединяет ваши проекты, задачи и команду. Создайте её, чтобы начать. Вы станете владельцем и сможете пригласить коллег.",
+    "create_button": "Создать организацию",
+    "invite_hint": "Присоединяетесь к существующей команде? Попросите её администратора отправить вам приглашение."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Эта задача больше не существует или у вас нет к ней доступа",
+    "workflowNotFound": "В этом проекте нет рабочего процесса для смены статуса",
+    "statusInvalid": "Этот статус не входит в рабочий процесс проекта",
+    "notAllowed": "Рабочий процесс проекта не разрешает эту смену статуса",
+    "actorForbidden": "У вас нет прав на эту смену статуса",
+    "approvalRequired": "Эта смена статуса требует одобрения перед применением",
+    "policyInvalid": "Этот переход рабочего процесса настроен неверно. Попросите администратора исправить его.",
+    "policyUnsupported": "Этот переход использует правила, которые пока нельзя применить",
+    "relationshipInvalid": "Выбранный исполнитель или спринт не относится к этому проекту",
+    "conflict": "Задача за это время изменилась. Обновите страницу и попробуйте снова."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Ваш помощник по проектам",
+    "openButton": "Спросить Orrey",
+    "openFullPage": "Открыть на всю страницу",
+    "emptyState": "Попросите обзор проектов или скажите, какую задачу создать или изменить.",
+    "placeholder": "Сообщение для Orrey…",
+    "send": "Отправить",
+    "thinking": "Думаю…",
+    "errorGeneric": "Что-то пошло не так. Попробуйте ещё раз.",
+    "rateLimited": "Вы отправляете сообщения слишком часто. Подождите немного и попробуйте снова.",
+    "budgetExhausted": "Бюджет ИИ этого рабочего пространства пока исчерпан. Добавьте свой ключ, чтобы продолжить.",
+    "newChat": "Новый чат",
+    "conversations": "Чаты",
+    "noConversations": "Чатов пока нет.",
+    "untitledChat": "Чат без названия",
+    "suggestionOverview": "Дай обзор всех проектов",
+    "suggestionMine": "Что назначено мне?",
+    "suggestionUnassigned": "Какие задачи не назначены?",
+    "freeRemaining": "Осталось бесплатных сообщений: {remaining}/{limit}",
+    "freeResets": "Сброс {time}",
+    "freeLimitTitle": "Бесплатные сообщения закончились",
+    "freeLimitBody": "Добавьте свой ключ ИИ, чтобы общаться без ограничений, или дождитесь сброса бесплатных сообщений.",
+    "noKeyTitle": "Orrey ещё не подключён к поставщику ИИ",
+    "noKeyBody": "Добавьте свой ключ ИИ, чтобы начать общение.",
+    "addKey": "Добавить ключ",
+    "usingOwnKey": "Используется ваш ключ {provider}",
+    "usingWorkspaceKey": "Используется ключ {provider} рабочего пространства",
+    "providerError": "Не удалось связаться с поставщиком ИИ. Попробуйте чуть позже.",
+    "providerAuthError": "Поставщик ИИ отклонил ключ. Проверьте его в разделе «Модель и ключ».",
+    "providerBusy": "Поставщик ИИ сейчас перегружен. Попробуйте чуть позже.",
+    "settingsButton": "Модель и ключ",
+    "settingsTitle": "Модель и API-ключ",
+    "settingsDescription": "Со своим ключом можно общаться без ограничений. Он хранится в зашифрованном виде и больше не показывается после сохранения.",
+    "provider": "Поставщик",
+    "model": "Модель",
+    "modelHint": "Выберите вариант или введите любую модель, доступную вашему ключу.",
+    "apiKey": "API-ключ",
+    "apiKeyKeepHint": "Оставьте пустым, чтобы сохранить текущий ключ ({preview}).",
+    "getKey": "Получить ключ",
+    "save": "Сохранить",
+    "removeKey": "Удалить мой ключ",
+    "saved": "Настройки Orrey сохранены",
+    "removed": "Ваш ключ удалён",
+    "saveFailed": "Не удалось сохранить. Попробуйте ещё раз.",
+    "keyRequired": "Введите API-ключ для этого поставщика.",
+    "actionCreate": "Создать задачу",
+    "actionUpdate": "Изменить задачу",
+    "actionAssign": "Назначить задачу",
+    "actionTransition": "Сменить статус",
+    "actionComment": "Добавить комментарий",
+    "confirm": "Подтвердить",
+    "cancel": "Отмена",
+    "actionDone": "Готово",
+    "actionDoneKey": "Готово · {key}",
+    "actionCancelled": "Отменено",
+    "actionFailed": "Не удалось выполнить это изменение",
+    "fieldProject": "Проект",
+    "fieldTitle": "Название",
+    "fieldPriority": "Приоритет",
+    "fieldAssignee": "Исполнитель",
+    "fieldStatus": "Статус",
+    "fieldIssue": "Задача",
+    "fieldComment": "Комментарий",
+    "fieldDescription": "Описание",
+    "unassigned": "Не назначена",
+    "notAllowedForRole": "Часть этого запроса недоступна для вашей роли.",
+    "priority": {
+      "critical": "Критический",
+      "high": "Высокий",
+      "medium": "Средний",
+      "low": "Низкий",
+      "none": "Нет"
+    }
   }
 }

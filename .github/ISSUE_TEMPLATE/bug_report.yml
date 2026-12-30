@@ -5,14 +5,14 @@ body:
   - type: input
     id: version
     attributes:
-      label: TaskNebula version
+      label: Orrery version
       placeholder: Release tag, image tag/digest, or Admin → System version
     validations:
       required: true
   - type: dropdown
     id: deployment
     attributes:
-      label: How are you running TaskNebula?
+      label: How are you running Orrery?
       options:
         - Docker (Docker Hub image)
         - Docker (built from source)

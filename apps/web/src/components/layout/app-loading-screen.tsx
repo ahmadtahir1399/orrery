@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { TaskNebulaLogo } from '@/components/branding/tasknebula-logo';
+import { OrreryLogo } from '@/components/branding/orrery-logo';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageFrame } from '@/components/ui/page-frame';
 
@@ -22,7 +22,7 @@ export function AppLoadingScreen() {
         className="animate-fade-in flex w-full max-w-[260px] flex-col items-center text-center"
       >
         <div className="bg-card border-border mb-5 flex h-16 w-16 items-center justify-center rounded-lg border shadow-sm">
-          <TaskNebulaLogo className="h-10 w-10" />
+          <OrreryLogo className="h-10 w-10" />
         </div>
         <p className="text-foreground text-base font-semibold">{t('loading_workspace')}</p>
         <p className="text-muted-foreground mt-1 text-sm">{t('loading')}</p>

@@ -6,9 +6,8 @@
  * a flag toggle, open in a new tab, plus an overflow menu for heavier or
  * destructive actions.
  *
- * Delete renders only when a callback is provided. Duplicate / Archive have no
- * backend yet, so they render as clearly-disabled "coming soon" items (never
- * dead buttons) unless a real callback is supplied.
+ * Duplicate and Delete render only when their callbacks are provided, so the
+ * menu never shows a dead or placeholder action.
  */
 
 import * as React from 'react';
@@ -20,7 +19,6 @@ import {
   ExternalLink,
   MoreHorizontal,
   Copy,
-  Archive,
   Trash2,
   Flag,
   FileText,
@@ -49,7 +47,8 @@ export interface IssueQuickActionsProps {
   /** Optional branch prefix, e.g. the current user's handle. */
   username?: string;
   onDuplicate?: () => void;
-  onArchive?: () => void;
+  /** True while a duplicate request is in flight; disables the menu item. */
+  duplicating?: boolean;
   onDelete?: () => void;
   className?: string;
 }
@@ -120,7 +119,7 @@ export function IssueQuickActions({
   flagged = false,
   username,
   onDuplicate,
-  onArchive,
+  duplicating = false,
   onDelete,
   className,
 }: IssueQuickActionsProps) {
@@ -177,15 +176,9 @@ export function IssueQuickActions({
     // `flagged` is a server-side issue column the sidebar-fields agent adds to
     // the PATCH route; it is not yet on the shared client `Issue` type, so cast
     // the optimistic patch through `Partial<Issue>` rather than widen the type.
-    updateIssue.mutate(
-      { issueId, data: { flagged: !flagged } as unknown as Partial<Issue> },
-      {
-        onError: () => {
-          toast({ title: tq('flagFailed'), variant: 'destructive' });
-        },
-      }
-    );
-  }, [issueId, flagged, updateIssue, toast, tq]);
+    // Failures surface through useUpdateIssue's shared error toast.
+    updateIssue.mutate({ issueId, data: { flagged: !flagged } as unknown as Partial<Issue> });
+  }, [issueId, flagged, updateIssue]);
 
   const handleOpenInNewTab = React.useCallback(() => {
     if (typeof window === 'undefined') {
@@ -242,49 +235,15 @@ export function IssueQuickActions({
             <TooltipContent side="bottom">{t('more')}</TooltipContent>
           </Tooltip>
           <DropdownMenuContent align="end" className="min-w-[10rem]">
-            {onDuplicate ? (
-              <DropdownMenuItem onSelect={() => onDuplicate()}>
+            {onDuplicate && (
+              <DropdownMenuItem onSelect={() => onDuplicate()} disabled={duplicating}>
                 <Copy className="mr-2 h-4 w-4" />
                 {t('duplicate')}
               </DropdownMenuItem>
-            ) : (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div>
-                    <DropdownMenuItem disabled className="justify-between">
-                      <span className="flex items-center">
-                        <Copy className="mr-2 h-4 w-4" />
-                        {t('duplicate')}
-                      </span>
-                    </DropdownMenuItem>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent side="left">{tq('comingSoon')}</TooltipContent>
-              </Tooltip>
-            )}
-            {onArchive ? (
-              <DropdownMenuItem onSelect={() => onArchive()}>
-                <Archive className="mr-2 h-4 w-4" />
-                {t('archive')}
-              </DropdownMenuItem>
-            ) : (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div>
-                    <DropdownMenuItem disabled className="justify-between">
-                      <span className="flex items-center">
-                        <Archive className="mr-2 h-4 w-4" />
-                        {t('archive')}
-                      </span>
-                    </DropdownMenuItem>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent side="left">{tq('comingSoon')}</TooltipContent>
-              </Tooltip>
             )}
             {onDelete && (
               <>
-                <DropdownMenuSeparator />
+                {onDuplicate && <DropdownMenuSeparator />}
                 <DropdownMenuItem
                   onSelect={() => onDelete()}
                   className="text-destructive focus:text-destructive"

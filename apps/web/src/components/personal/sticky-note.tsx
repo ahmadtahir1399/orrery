@@ -24,19 +24,19 @@ interface StickyNoteProps {
 }
 
 const COLOR_CLASSES: Record<StickyColor, string> = {
-  yellow: 'bg-amber-50/70 border-amber-200 dark:bg-amber-100/30 dark:border-amber-300/40',
-  pink: 'bg-rose-50/70 border-rose-200 dark:bg-rose-100/30 dark:border-rose-300/40',
-  blue: 'bg-blue-50/70 border-blue-200 dark:bg-blue-100/30 dark:border-blue-300/40',
-  green: 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-100/30 dark:border-emerald-300/40',
-  purple: 'bg-violet-50/70 border-violet-200 dark:bg-violet-100/30 dark:border-violet-300/40',
+  yellow: 'bg-accent-amber/10 border-accent-amber/30',
+  pink: 'bg-accent-rose/10 border-accent-rose/30',
+  blue: 'bg-accent-blue/10 border-accent-blue/30',
+  green: 'bg-accent-emerald/10 border-accent-emerald/30',
+  purple: 'bg-accent-violet/10 border-accent-violet/30',
 };
 
 const COLOR_DOT: Record<StickyColor, string> = {
-  yellow: 'bg-amber-300',
-  pink: 'bg-rose-300',
-  blue: 'bg-blue-300',
-  green: 'bg-emerald-300',
-  purple: 'bg-violet-300',
+  yellow: 'bg-accent-amber',
+  pink: 'bg-accent-rose',
+  blue: 'bg-accent-blue',
+  green: 'bg-accent-emerald',
+  purple: 'bg-accent-violet',
 };
 
 const AUTOSAVE_DEBOUNCE_MS = 600;
@@ -188,7 +188,7 @@ export function StickyNote({
           onClick={handleRemove}
           aria-label={t('deleteSticky')}
           title={t('delete')}
-          className="text-foreground/60 hover:bg-muted inline-flex h-5 w-5 items-center justify-center rounded hover:text-rose-600"
+          className="text-foreground/60 hover:bg-muted hover:text-destructive inline-flex h-5 w-5 items-center justify-center rounded"
         >
           <X className="h-3 w-3" />
         </button>

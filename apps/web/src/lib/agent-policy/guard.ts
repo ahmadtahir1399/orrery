@@ -1,9 +1,4 @@
-import {
-  agentApprovalRequests,
-  createAuditLog,
-  db,
-  type AgentApprovalRequest,
-} from '@tasknebula/db';
+import { agentApprovalRequests, createAuditLog, db, type AgentApprovalRequest } from '@orrery/db';
 import { evaluateAgentPolicy } from './evaluator';
 import type {
   AgentApprovalExecutor,

@@ -27,6 +27,7 @@ const UN_LOCALIZED_PREFIXES = [
 const PUBLIC_AUTH_ROUTES = [
   '/auth/signin',
   '/auth/signup',
+  '/auth/signout',
   '/auth/error',
   '/auth/verify-request',
   '/auth/verify-email',
@@ -54,7 +55,7 @@ function applyHtmlAttrs(response: NextResponse, locale: string): NextResponse {
   // Surface the resolved locale to client/server components via a request
   // header — useful for components that need locale without re-running the
   // next-intl resolver (e.g. the root layout sets <html lang>).
-  response.headers.set('x-tasknebula-locale', locale);
+  response.headers.set('x-orrery-locale', locale);
   return response;
 }
 
@@ -67,7 +68,7 @@ function resolveRequestLocale(request: NextRequest): string {
 
 function continueWithLocale(request: NextRequest, locale: string): NextResponse {
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set('x-tasknebula-locale', locale);
+  requestHeaders.set('x-orrery-locale', locale);
   return applyHtmlAttrs(NextResponse.next({ request: { headers: requestHeaders } }), locale);
 }
 
@@ -76,7 +77,7 @@ function handleRequest(req: NextAuthRequest, arrivalHref: string): NextResponse 
   const { pathname } = request.nextUrl;
   const isLoggedIn = !!(req as unknown as { auth?: unknown }).auth;
 
-  // TaskNebula uses authenticated REST route handlers and currently ships no
+  // Orrery uses authenticated REST route handlers and currently ships no
   // Server Actions. Reject forged Next-Action probes at the edge so Next.js
   // does not attempt to resolve attacker-supplied action ids and flood runtime
   // logs with "Failed to find Server Action" errors.
@@ -186,7 +187,7 @@ function handleRequest(req: NextAuthRequest, arrivalHref: string): NextResponse 
   // next-intl's `requestLocale` isn't populated — `request.ts` reads this
   // header to load the correct catalog for getMessages()/getTranslations().
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set('x-tasknebula-locale', resolvedLocale);
+  requestHeaders.set('x-orrery-locale', resolvedLocale);
 
   if (hasLocalePrefix) {
     return applyHtmlAttrs(

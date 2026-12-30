@@ -2,13 +2,15 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { throwApiResponseError } from '@/lib/client-api-errors';
+import { ApiResponseError, throwApiResponseError } from '@/lib/client-api-errors';
+import { useToast } from '@/hooks/use-toast';
 import {
   invalidateIssueCaches,
   matchesIssueList,
   issueMatchesListFilters,
 } from '@/lib/realtime/issue-cache';
 import type { WorkflowStatus } from '@/lib/hooks/use-workflow-statuses';
+import { workflowTransitionMessageKey } from '@/lib/workflows/transition-error-codes';
 
 export interface Issue {
   id: string;
@@ -260,6 +262,9 @@ export function useCreateIssue() {
 // Update issue mutation
 export function useUpdateIssue() {
   const queryClient = useQueryClient();
+  const t = useTranslations('hookErrors.issues');
+  const tTransition = useTranslations('workflowTransitionErrors');
+  const { toast } = useToast();
 
   return useMutation({
     mutationFn: async ({ issueId, data }: { issueId: string; data: Partial<Issue> }) => {
@@ -297,7 +302,16 @@ export function useUpdateIssue() {
       return { prevListsEntries, prevIssue };
     },
 
-    onError: (_err, { issueId }, context) => {
+    onError: (err, { issueId }, context) => {
+      // Tell the user why the change snapped back instead of failing silently.
+      const transitionKey = workflowTransitionMessageKey(
+        err instanceof ApiResponseError ? err.code : undefined
+      );
+      toast({
+        title: transitionKey ? tTransition(transitionKey) : t('update'),
+        variant: 'destructive',
+      });
+
       // Rollback
       if (context?.prevListsEntries) {
         for (const [key, data] of context.prevListsEntries) {

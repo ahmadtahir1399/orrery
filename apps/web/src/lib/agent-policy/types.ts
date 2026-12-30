@@ -1,4 +1,4 @@
-import type { AgentApprovalRequestStatus } from '@tasknebula/db';
+import type { AgentApprovalRequestStatus } from '@orrery/db';
 
 export type AgentPolicyEffect = 'allow' | 'deny' | 'require_approval';
 

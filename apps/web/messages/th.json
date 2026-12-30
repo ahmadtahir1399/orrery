@@ -44,7 +44,10 @@
     "audit_logs": "บันทึกการตรวจสอบ",
     "system": "ระบบ",
     "updates": "การอัปเดต",
-    "ai_transparency": "ความโปร่งใส AI"
+    "ai_transparency": "ความโปร่งใส AI",
+    "all_projects": "โปรเจกต์ทั้งหมด",
+    "initiatives": "ความริเริ่ม",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "สร้างงาน",
@@ -410,6 +413,9 @@
       "openInNewTab": "เปิดในแท็บใหม่",
       "more": "การดำเนินการเพิ่มเติม",
       "duplicate": "ทำสำเนา",
+      "duplicateTitle": "{title} (สำเนา)",
+      "duplicated": "สร้าง {key} แล้ว",
+      "duplicateFailed": "ทำสำเนาปัญหาไม่สำเร็จ",
       "archive": "เก็บถาวร",
       "delete": "ลบ",
       "deleteConfirm": "ลบงานนี้? ไม่สามารถยกเลิกได้",
@@ -481,7 +487,7 @@
     "viewDockerTag": "ดูแท็ก Docker",
     "published": "เผยแพร่เมื่อ {date}",
     "lastChecked": "ตรวจสอบล่าสุดเมื่อ {time}",
-    "checksDisabledHint": "การตรวจสอบการอัปเดตปิดอยู่ ตั้งค่า TASKNEBULA_ENABLE_UPDATE_CHECK=true เพื่อดูรุ่นใหม่ที่นี่",
+    "checksDisabledHint": "การตรวจสอบการอัปเดตปิดอยู่ ตั้งค่า ORRERY_ENABLE_UPDATE_CHECK=true เพื่อดูรุ่นใหม่ที่นี่",
     "notCheckedHint": "ยังไม่มีข้อมูลการเผยแพร่ เรียกใช้การตรวจสอบเพื่อเปรียบเทียบกับการเผยแพร่ล่าสุดที่เผยแพร่แล้ว",
     "releaseNotes": "บันทึกการเผยแพร่",
     "viewRelease": "ดูการเผยแพร่บน GitHub",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "เอาธงออก",
     "copyMarkdown": "คัดลอกเป็น Markdown",
     "copied": "คัดลอกไปยังคลิปบอร์ดแล้ว",
-    "comingSoon": "เร็วๆ นี้",
-    "flagFailed": "อัปเดตธงไม่สำเร็จ"
+    "comingSoon": "เร็วๆ นี้"
   },
   "issueHeaderExtra": {
     "flagged": "ติดธงแล้ว",
@@ -713,7 +718,10 @@
         "voiceRoom": "ห้องเสียง"
       },
       "live": "สด",
-      "offline": "ออฟไลน์"
+      "offline": "ออฟไลน์",
+      "callControls": "ตัวควบคุมการโทร",
+      "openCall": "เปิด {room}",
+      "muteShortcut": "{shortcut} เพื่อปิดหรือเปิดเสียง"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "ยังไม่มีการกล่าวถึง",
           "hint": "เมื่อเพื่อนร่วมทีม @กล่าวถึงหรือแสดงความคิดเห็นถึงคุณ จะปรากฏที่นี่"
         }
-      }
+      },
+      "mute_sounds": "ปิดเสียงการแจ้งเตือน",
+      "unmute_sounds": "เปิดเสียงการแจ้งเตือน"
     },
     "filter": {
       "search_placeholder": "ค้นหาการแจ้งเตือน…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "เลื่อนแล้ว",
         "snooze_description": "เลื่อนจนถึงพรุ่งนี้ (สตับฝั่งแบ็กเอนด์)"
       }
+    },
+    "realtime": {
+      "someone": "ใครบางคน",
+      "mentionTitle": "{name} กล่าวถึงคุณ",
+      "mentionTitleIn": "{name} กล่าวถึงคุณใน {place}",
+      "mentionFallbackBody": "เปิดการสนทนาเพื่อตอบกลับ",
+      "open": "เปิด",
+      "callStartedTitle": "{name} เริ่มการโทรใน {place}",
+      "callStartedBody": "{project} · เข้าร่วมเพื่อพูดคุยสด",
+      "joinCall": "เข้าร่วม"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "เลือกแล้ว {count} รายการ",
+      "select_issue": "เลือก {key}",
+      "clear_selection": "ล้างการเลือก",
       "update": "อัปเดต",
       "change_status": "เปลี่ยนสถานะ",
       "change_priority": "เปลี่ยนลำดับความสำคัญ",
@@ -1324,7 +1346,9 @@
     "log_work": "บันทึกงาน",
     "add_log_work": "+ บันทึกงาน",
     "no_work_logged": "ยังไม่มีการบันทึกงาน",
-    "anon_user_name": "คุณ"
+    "anon_user_name": "คุณ",
+    "status_transition_not_allowed": "เวิร์กโฟลว์ของโปรเจกต์นี้ไม่อนุญาตให้ย้ายจากสถานะปัจจุบันไปยังสถานะนี้",
+    "status_transition_not_allowed_short": "ไม่อนุญาต"
   },
   "kanban": {
     "loadFailed": "โหลดงานไม่สำเร็จ",
@@ -1365,7 +1389,8 @@
       "emptyTitle": "ยังไม่มีงานที่นี่",
       "emptyBody": "วางงานลงใน <strong>{name}</strong> หรือสร้างใหม่",
       "newIssue": "งานใหม่",
-      "generateWithAi": "สร้างด้วย AI"
+      "generateWithAi": "สร้างด้วย AI",
+      "dropNotAllowed": "เวิร์กโฟลว์ไม่อนุญาต"
     },
     "card": {
       "urgentPriority": "ลำดับความสำคัญเร่งด่วน",
@@ -1550,6 +1575,10 @@
     "org_created_title": "สร้างองค์กรแล้ว",
     "org_created_description": "สร้าง {name} เรียบร้อยแล้ว",
     "org_create_error_title": "สร้างองค์กรไม่สำเร็จ",
+    "org_create_error_description": "เกิดข้อผิดพลาด โปรดลองอีกครั้ง",
+    "org_slug_taken": "สลักของ URL นี้ถูกใช้แล้ว ลองใช้อันอื่น",
+    "org_create_limit": "คุณถึงจำนวนองค์กรสูงสุดที่เป็นเจ้าของได้แล้ว",
+    "org_create_disabled": "การสร้างองค์กรถูกปิดบนเซิร์ฟเวอร์นี้ ขอคำเชิญจากผู้ดูแลระบบ",
     "org_switch_aria": "สลับองค์กร",
     "org_select": "เลือกองค์กร",
     "org_none": "ไม่มีองค์กร",
@@ -1800,6 +1829,11 @@
       "coming_soon": "เร็วๆ นี้",
       "connect": "เชื่อมต่อ",
       "connect_jira": "เชื่อมต่อ Jira",
+      "connect_slack": "เชื่อมต่อ Slack",
+      "slack_workspace": "พื้นที่ทำงาน: {label}",
+      "slack_disconnect_confirm": "ยกเลิกการเชื่อมต่อ Slack จากพื้นที่ทำงานนี้หรือไม่",
+      "slack_not_configured": "ยังไม่ได้ตั้งค่าบนเซิร์ฟเวอร์นี้ ผู้ดูแลแพลตฟอร์มสามารถเพิ่มข้อมูลรับรอง Slack ได้ที่ ผู้ดูแลระบบ → การเชื่อมต่อ",
+      "jira_not_configured": "ยังไม่ได้ตั้งค่าบนเซิร์ฟเวอร์นี้ ผู้ดูแลแพลตฟอร์มสามารถเพิ่มข้อมูลรับรอง Jira ได้ที่ ผู้ดูแลระบบ → การเชื่อมต่อ",
       "connect_github": "เชื่อมต่อ GitHub",
       "connect_sentry": "เชื่อมต่อ Sentry",
       "disconnect": "ตัดการเชื่อมต่อ",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "บันทึกการตั้งค่า webhook เรียบร้อยแล้ว",
       "created_toast_desc": "สร้าง webhook เรียบร้อยแล้ว",
       "save_failed_title": "บันทึกไม่สำเร็จ",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "ในช่วงเวลาเหล่านี้ เราจะไม่ส่งอีเมล รองรับช่วงข้ามคืน เช่น 22:00–08:00",
       "working": "กำลังทำงาน…",
       "save_changes": "บันทึกการเปลี่ยนแปลง",
-      "skeleton_loading": "กำลังโหลดการตั้งค่าการแจ้งเตือน..."
+      "skeleton_loading": "กำลังโหลดการตั้งค่าการแจ้งเตือน...",
+      "alerts_heading": "การแจ้งเตือนด้วยเสียงและบนเดสก์ท็อป",
+      "alerts_desc": "การตั้งค่าเหล่านี้ใช้กับเบราว์เซอร์นี้เท่านั้นและบันทึกทันที",
+      "alerts_sound_title": "เสียงการแจ้งเตือน",
+      "alerts_sound_desc": "เล่นเสียงเมื่อมีคนกล่าวถึงคุณ",
+      "alerts_test_sound": "ทดสอบเสียง",
+      "alerts_chat_title": "เสียงข้อความแชท",
+      "alerts_chat_desc": "เล่นเสียงเบาๆ เมื่อมีข้อความใหม่ในแชทโปรเจกต์ที่เปิดอยู่",
+      "alerts_volume_title": "ระดับเสียง",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "การแจ้งเตือนบนเดสก์ท็อป",
+      "alerts_desktop_desc": "แสดงการแจ้งเตือนของระบบขณะที่ Orrery ทำงานเบื้องหลัง",
+      "alerts_desktop_denied": "การแจ้งเตือนถูกบล็อกสำหรับเว็บไซต์นี้ โปรดอนุญาตในการตั้งค่าเว็บไซต์ของเบราว์เซอร์แล้วลองอีกครั้ง",
+      "alerts_desktop_unsupported": "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือนบนเดสก์ท็อป",
+      "alerts_desktop_test_title": "เปิดการแจ้งเตือนบนเดสก์ท็อปแล้ว",
+      "alerts_desktop_test_body": "คุณจะเห็นการกล่าวถึงที่นี่ขณะที่ Orrery ทำงานเบื้องหลัง",
+      "alerts_call_title": "การแจ้งเตือนสายเรียกเข้า",
+      "alerts_call_desc": "ส่งเสียงเรียกและแสดงคำเชิญเข้าร่วมเมื่อเพื่อนร่วมทีมเริ่มการโทรในห้องที่คุณเข้าถึงได้",
+      "alerts_call_sounds_title": "เสียงเมื่อมีคนเข้าร่วมหรือออกจากการโทร",
+      "alerts_call_sounds_desc": "เล่นเสียงเบาๆ เมื่อมีคนเข้าร่วมหรือออกจากการโทรของคุณ",
+      "alerts_test_call_sound": "ทดสอบเสียงการโทร"
     },
     "appearance": {
       "load_failed": "โหลดการตั้งค่ารูปลักษณ์ไม่สำเร็จ",
@@ -2110,10 +2164,6 @@
       "mode_dark": "มืด",
       "mode_system": "ระบบ",
       "palette_kicker": "จานสี",
-      "color_theme_heading": "ธีมสี",
-      "color_theme_desc": "เฉดสีหลักที่ใช้สำหรับสีเน้นแบบโต้ตอบและสีของแบรนด์",
-      "accent_label": "สีเน้น",
-      "color_theme_sr": "การเลือกธีมสี",
       "appearance_kicker": "รูปลักษณ์",
       "visual_style_heading": "สไตล์ภาพ",
       "visual_style_desc": "การจัดการพื้นผิวโดยรวมทั่วทั้งพื้นที่ทำงาน",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "ฟอนต์เรขาคณิตแบบกะทัดรัดจากเวอร์ชันก่อนหน้า",
       "font_sample": "Aa",
-      "theme_default": "น้ำเงิน",
-      "theme_ocean": "เขียวอมฟ้า",
-      "theme_forest": "เขียว",
-      "theme_sunset": "ส้ม",
-      "theme_purple": "ม่วง",
-      "theme_rose": "ชมพู",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "ปรับแต่งธีม",
+      "themes_desc": "เลือกธีมหนึ่งสำหรับโหมดสว่างและอีกหนึ่งสำหรับโหมดมืด โหมดสีของคุณจะกำหนดว่าธีมใดแสดงบนหน้าจอ",
+      "light_themes_heading": "ธีมสว่าง",
+      "dark_themes_heading": "ธีมมืด",
+      "themes_on_screen": "กำลังแสดง",
+      "switch_to_light": "สลับเป็นโหมดสว่าง",
+      "switch_to_dark": "สลับเป็นโหมดมืด",
+      "style_modern_desc": "พื้นผิวทึบแบบซ้อนชั้นที่มีมิติอย่างนุ่มนวล",
+      "style_glass_desc": "พื้นผิวโปร่งแสงและเบลอบนแสงแวดล้อม",
+      "style_minimal_desc": "พื้นผิวเรียบพร้อมมุมที่กระชับขึ้น",
+      "animations_desc": "การเคลื่อนไหวของอินเทอร์เฟซและการเปลี่ยนธีมอย่างลื่นไหล",
+      "gradients_desc": "สีแวดล้อมอ่อน ๆ ด้านหลังพื้นที่ทำงาน",
+      "theme_name_orrery_light": "Orrery สว่าง",
+      "theme_name_porcelain": "กระเบื้องเคลือบ",
+      "theme_name_linen": "ลินิน",
+      "theme_name_sage": "เสจ",
+      "theme_name_lavender": "ลาเวนเดอร์",
+      "theme_name_blush": "ชมพูระเรื่อ",
+      "theme_name_glacier": "ธารน้ำแข็ง",
+      "theme_name_dune": "เนินทราย",
+      "theme_name_slate": "หินชนวน",
+      "theme_name_plum": "พลัม",
+      "theme_name_orrery_dark": "Orrery มืด",
+      "theme_name_midnight": "เที่ยงคืน",
+      "theme_name_obsidian": "ออบซิเดียน",
+      "theme_name_carbon": "คาร์บอน",
+      "theme_name_ember": "ถ่านคุ",
+      "theme_name_fjord": "ฟยอร์ด",
+      "theme_name_evergreen": "เขียวตลอดปี",
+      "theme_name_nebula": "เนบิวลา",
+      "theme_name_merlot": "เมอร์โล",
+      "theme_name_abyss": "ห้วงลึก"
     },
     "orgComms": {
       "toggle_enabled_label": "เปิดใช้งานโมดูล",
@@ -2218,6 +2294,8 @@
       "intro": "เลือกผู้ให้บริการ เราจะกรอกโมเดลที่เหมาะสมให้อัตโนมัติ วางคีย์ API ของคุณ (หรือเว้นว่างไว้เพื่อใช้ค่าเริ่มต้นของแพลตฟอร์ม) คลิกเดียว — เสร็จ คุณสามารถปรับแต่งได้ด้านล่าง",
       "provider_label": "ผู้ให้บริการ",
       "provider_native": "Orrery เนทีฟ (ไม่มี LLM)",
+      "provider_gemini": "Google Gemini (ฟรี)",
+      "gemini_catalog": "โมเดล Gemini",
       "model_label": "โมเดล",
       "manage_profiles": "จัดการโปรไฟล์ที่บันทึกไว้",
       "select_model": "เลือกโมเดล",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "ผู้ให้บริการ",
       "provider_native": "Orrery เนทีฟ",
+      "provider_gemini": "Google Gemini (ฟรี)",
       "provider_custom": "อะแดปเตอร์ที่กำหนดเอง",
       "quick_picks": "ตัวเลือกด่วนของโมเดลปัจจุบัน",
       "custom_model_id": "ID โมเดลที่กำหนดเอง",
@@ -2726,6 +2805,10 @@
         "selectPage": "เลือกหน้าจากแถบด้านข้างเพื่อเริ่มต้น",
         "noPages": "ยังไม่มีหน้าในพื้นที่นี้",
         "readOnly": "พื้นที่แบบอ่านอย่างเดียว"
+      },
+      "accessDenied": {
+        "title": "คุณไม่มีสิทธิ์เข้าถึงเอกสารของพื้นที่ทำงานนี้",
+        "description": "ขอให้ผู้ดูแลพื้นที่ทำงานเพิ่มคุณ หรือสลับไปยังพื้นที่ทำงานที่คุณเป็นสมาชิก"
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "ยังไม่มีเทมเพลต",
+    "no_templates_yet_hint": "สร้างเทมเพลตเพื่อใช้รายการงาน โปรเจกต์ และหน้าซ้ำ",
+    "no_templates_yet_hint_member": "ขอให้ผู้ดูแลพื้นที่ทำงานเพิ่มเทมเพลต"
   },
   "projectConfig": {
     "loading": "กำลังโหลด…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "อัปเดต {date}",
       "hint": {
         "openai": "ใช้เมื่อพื้นที่ทำงานยังไม่ได้กรอกคีย์ OpenAI ของตัวเอง ขึ้นต้นด้วย sk-…",
-        "anthropic": "ใช้เมื่อพื้นที่ทำงานยังไม่ได้กรอกคีย์ Anthropic ของตัวเอง ขึ้นต้นด้วย sk-ant-…"
+        "anthropic": "ใช้เมื่อพื้นที่ทำงานยังไม่ได้กรอกคีย์ Anthropic ของตัวเอง ขึ้นต้นด้วย sk-ant-…",
+        "gemini": "คีย์ฟรีจาก Google AI Studio ใช้กับทุกพื้นที่ทำงานที่ไม่มีคีย์ของตัวเอง ขึ้นต้นด้วย AIza…"
       },
       "saveFailedDescription": "ไม่สามารถบันทึกข้อมูลรับรองได้ โปรดลองอีกครั้ง",
       "removeFailedDescription": "ไม่สามารถลบข้อมูลรับรองได้ โปรดลองอีกครั้ง",
@@ -3930,7 +4017,7 @@
         "testSent": "ส่งอีเมลทดสอบแล้ว",
         "testSentDescription": "ส่งไปยัง {recipient} ผ่านการกำหนดค่า {source}",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Host",
         "port": "Port",
         "username": "ชื่อผู้ใช้",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3 secret key",
         "s3SecretKeyStored": "S3 secret key (จัดเก็บ: {preview})",
         "s3SecretPlaceholder": "S3 secret",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "ปลายทาง S3 แบบกำหนดเอง",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "ไม่ระบุชื่อ",
     "initiative_detail_blockers_label": "อุปสรรค:",
     "initiative_detail_next_label": "ถัดไป:",
-    "initiative_detail_error_load": "ไม่สามารถโหลดโครงการริเริ่มได้"
+    "initiative_detail_error_load": "ไม่สามารถโหลดโครงการริเริ่มได้",
+    "initiative_form_edit_title": "แก้ไขความริเริ่ม",
+    "initiative_form_dialog_description": "รวมโปรเจกต์ที่เกี่ยวข้องไว้ในสายงานเดียว ความคืบหน้าจะถูกรวมจากทุกโปรเจกต์ที่เชื่อมโยง",
+    "initiative_form_target_date": "วันที่เป้าหมาย",
+    "initiative_form_parent": "ความริเริ่มหลัก",
+    "initiative_form_parent_none": "ไม่มี (ระดับบนสุด)",
+    "initiative_form_parent_hint": "วางความริเริ่มนี้ไว้ใต้ความริเริ่มอื่น ได้ลึกสูงสุด 5 ระดับ",
+    "initiative_form_projects": "โปรเจกต์",
+    "initiative_form_projects_hint": "ความคืบหน้าคำนวณจากงานในโปรเจกต์เหล่านี้",
+    "initiative_form_projects_empty": "พื้นที่ทำงานนี้ยังไม่มีโปรเจกต์",
+    "initiative_form_projects_create": "สร้างโปรเจกต์",
+    "initiative_form_save": "บันทึกการเปลี่ยนแปลง",
+    "initiative_form_saving": "กำลังบันทึก...",
+    "initiative_form_saved_title": "อัปเดตความริเริ่มแล้ว",
+    "initiative_form_saved_description": "บันทึกการเปลี่ยนแปลงของคุณแล้ว",
+    "initiative_form_error_depth": "ซ้อนความริเริ่มได้ลึกสูงสุด 5 ระดับเท่านั้น",
+    "initiative_form_error_name_taken": "มีความริเริ่มชื่อนี้อยู่แล้วในพื้นที่ทำงานนี้",
+    "initiative_form_error_cycle": "ไม่สามารถย้ายความริเริ่มไปไว้ใต้ความริเริ่มย่อยของตัวเองได้",
+    "initiative_detail_edit": "แก้ไข",
+    "initiative_detail_delete": "ลบความริเริ่ม",
+    "initiative_detail_delete_title": "ลบความริเริ่มนี้หรือไม่?",
+    "initiative_detail_delete_description": "“{name}” และการอัปเดตสถานะทั้งหมดจะถูกลบอย่างถาวร โปรเจกต์ที่เชื่อมโยงจะไม่ได้รับผลกระทบ",
+    "initiative_detail_delete_has_children": "ย้ายหรือลบความริเริ่มย่อยก่อน",
+    "initiative_detail_deleted_title": "ลบความริเริ่มแล้ว",
+    "initiative_detail_target": "เป้าหมาย: {date}",
+    "initiative_detail_no_target": "ไม่มีวันที่เป้าหมาย",
+    "initiative_detail_parent": "เป็นส่วนหนึ่งของ",
+    "initiative_detail_manage_projects": "จัดการ",
+    "initiative_detail_link_projects": "เชื่อมโยงโปรเจกต์",
+    "initiative_detail_add_sub_initiative": "เพิ่มความริเริ่มย่อย",
+    "initiative_detail_no_sub_initiatives": "ยังไม่มีความริเริ่มย่อย"
   },
   "pagesProjects": {
     "metaTitle": "โปรเจกต์ | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, other {งาน}}",
     "sprintLabel": "{count, plural, other {สปรินต์}}",
     "dialogDescription": "โปรเจกต์สืบทอดองค์กรปัจจุบันและสามารถอยู่ในพื้นที่ทีมได้ตามต้องการ",
-    "closeDialog": "ปิดกล่องโต้ตอบ",
     "projectName": "ชื่อโปรเจกต์",
     "projectNamePlaceholder": "โปรเจกต์สุดเจ๋งของฉัน",
     "projectKey": "คีย์โปรเจกต์",
@@ -5062,6 +5178,10 @@
       "body": "เราได้ส่งลิงก์ยืนยันให้คุณแล้ว คลิกเพื่อยืนยันที่อยู่อีเมลของคุณและดำเนินการต่อ ลิงก์จะหมดอายุภายใน 24 ชั่วโมง",
       "didntGet": "ไม่ได้รับอีเมลใช่ไหม ตรวจสอบโฟลเดอร์สแปมหรือส่งอีกครั้ง",
       "backToSignIn": "กลับไปที่หน้าเข้าสู่ระบบ"
+    },
+    "signOut": {
+      "title": "กำลังออกจากระบบ",
+      "description": "อีกสักครู่คุณจะถูกพาไปยังหน้าลงชื่อเข้าใช้"
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Sign in",
           "createWorkspace": "Create workspace"
         },
-        "copyright": "© {year} Orrery สงวนลิขสิทธิ์",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear, and Plane are trademarks of their respective owners."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "เชื่อมต่อด้วยอีเมล Atlassian + โทเค็น API ยังไม่รองรับสปรินต์และไฟล์แนบ"
+          "description": "ใช้ไซต์ Jira ที่เชื่อมต่อไว้ หรืออีเมล Atlassian + โทเค็น API นำเข้าประเภทงาน ความคิดเห็น สปรินต์ และไฟล์แนบ"
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "เลือกโครงการ",
       "noProjectsAvailable": "สร้างโปรเจ็กต์ก่อนดำเนินการนำเข้า",
       "noPreviewRows": "ไม่พบบันทึกที่นำเข้าได้ในแหล่งที่มานี้",
-      "networkError": "ข้อผิดพลาดของเครือข่าย โปรดลองอีกครั้ง"
+      "networkError": "ข้อผิดพลาดของเครือข่าย โปรดลองอีกครั้ง",
+      "jiraUseConnection": "ใช้ไซต์ Jira ที่เชื่อมต่อไว้ ({site})",
+      "jiraUseConnectionHint": "นำเข้าด้วยบัญชี Jira ที่เชื่อมต่อไว้ในการตั้งค่า → การผสานรวม ไม่ต้องใช้โทเค็น API",
+      "errors": {
+        "invalid_request": "คำขอนำเข้าไม่ครบถ้วน โหลดหน้าใหม่แล้วลองอีกครั้ง",
+        "forbidden": "คุณไม่มีสิทธิ์นำเข้าไปยังพื้นที่ทำงานหรือโปรเจกต์นี้",
+        "project_not_found": "ไม่มีโปรเจกต์ปลายทางนี้แล้ว",
+        "unknown_source": "ไม่รองรับแหล่งนำเข้านี้",
+        "jira_not_connected": "ยังไม่ได้เชื่อมต่อ Jira เชื่อมต่อในการตั้งค่าการผสานรวม หรือใช้โทเค็น API",
+        "jira_connection_invalid": "การเชื่อมต่อ Jira ไม่สมบูรณ์ เชื่อมต่อ Jira ใหม่ในการตั้งค่าการผสานรวม",
+        "jira_session_expired": "เซสชัน Jira หมดอายุ เชื่อมต่อ Jira ใหม่ในการตั้งค่าการผสานรวม",
+        "jira_settings_permission": "เฉพาะผู้ดูแลพื้นที่ทำงานเท่านั้นที่นำเข้าผ่านไซต์ Jira ที่เชื่อมต่อได้",
+        "jira_credentials_missing": "กรอกไซต์ Atlassian อีเมล และโทเค็น API",
+        "jira_auth_failed": "Jira ปฏิเสธข้อมูลรับรอง ตรวจสอบอีเมลและโทเค็น API หรือเชื่อมต่อ Jira ใหม่",
+        "jira_forbidden": "บัญชี Jira นี้ดูโปรเจกต์เหล่านี้ไม่ได้",
+        "jira_site_not_found": "ไม่พบไซต์ Jira นี้ ตรวจสอบที่อยู่ไซต์",
+        "jira_query_invalid": "Jira ปฏิเสธการค้นหา ตรวจสอบคิวรี JQL",
+        "jira_rate_limited": "Jira กำลังจำกัดคำขอ ลองอีกครั้งในอีกไม่กี่นาที",
+        "jira_unavailable": "Jira ไม่พร้อมใช้งานในขณะนี้ ลองอีกครั้งภายหลัง",
+        "jira_too_many_issues": "มีงานตรงกันมากกว่า 20,000 รายการ จำกัดคิวรี JQL ให้แคบลง",
+        "source_request_failed": "แหล่งข้อมูลปฏิเสธคำขอ ตรวจสอบข้อมูลรับรองแล้วลองอีกครั้ง"
+      }
     },
     "members": {
       "kicker": "การเข้าถึง",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "แก้ไขเมื่อ {count} ชั่วโมงที่แล้ว",
     "editedDaysAgo": "แก้ไขเมื่อ {count} วันที่แล้ว",
     "keyboardShortcuts": "ทางลัดแป้นพิมพ์",
-    "keyboardShortcutsDescription": "เคลื่อนที่ใน taskNebula ได้เร็วขึ้นด้วยทางลัดเหล่านี้"
+    "keyboardShortcutsDescription": "เคลื่อนที่ใน Orrery ได้เร็วขึ้นด้วยทางลัดเหล่านี้"
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "กำลังส่ง…",
         "edited": "แก้ไขแล้ว",
         "delete": "ลบ",
-        "messageDeleted": "ลบข้อความแล้ว"
+        "messageDeleted": "ลบข้อความแล้ว",
+        "edit": "แก้ไข",
+        "editLabel": "แก้ไขข้อความ",
+        "editHint": "Enter เพื่อบันทึก · Esc เพื่อยกเลิก",
+        "save": "บันทึก",
+        "editFailed": "แก้ไขข้อความไม่สำเร็จ",
+        "actions": "การดำเนินการกับข้อความ",
+        "react": "แสดงความรู้สึกด้วย {emoji}"
       },
       "moderation": {
         "deletedCleared": "ล้างข้อความที่ถูกลบแล้ว",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter เพื่อส่ง · Shift+Enter เพื่อขึ้นบรรทัดใหม่ · @ เพื่อกล่าวถึง",
+      "newMessages": "{count, plural, other {ข้อความใหม่ # ข้อความ}}",
+      "typing": {
+        "someone": "ใครบางคน",
+        "one": "{name} กำลังพิมพ์…",
+        "two": "{first} และ {second} กำลังพิมพ์…",
+        "many": "หลายคนกำลังพิมพ์…"
+      },
+      "mentions": {
+        "listLabel": "กล่าวถึงเพื่อนร่วมทีม",
+        "noMatches": "ไม่พบเพื่อนร่วมทีมที่ตรงกัน"
+      },
+      "day": {
+        "today": "วันนี้",
+        "yesterday": "เมื่อวาน"
+      },
+      "notify": {
+        "newMessageIn": "ข้อความใหม่ใน {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, other {ส่งไฟล์แนบ # ไฟล์}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "ไม่สามารถอัปเดตปัญหาได้"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "สร้างองค์กรของคุณ",
+    "description": "องค์กรเป็นที่รวมโปรเจกต์ งาน และทีมของคุณ สร้างองค์กรเพื่อเริ่มต้น คุณจะเป็นเจ้าของและเชิญเพื่อนร่วมทีมได้",
+    "create_button": "สร้างองค์กร",
+    "invite_hint": "ต้องการเข้าร่วมทีมที่มีอยู่แล้ว? ขอให้ผู้ดูแลทีมส่งคำเชิญให้คุณ"
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "ไม่มีปัญหานี้แล้ว หรือคุณไม่มีสิทธิ์เข้าถึง",
+    "workflowNotFound": "โปรเจกต์นี้ไม่มีเวิร์กโฟลว์สำหรับการเปลี่ยนสถานะ",
+    "statusInvalid": "สถานะนั้นไม่ได้อยู่ในเวิร์กโฟลว์ของโปรเจกต์นี้",
+    "notAllowed": "เวิร์กโฟลว์ของโปรเจกต์ไม่อนุญาตให้เปลี่ยนสถานะนี้",
+    "actorForbidden": "คุณไม่มีสิทธิ์เปลี่ยนสถานะนี้",
+    "approvalRequired": "การเปลี่ยนสถานะนี้ต้องได้รับการอนุมัติก่อนนำไปใช้",
+    "policyInvalid": "การเปลี่ยนผ่านเวิร์กโฟลว์นี้ตั้งค่าไม่ถูกต้อง โปรดขอให้ผู้ดูแลระบบแก้ไข",
+    "policyUnsupported": "การเปลี่ยนผ่านนี้ใช้กฎที่ยังไม่สามารถนำไปใช้ได้",
+    "relationshipInvalid": "ผู้รับผิดชอบหรือสปรินต์ที่เลือกไม่ได้อยู่ในโปรเจกต์นี้",
+    "conflict": "ปัญหามีการเปลี่ยนแปลงระหว่างนี้ โปรดรีเฟรชแล้วลองอีกครั้ง"
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "ผู้ช่วยด้านโปรเจกต์ของคุณ",
+    "openButton": "ถาม Orrey",
+    "openFullPage": "เปิดแบบเต็มหน้า",
+    "emptyState": "ขอภาพรวมของโปรเจกต์ หรือบอกว่าต้องการให้สร้างหรือแก้ไขงานใด",
+    "placeholder": "พิมพ์ข้อความถึง Orrey…",
+    "send": "ส่ง",
+    "thinking": "กำลังคิด…",
+    "errorGeneric": "เกิดข้อผิดพลาด โปรดลองอีกครั้ง",
+    "rateLimited": "คุณส่งข้อความเร็วเกินไป รอสักครู่แล้วลองอีกครั้ง",
+    "budgetExhausted": "งบประมาณ AI ของพื้นที่ทำงานนี้หมดแล้วในขณะนี้ เพิ่มคีย์ของคุณเองเพื่อแชตต่อ",
+    "newChat": "แชตใหม่",
+    "conversations": "แชต",
+    "noConversations": "ยังไม่มีแชต",
+    "untitledChat": "แชตที่ไม่มีชื่อ",
+    "suggestionOverview": "ขอภาพรวมของทุกโปรเจกต์",
+    "suggestionMine": "มีงานอะไรมอบหมายให้ฉันบ้าง",
+    "suggestionUnassigned": "งานไหนยังไม่ได้มอบหมาย",
+    "freeRemaining": "ข้อความฟรีที่เหลือ: {remaining}/{limit}",
+    "freeResets": "รีเซ็ต {time}",
+    "freeLimitTitle": "คุณใช้ข้อความฟรีหมดแล้ว",
+    "freeLimitBody": "เพิ่มคีย์ AI ของคุณเองเพื่อแชตได้ไม่จำกัด หรือรอจนกว่าข้อความฟรีจะรีเซ็ต",
+    "noKeyTitle": "Orrey ยังไม่ได้เชื่อมต่อกับผู้ให้บริการ AI",
+    "noKeyBody": "เพิ่มคีย์ AI ของคุณเองเพื่อเริ่มแชต",
+    "addKey": "เพิ่มคีย์ของคุณ",
+    "usingOwnKey": "กำลังใช้คีย์ {provider} ของคุณ",
+    "usingWorkspaceKey": "กำลังใช้คีย์ {provider} ของพื้นที่ทำงาน",
+    "providerError": "ไม่สามารถติดต่อผู้ให้บริการ AI ได้ ลองอีกครั้งในอีกสักครู่",
+    "providerAuthError": "ผู้ให้บริการ AI ปฏิเสธคีย์ ตรวจสอบได้ที่โมเดลและคีย์",
+    "providerBusy": "ผู้ให้บริการ AI ไม่ว่างในขณะนี้ ลองอีกครั้งในอีกสักครู่",
+    "settingsButton": "โมเดลและคีย์",
+    "settingsTitle": "โมเดลและคีย์ API",
+    "settingsDescription": "ใช้คีย์ของคุณเองเพื่อแชตได้ไม่จำกัด คีย์จะถูกเข้ารหัสไว้และจะไม่แสดงอีกหลังจากบันทึก",
+    "provider": "ผู้ให้บริการ",
+    "model": "โมเดล",
+    "modelHint": "เลือกจากคำแนะนำ หรือพิมพ์โมเดลใดก็ได้ที่คีย์ของคุณใช้ได้",
+    "apiKey": "คีย์ API",
+    "apiKeyKeepHint": "เว้นว่างไว้เพื่อใช้คีย์ที่บันทึกไว้ ({preview}) ต่อ",
+    "getKey": "รับคีย์",
+    "save": "บันทึก",
+    "removeKey": "ลบคีย์ของฉัน",
+    "saved": "บันทึกการตั้งค่า Orrey แล้ว",
+    "removed": "ลบคีย์ของคุณแล้ว",
+    "saveFailed": "บันทึกไม่สำเร็จ โปรดลองอีกครั้ง",
+    "keyRequired": "ใส่คีย์ API สำหรับผู้ให้บริการนี้",
+    "actionCreate": "สร้างงาน",
+    "actionUpdate": "อัปเดตงาน",
+    "actionAssign": "มอบหมายงาน",
+    "actionTransition": "เปลี่ยนสถานะ",
+    "actionComment": "เพิ่มความคิดเห็น",
+    "confirm": "ยืนยัน",
+    "cancel": "ยกเลิก",
+    "actionDone": "เสร็จแล้ว",
+    "actionDoneKey": "เสร็จแล้ว · {key}",
+    "actionCancelled": "ยกเลิกแล้ว",
+    "actionFailed": "ไม่สามารถทำการเปลี่ยนแปลงนี้ได้",
+    "fieldProject": "โปรเจกต์",
+    "fieldTitle": "ชื่อเรื่อง",
+    "fieldPriority": "ความสำคัญ",
+    "fieldAssignee": "ผู้รับผิดชอบ",
+    "fieldStatus": "สถานะ",
+    "fieldIssue": "งาน",
+    "fieldComment": "ความคิดเห็น",
+    "fieldDescription": "คำอธิบาย",
+    "unassigned": "ยังไม่ได้มอบหมาย",
+    "notAllowedForRole": "คำขอนี้บางส่วนไม่ได้รับอนุญาตสำหรับบทบาทของคุณ",
+    "priority": {
+      "critical": "วิกฤต",
+      "high": "สูง",
+      "medium": "ปานกลาง",
+      "low": "ต่ำ",
+      "none": "ไม่มี"
+    }
   }
 }

@@ -45,12 +45,8 @@ const config: Config = {
       colors: {
         border: 'hsl(var(--border))',
         'border-strong': 'hsl(var(--border-strong))',
-        // Semantic dark surface tokens (FEAT-31). Resolve to literal RGB
-        // values rather than tokens so they look right regardless of the
-        // current `data-theme` / `.dark` scope. Kept additive — existing
-        // `surface` HSL tokens above are untouched for backward compat.
-        'border-subtle': 'rgb(255 255 255 / 0.05)',
-        'ring-focus': 'rgb(250 250 250 / 0.20)', // zinc-50/20
+        'border-subtle': 'hsl(var(--border) / 0.6)',
+        'ring-focus': 'hsl(var(--ring) / 0.35)',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
@@ -70,15 +66,36 @@ const config: Config = {
         rail: {
           DEFAULT: 'hsl(var(--rail))',
           foreground: 'hsl(var(--rail-foreground))',
+          active: 'hsl(var(--rail-foreground-active))',
+          hover: 'hsl(var(--rail-hover))',
+          selected: 'hsl(var(--rail-selected))',
+          border: 'hsl(var(--rail-border))',
+        },
+        // Deep band: always-dark sections (auth aside, marketing night bands).
+        band: {
+          DEFAULT: 'hsl(var(--band))',
+          foreground: 'hsl(var(--band-foreground))',
+          muted: 'hsl(var(--band-muted))',
+          border: 'hsl(var(--band-border))',
+          raised: 'hsl(var(--band-raised))',
+          accent: 'hsl(var(--band-accent))',
+        },
+        // Secondary accent of the active palette.
+        highlight: {
+          DEFAULT: 'hsl(var(--highlight))',
+          foreground: 'hsl(var(--highlight-foreground))',
+          soft: 'hsl(var(--highlight-soft))',
+        },
+        // Interaction states shared by menus, lists, and navigation.
+        state: {
+          hover: 'hsl(var(--accent))',
+          active: 'hsl(var(--state-active))',
+          selected: 'hsl(var(--state-selected))',
+          'selected-foreground': 'hsl(var(--state-selected-foreground))',
         },
         surface: {
           DEFAULT: 'hsl(var(--surface))',
           2: 'hsl(var(--surface-2))',
-          // FEAT-31 dark surfaces — zinc-950 base, zinc-900 elevated. Used by
-          // glassmorphism panels + modernized cards. Light theme can still
-          // override via the existing `--surface` HSL token.
-          dark: 'rgb(9 9 11)', // zinc-950
-          elevated: 'rgb(24 24 27)', // zinc-900
         },
         primary: {
           DEFAULT: 'hsl(var(--primary))',

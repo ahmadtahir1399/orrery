@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { throwApiResponseError } from '@/lib/client-api-errors';
+import { isApiPermissionError, throwApiResponseError } from '@/lib/client-api-errors';
 
 interface DocumentSpace {
   id: string;
@@ -184,6 +184,8 @@ export function useDocumentPages(filters?: {
         pages: DocumentPageSummary[];
       }>;
     },
+    // A refused workspace stays refused: show the no-access state at once.
+    retry: (failureCount, error) => !isApiPermissionError(error) && failureCount < 3,
   });
 }
 

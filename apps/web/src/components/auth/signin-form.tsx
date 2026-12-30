@@ -95,7 +95,15 @@ const BANNER_TONE_STYLES: Record<BannerTone, string> = {
   danger: 'panel-danger text-destructive',
 };
 
-export function SignInForm() {
+interface AuthEntryFormProps {
+  /**
+   * OAuth providers resolved by the server page. When present the form renders
+   * immediately and skips the client-side setup/provider round trips.
+   */
+  initialOAuthProviders?: { github: boolean; google: boolean };
+}
+
+export function SignInForm({ initialOAuthProviders }: AuthEntryFormProps = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const tAuth = useTranslations('auth');
@@ -103,10 +111,12 @@ export function SignInForm() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [checkingSetup, setCheckingSetup] = useState(true);
+  const [checkingSetup, setCheckingSetup] = useState(!initialOAuthProviders);
   const [dismissedBannerKey, setDismissedBannerKey] = useState<string | null>(null);
-  const [oauthProviders, setOauthProviders] = useState<OAuthProviderAvailability>(
-    EMPTY_OAUTH_PROVIDER_AVAILABILITY
+  const [oauthProviders, setOauthProviders] = useState<OAuthProviderAvailability>(() =>
+    initialOAuthProviders
+      ? normalizeOAuthProviderAvailability({ providers: initialOAuthProviders })
+      : EMPTY_OAUTH_PROVIDER_AVAILABILITY
   );
 
   const statusBanner = useMemo(() => resolveStatusBanner(searchParams), [searchParams]);
@@ -117,6 +127,7 @@ export function SignInForm() {
 
   // Check if setup is needed — redirect before showing login
   useEffect(() => {
+    if (initialOAuthProviders) return;
     let mounted = true;
 
     async function loadEntryState() {
@@ -153,7 +164,7 @@ export function SignInForm() {
     return () => {
       mounted = false;
     };
-  }, [router]);
+  }, [router, initialOAuthProviders]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

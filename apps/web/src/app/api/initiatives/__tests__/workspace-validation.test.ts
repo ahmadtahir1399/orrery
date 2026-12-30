@@ -13,7 +13,7 @@
  *
  * Mock strategy mirrors apps/web/src/app/api/projects/route.test.ts and
  * apps/web/src/app/api/search/__tests__/membership-guard.test.ts: stub
- * `next/server`, `@/auth`, `@tasknebula/db`, `drizzle-orm`, and the
+ * `next/server`, `@/auth`, `@orrery/db`, `drizzle-orm`, and the
  * depth helpers. We queue a fresh builder per `db.select(...)` call so
  * each test only describes the rows relevant to that path.
  */
@@ -26,6 +26,7 @@ const dbDeleteMock = jest.fn();
 const buildInitiativeIndexMock = jest.fn();
 const validateInitiativeDepthMock = jest.fn();
 const wouldCreateInitiativeCycleMock = jest.fn();
+const validateInitiativeMoveMock = jest.fn();
 const resolveOrganizationAccessMock = jest.fn();
 
 class MockNextRequest {
@@ -85,34 +86,39 @@ jest.mock('@paralleldrive/cuid2', () => ({
   createId: () => 'generated-id',
 }));
 
-jest.mock('@tasknebula/db', () => ({
-  db: {
+jest.mock('@orrery/db', () => {
+  const db = {
     select: (...args: unknown[]) => dbSelectMock(...args),
     insert: (...args: unknown[]) => dbInsertMock(...args),
     update: (...args: unknown[]) => dbUpdateMock(...args),
     delete: (...args: unknown[]) => dbDeleteMock(...args),
-  },
-  initiatives: {
-    id: 'initiatives.id',
-    workspaceId: 'initiatives.workspaceId',
-    parentInitiativeId: 'initiatives.parentInitiativeId',
-    sortOrder: 'initiatives.sortOrder',
-    createdAt: 'initiatives.createdAt',
-  },
-  initiativeProjects: {
-    initiativeId: 'initiativeProjects.initiativeId',
-    projectId: 'initiativeProjects.projectId',
-  },
-  organizationMembers: {
-    userId: 'organizationMembers.userId',
-    organizationId: 'organizationMembers.organizationId',
-  },
-  projects: {
-    id: 'projects.id',
-    organizationId: 'projects.organizationId',
-  },
-  MAX_INITIATIVE_DEPTH: 5,
-}));
+    // The transaction callback receives the same mocked surface.
+    transaction: (fn: (tx: unknown) => unknown) => fn(db),
+  };
+  return {
+    db,
+    initiatives: {
+      id: 'initiatives.id',
+      workspaceId: 'initiatives.workspaceId',
+      parentInitiativeId: 'initiatives.parentInitiativeId',
+      sortOrder: 'initiatives.sortOrder',
+      createdAt: 'initiatives.createdAt',
+    },
+    initiativeProjects: {
+      initiativeId: 'initiativeProjects.initiativeId',
+      projectId: 'initiativeProjects.projectId',
+    },
+    organizationMembers: {
+      userId: 'organizationMembers.userId',
+      organizationId: 'organizationMembers.organizationId',
+    },
+    projects: {
+      id: 'projects.id',
+      organizationId: 'projects.organizationId',
+    },
+    MAX_INITIATIVE_DEPTH: 5,
+  };
+});
 
 jest.mock('drizzle-orm', () => ({
   and: (...args: unknown[]) => ({ type: 'and', args }),
@@ -126,6 +132,7 @@ jest.mock('@/lib/initiatives/depth', () => ({
   buildInitiativeIndex: (...args: unknown[]) => buildInitiativeIndexMock(...args),
   validateInitiativeDepth: (...args: unknown[]) => validateInitiativeDepthMock(...args),
   wouldCreateInitiativeCycle: (...args: unknown[]) => wouldCreateInitiativeCycleMock(...args),
+  validateInitiativeMove: (...args: unknown[]) => validateInitiativeMoveMock(...args),
 }));
 
 /**
@@ -305,6 +312,7 @@ describe('/api/initiatives workspace validation guards', () => {
     buildInitiativeIndexMock.mockReturnValue(new Map());
     validateInitiativeDepthMock.mockReturnValue({ allowed: true });
     wouldCreateInitiativeCycleMock.mockReturnValue(false);
+    validateInitiativeMoveMock.mockReturnValue({ allowed: true });
     resolveOrganizationAccessMock.mockResolvedValue({
       allowed: true,
       isSuperAdmin: false,
@@ -498,13 +506,6 @@ describe('/api/initiatives workspace validation guards', () => {
         // 2) projects scan: foreign id not returned
         .mockReturnValueOnce(whereBuilder([]));
 
-      // The PATCH path runs the update *before* the projectIds scan, so we
-      // still need to satisfy `db.update(...)`. The route bails on the
-      // workspace check before any delete/insert hits the link table.
-      dbUpdateMock.mockReturnValueOnce(
-        updateReturningBuilder([{ id: 'init-1', workspaceId: 'ws-1' }])
-      );
-
       const response = await PATCH(
         new NextRequestCtor('http://localhost:3002/api/initiatives/init-1', {
           method: 'PATCH',
@@ -517,7 +518,8 @@ describe('/api/initiatives workspace validation guards', () => {
       await expect(response.json()).resolves.toEqual({
         error: 'Project foreign does not belong to this workspace',
       });
-      // Guard short-circuits before delete/insert on initiative_projects.
+      // Guard short-circuits before any write: no update, delete or insert.
+      expect(dbUpdateMock).not.toHaveBeenCalled();
       expect(dbDeleteMock).not.toHaveBeenCalled();
       expect(dbInsertMock).not.toHaveBeenCalled();
     });
@@ -555,6 +557,95 @@ describe('/api/initiatives workspace validation guards', () => {
       expect(deleteWhereSpy.where).toHaveBeenCalledTimes(1);
       // New link row inserted with the right shape.
       expect(linkValuesSpy).toHaveBeenCalledWith([{ initiativeId: 'init-1', projectId: 'ours' }]);
+    });
+
+    it('rejects a parentInitiativeId from another workspace with 400', async () => {
+      authMock.mockResolvedValue({ user: { id: 'user-1' } });
+
+      dbSelectMock
+        .mockReturnValueOnce(limitBuilder([{ id: 'init-1', workspaceId: 'ws-1', slug: 'old' }]))
+        // workspace initiative scan: the requested parent is not in it
+        .mockReturnValueOnce(whereBuilder([{ id: 'init-1', parentInitiativeId: null }]));
+
+      const response = await PATCH(
+        new NextRequestCtor('http://localhost:3002/api/initiatives/init-1', {
+          method: 'PATCH',
+          body: JSON.stringify({ parentInitiativeId: 'foreign-parent' }),
+        }),
+        { params }
+      );
+
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toEqual({
+        error: 'parentInitiativeId does not belong to this workspace',
+      });
+      expect(dbUpdateMock).not.toHaveBeenCalled();
+    });
+
+    it('rejects an unknown status with VALIDATION_FAILED', async () => {
+      authMock.mockResolvedValue({ user: { id: 'user-1' } });
+      dbSelectMock.mockReturnValueOnce(
+        limitBuilder([{ id: 'init-1', workspaceId: 'ws-1', slug: 'old' }])
+      );
+
+      const response = await PATCH(
+        new NextRequestCtor('http://localhost:3002/api/initiatives/init-1', {
+          method: 'PATCH',
+          body: JSON.stringify({ status: 'shipped' }),
+        }),
+        { params }
+      );
+
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toEqual(
+        expect.objectContaining({ code: 'VALIDATION_FAILED' })
+      );
+      expect(dbUpdateMock).not.toHaveBeenCalled();
+    });
+
+    it('updates status, target date and parent in one write', async () => {
+      authMock.mockResolvedValue({ user: { id: 'user-1' } });
+
+      dbSelectMock
+        .mockReturnValueOnce(limitBuilder([{ id: 'init-1', workspaceId: 'ws-1', slug: 'old' }]))
+        .mockReturnValueOnce(
+          whereBuilder([
+            { id: 'init-1', parentInitiativeId: null },
+            { id: 'parent-1', parentInitiativeId: null },
+          ])
+        );
+
+      const update = updateReturningBuilder([{ id: 'init-1', status: 'active' }]);
+      dbUpdateMock.mockReturnValueOnce(update);
+
+      const response = await PATCH(
+        new NextRequestCtor('http://localhost:3002/api/initiatives/init-1', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            status: 'active',
+            targetDate: '2027-03-31',
+            parentInitiativeId: 'parent-1',
+          }),
+        }),
+        { params }
+      );
+
+      expect(response.status).toBe(200);
+      expect(update.set).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'active',
+          targetDate: '2027-03-31',
+          parentInitiativeId: 'parent-1',
+          updatedBy: 'user-1',
+        })
+      );
+      expect(validateInitiativeMoveMock).toHaveBeenCalledWith(
+        'init-1',
+        'parent-1',
+        expect.any(Map)
+      );
+      // No projectIds in the body → links untouched.
+      expect(dbDeleteMock).not.toHaveBeenCalled();
     });
   });
 });

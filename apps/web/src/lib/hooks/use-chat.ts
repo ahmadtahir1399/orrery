@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useSession } from 'next-auth/react';
 import { removeById, upsertById } from '@/lib/chat/message-state';
 import { chatClientDebug, chatClientError } from '@/lib/chat/debug';
 import { throwApiResponseError } from '@/lib/client-api-errors';
+import { subscribeToRealtimeEvents } from '@/lib/realtime/event-stream-client';
 
 async function readChatResponse<T>(response: Response, fallbackMessage: string): Promise<T> {
   if (!response.ok) {
@@ -235,6 +236,15 @@ export type ChatBootstrapResponse = {
     participantCount: number;
     livekitRoomName: string;
   }>;
+  /** Project members that can be @mentioned, with the handle the composer inserts. */
+  members?: Array<{
+    userId: string;
+    name: string | null;
+    image: string | null;
+    handle: string;
+  }>;
+  /** The signed-in viewer, so the client can tell own messages apart. */
+  currentUserId?: string;
   lastActiveRoomId: string | null;
 };
 
@@ -246,6 +256,7 @@ export type GlobalLiveCall = {
   startedAt: string;
   joinedParticipantId: string | null;
   isParticipant: boolean;
+  startedBy?: { id: string; name: string | null; image: string | null } | null;
   project: {
     id: string;
     key: string;
@@ -813,12 +824,80 @@ export function useCallToken(roomId: string | undefined) {
   });
 }
 
-export function useConversationStream(roomId: string | undefined, enabled: boolean) {
+export type TypingParticipant = { userId: string; name: string | null };
+
+type ConversationStreamOptions = {
+  /** Used to tell own messages from others' and to ignore own typing pings. */
+  currentUserId?: string | null;
+  /** Moderators may edit/delete anyone's message. */
+  canModerateMessages?: boolean;
+  /** Called for each live message posted by someone else. */
+  onIncomingMessage?: (message: ConversationMessage) => void;
+};
+
+/** How long a typing ping stays visible without a follow-up. */
+const TYPING_TTL_MS = 6_000;
+
+/**
+ * Room events are broadcast with the author's permission flags. Recompute them
+ * for the viewer so others' messages never look editable or "own".
+ */
+export function normalizeIncomingMessage(
+  message: ConversationMessage,
+  currentUserId: string | null | undefined,
+  canModerateMessages: boolean
+): ConversationMessage {
+  if (!currentUserId) return message;
+  const isOwn = message.author.id === currentUserId;
+  const allowed = !message.deletedAt && (isOwn || canModerateMessages);
+  return {
+    ...message,
+    canEdit: allowed,
+    canDelete: allowed,
+    reactions: message.reactions.map((reaction) => ({
+      ...reaction,
+      reactedByCurrentUser: reaction.reactedUserIds.includes(currentUserId),
+    })),
+  };
+}
+
+export function useConversationStream(
+  roomId: string | undefined,
+  enabled: boolean,
+  options: ConversationStreamOptions = {}
+) {
   const queryClient = useQueryClient();
   const t = useTranslations('hookErrors.chat');
   const [isConnected, setIsConnected] = useState(false);
   const [presence, setPresence] = useState<ConversationResponse['presence']>([]);
   const [activeCall, setActiveCall] = useState<Record<string, unknown> | null>(null);
+  const [typing, setTyping] = useState<Record<string, TypingParticipant & { expiresAt: number }>>(
+    {}
+  );
+  const optionsRef = useRef(options);
+  useEffect(() => {
+    optionsRef.current = options;
+  });
+
+  useEffect(() => {
+    setTyping({});
+  }, [roomId]);
+
+  useEffect(() => {
+    if (Object.keys(typing).length === 0) {
+      return;
+    }
+    const timer = setInterval(() => {
+      const now = Date.now();
+      setTyping((current) => {
+        const next = Object.fromEntries(
+          Object.entries(current).filter(([, entry]) => entry.expiresAt > now)
+        );
+        return Object.keys(next).length === Object.keys(current).length ? current : next;
+      });
+    }, 1_000);
+    return () => clearInterval(timer);
+  }, [typing]);
 
   useEffect(() => {
     if (!roomId || !enabled) {
@@ -863,6 +942,25 @@ export function useConversationStream(roomId: string | undefined, enabled: boole
                 action: payload.data.action,
               },
         });
+        if (payload.type === 'typing') {
+          const typingUserId = typeof payload.data.userId === 'string' ? payload.data.userId : null;
+          if (typingUserId && typingUserId !== optionsRef.current.currentUserId) {
+            const isTyping = payload.data.isTyping !== false;
+            setTyping((current) => {
+              if (!isTyping) {
+                return omitKey(current, typingUserId);
+              }
+              return {
+                ...current,
+                [typingUserId]: {
+                  userId: typingUserId,
+                  name: typeof payload.data.name === 'string' ? payload.data.name : null,
+                  expiresAt: Date.now() + TYPING_TTL_MS,
+                },
+              };
+            });
+          }
+        }
         if (payload.type === 'presence') {
           const nextPresence =
             (payload.data.participants as ConversationResponse['presence']) || [];
@@ -896,7 +994,21 @@ export function useConversationStream(roomId: string | undefined, enabled: boole
           );
         }
         if (payload.type === 'message.created' || payload.type === 'message.updated') {
-          const message = payload.data.message as ConversationMessage | undefined;
+          const rawMessage = payload.data.message as ConversationMessage | undefined;
+          const streamOptions = optionsRef.current;
+          const message = rawMessage
+            ? normalizeIncomingMessage(
+                rawMessage,
+                streamOptions.currentUserId,
+                Boolean(streamOptions.canModerateMessages)
+              )
+            : undefined;
+          if (message && message.author.id !== streamOptions.currentUserId) {
+            setTyping((current) => omitKey(current, message.author.id));
+            if (payload.type === 'message.created') {
+              streamOptions.onIncomingMessage?.(message);
+            }
+          }
           if (message) {
             queryClient.setQueryData<ConversationMessagesPage>(
               ['conversation-messages', roomId],
@@ -1032,14 +1144,120 @@ export function useConversationStream(roomId: string | undefined, enabled: boole
     };
   }, [enabled, queryClient, roomId, t]);
 
+  const typingParticipants = useMemo<TypingParticipant[]>(
+    () => Object.values(typing).map(({ userId, name }) => ({ userId, name })),
+    [typing]
+  );
+
   return useMemo(
     () => ({
       isConnected,
       presence,
       activeCall,
+      typingParticipants,
     }),
-    [activeCall, isConnected, presence]
+    [activeCall, isConnected, presence, typingParticipants]
   );
+}
+
+function omitKey<T>(record: Record<string, T>, key: string): Record<string, T> {
+  if (!(key in record)) return record;
+  const next = { ...record };
+  delete next[key];
+  return next;
+}
+
+/**
+ * Live activity in a project's other chat rooms, from the app-wide realtime
+ * stream (`chat.message.created`, ids only). Refreshes the bootstrap so unread
+ * badges update immediately and calls `onActivity` for each new message
+ * outside the open room.
+ */
+export function useProjectChatActivity(params: {
+  projectId: string;
+  projectRealtimeId: string | undefined;
+  currentUserId: string | null;
+  selectedRoomId: string | null;
+  onActivity?: (roomId: string | undefined) => void;
+}) {
+  const queryClient = useQueryClient();
+  const latest = useRef(params);
+  useEffect(() => {
+    latest.current = params;
+  });
+
+  const { currentUserId, projectRealtimeId } = params;
+  useEffect(() => {
+    if (!currentUserId || !projectRealtimeId) {
+      return;
+    }
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const unsubscribe = subscribeToRealtimeEvents(currentUserId, (event) => {
+      if (event.type !== 'chat.message.created' || event.projectId !== projectRealtimeId) return;
+      const current = latest.current;
+      if (event.roomId && event.roomId === current.selectedRoomId) return;
+      if (!refreshTimer) {
+        refreshTimer = setTimeout(() => {
+          refreshTimer = null;
+          void queryClient.invalidateQueries({
+            queryKey: ['project-chat-bootstrap', latest.current.projectId],
+          });
+        }, 400);
+      }
+      current.onActivity?.(event.roomId);
+    });
+    return () => {
+      unsubscribe();
+      if (refreshTimer) clearTimeout(refreshTimer);
+    };
+  }, [currentUserId, projectRealtimeId, queryClient]);
+}
+
+/** Minimum gap between "still typing" pings for one room. */
+const TYPING_PING_INTERVAL_MS = 3_000;
+
+/**
+ * Throttled typing signal for the composer: `notifyTyping()` on input sends at
+ * most one ping per interval; `stopTyping()` clears it (on send/blur/switch).
+ */
+export function useTypingSignal(roomId: string | undefined) {
+  const lastSentAt = useRef(0);
+  const activeRoom = useRef<string | null>(null);
+
+  const send = useCallback((targetRoomId: string, isTyping: boolean) => {
+    if (typeof fetch !== 'function') return;
+    void fetch(`/api/conversations/${targetRoomId}/typing`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isTyping }),
+      keepalive: !isTyping,
+    }).catch(() => {
+      // Typing indicators are best effort.
+    });
+  }, []);
+
+  const stopTyping = useCallback(() => {
+    const target = activeRoom.current;
+    if (!target) return;
+    activeRoom.current = null;
+    lastSentAt.current = 0;
+    send(target, false);
+  }, [send]);
+
+  const notifyTyping = useCallback(() => {
+    if (!roomId) return;
+    const now = Date.now();
+    if (activeRoom.current === roomId && now - lastSentAt.current < TYPING_PING_INTERVAL_MS) {
+      return;
+    }
+    activeRoom.current = roomId;
+    lastSentAt.current = now;
+    send(roomId, true);
+  }, [roomId, send]);
+
+  useEffect(() => stopTyping, [roomId, stopTyping]);
+
+  return useMemo(() => ({ notifyTyping, stopTyping }), [notifyTyping, stopTyping]);
 }
 
 function isSamePresenceList(

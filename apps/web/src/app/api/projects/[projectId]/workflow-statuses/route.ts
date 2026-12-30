@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db, projects, workflows, workflowStatuses } from '@tasknebula/db';
+import {
+  db,
+  workflows,
+  workflowStatusCategoryEnum,
+  workflowStatuses,
+  workflowTransitions,
+} from '@orrery/db';
+import { z } from 'zod';
 import { auth } from '@/auth';
 import { eq, and, asc, desc } from 'drizzle-orm';
 import { createId } from '@paralleldrive/cuid2';
 import { resolveProjectByIdOrKey } from '@/lib/projects/server';
 import { canManageProject, canReadProject } from '@/lib/auth/access-control';
+import { buildOpenWorkflowTransitions } from '@/lib/workflows/default-transitions';
 
 // GET /api/projects/[projectId]/workflow-statuses - Get workflow statuses for a project
 export async function GET(
@@ -69,6 +77,12 @@ export async function GET(
   }
 }
 
+const createStatusSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  category: z.enum(workflowStatusCategoryEnum.enumValues),
+  color: z.string().trim().min(1).max(20),
+});
+
 // POST /api/projects/[projectId]/workflow-statuses - Create a new workflow status
 export async function POST(
   request: NextRequest,
@@ -81,12 +95,11 @@ export async function POST(
     }
 
     const { projectId } = await params;
-    const body = await request.json();
-    const { name, category, color } = body;
-
-    if (!name || !category || !color) {
+    const parsed = createStatusSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
+    const { name, category, color } = parsed.data;
 
     const project = await resolveProjectByIdOrKey(projectId, session.user.id);
 
@@ -127,28 +140,45 @@ export async function POST(
       workflowId = defaultWorkflow.id;
     }
 
-    // Get max position
-    const existingStatuses = await db
-      .select()
-      .from(workflowStatuses)
-      .where(eq(workflowStatuses.workflowId, workflowId))
-      .orderBy(desc(workflowStatuses.position))
-      .limit(1);
+    // Insert the status and connect it both ways to every existing status:
+    // the transition policy only allows explicit edges, so a column added from
+    // the board without them could never receive or release an issue.
+    const resolvedWorkflowId = workflowId;
+    const newStatus = await db.transaction(async (tx) => {
+      const existingStatuses = await tx
+        .select({
+          id: workflowStatuses.id,
+          name: workflowStatuses.name,
+          position: workflowStatuses.position,
+        })
+        .from(workflowStatuses)
+        .where(eq(workflowStatuses.workflowId, resolvedWorkflowId))
+        .orderBy(desc(workflowStatuses.position));
 
-    const position = (existingStatuses[0]?.position ?? -1) + 1;
+      const position = (existingStatuses[0]?.position ?? -1) + 1;
 
-    // Create new status
-    const newStatus = await db
-      .insert(workflowStatuses)
-      .values({
-        id: createId(),
-        workflowId,
-        name,
-        category,
-        color,
-        position,
-      })
-      .returning();
+      const inserted = await tx
+        .insert(workflowStatuses)
+        .values({
+          id: createId(),
+          workflowId: resolvedWorkflowId,
+          name,
+          category,
+          color,
+          position,
+        })
+        .returning();
+
+      const created = inserted[0];
+      if (created && existingStatuses.length > 0) {
+        const edges = buildOpenWorkflowTransitions(resolvedWorkflowId, [
+          ...existingStatuses,
+          { id: created.id, name: created.name },
+        ]).filter((edge) => edge.fromStatusId === created.id || edge.toStatusId === created.id);
+        await tx.insert(workflowTransitions).values(edges);
+      }
+      return inserted;
+    });
 
     return NextResponse.json({ status: newStatus[0] });
   } catch (error) {

@@ -40,7 +40,7 @@ jest.mock('@/components/layout/app-rail', () => ({ AppRail: () => null }));
 jest.mock('@/components/organization/teamspace-switcher', () => ({
   TeamspaceSwitcher: () => null,
 }));
-jest.mock('@/components/branding/tasknebula-logo', () => ({ TaskNebulaLogo: () => null }));
+jest.mock('@/components/branding/orrery-logo', () => ({ OrreryLogo: () => null }));
 
 import { __test__ } from '../app-sidebar';
 

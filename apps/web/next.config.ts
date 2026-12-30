@@ -7,19 +7,23 @@ import { getSecurityHeaders } from './src/lib/security/headers';
 // request that hits the App Router. Path is relative to this file.
 const withNextIntl = createNextIntlPlugin('./src/lib/i18n/request.ts');
 
+// Standalone output (`.next/standalone/server.js`) is what the Docker image
+// runs. It is opt-in: copying the traced pnpm symlinks fails with EPERM on
+// Windows checkouts, and `next start` / Vercel do not need it. The Dockerfile
+// and CI set NEXT_OUTPUT_STANDALONE=1.
+const standaloneOutput = process.env.NEXT_OUTPUT_STANDALONE === '1';
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Enable standalone output for optimized Docker deployment
-  // This creates a minimal production build with only necessary files
-  output: 'standalone',
+  ...(standaloneOutput ? { output: 'standalone' as const } : {}),
   outputFileTracingRoot: path.join(__dirname, '../..'),
-  transpilePackages: ['@tasknebula/types', '@tasknebula/mcp-server'],
+  transpilePackages: ['@orrery/types', '@orrery/mcp-server'],
   // Keep native/server worker entry points out of the webpack server bundle.
   // Pino's development transport resolves `lib/worker.js` relative to the
   // installed package; bundling it into `.next/server/vendor-chunks` breaks
   // that invariant and leaves data-heavy pages stuck in their loading state.
   serverExternalPackages: [
-    '@tasknebula/db',
+    '@orrery/db',
     'postgres',
     'drizzle-orm',
     'pino',

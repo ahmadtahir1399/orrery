@@ -1,13 +1,13 @@
-# packages/mcp-server — @tasknebula/mcp-server
+# packages/mcp-server — @orrery/mcp-server
 
-Model Context Protocol server exposing TaskNebula to Claude/Cursor/etc. over the web app's REST API.
+Model Context Protocol server exposing Orrery to Claude/Cursor/etc. over the web app's REST API.
 Root guide: `/CLAUDE.md`. Transports: stdio (`src/stdio.ts`) and HTTP (`src/http.ts`).
 
 ## Commands (run in packages/mcp-server)
 
 ```bash
 pnpm build        # tsc -p tsconfig.build.json
-pnpm start        # node ./bin/tasknebula-mcp.mjs (stdio)
+pnpm start        # node ./bin/orrery-mcp.mjs (stdio)
 pnpm test         # Jest
 pnpm type-check && pnpm lint
 ```
@@ -18,11 +18,13 @@ pnpm type-check && pnpm lint
 add-comment, transition-status, search-issues, list-projects, list-my-assigned,
 get-my-workload. Plus resources (`src/resources.ts`) and prompts (`src/prompts.ts`), registered in
 `src/server.ts`. REST calls go through `src/client.ts`; auth resolution in `src/auth.ts`
-(`TASKNEBULA_API_URL` + `TASKNEBULA_API_KEY` env).
+(`ORRERY_API_URL` + `ORRERY_API_KEY` env). A failed API call becomes an `isError` tool result
+shaped `{ error, status, code }` (`toolErrorPayload`), so agents see typed codes such as
+`workflow_transition_not_allowed` on both the stdio and HTTP transports.
 
 ## Current limitations (verified August 2026)
 
-- The current 11-tool REST surface accepts TaskNebula `sk_live_*` keys. The server hashes the
+- The current 11-tool REST surface accepts Orrery `sk_live_*` keys. The server hashes the
   presented key, requires an active/unexpired/unrevoked record, active creator and active
   organization membership, then applies the route's existing project/issue permissions inside the
   key's immutable organization boundary.

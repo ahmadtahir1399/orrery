@@ -4,7 +4,9 @@
 import {
   buildInitiativeIndex,
   getInitiativeDepth,
+  getInitiativeSubtreeHeight,
   validateInitiativeDepth,
+  validateInitiativeMove,
   type InitiativeNode,
 } from '../depth';
 import {
@@ -91,9 +93,7 @@ describe('rollUpProgress', () => {
   });
 
   it('rounds percent to nearest integer', () => {
-    const buckets: ProjectIssueCounts[] = [
-      { projectId: 'p1', done: 1, total: 3 },
-    ];
+    const buckets: ProjectIssueCounts[] = [{ projectId: 'p1', done: 1, total: 3 }];
     const result = rollUpProgress({ projects: buckets });
     // 1/3 = 33.33 → 33
     expect(result.percent).toBe(33);
@@ -123,5 +123,44 @@ describe('collectInitiativeAndDescendants', () => {
   it('returns just the root if there are no descendants', () => {
     const children = new Map<string | null, string[]>();
     expect(collectInitiativeAndDescendants('solo', children)).toEqual(['solo']);
+  });
+});
+
+describe('initiative move validation', () => {
+  function chainPlusRoot(): InitiativeNode[] {
+    // n0 → n1 → n2 (depths 1..3) plus a separate branch b0 → b1 → b2.
+    return [
+      ...buildChain(3),
+      { id: 'b0', parentInitiativeId: null },
+      { id: 'b1', parentInitiativeId: 'b0' },
+      { id: 'b2', parentInitiativeId: 'b1' },
+    ];
+  }
+
+  it('measures subtree height including the root', () => {
+    const index = buildInitiativeIndex(chainPlusRoot());
+    expect(getInitiativeSubtreeHeight('b0', index)).toBe(3);
+    expect(getInitiativeSubtreeHeight('b2', index)).toBe(1);
+  });
+
+  it('allows a move whose deepest descendant stays within the cap', () => {
+    const index = buildInitiativeIndex(chainPlusRoot());
+    // b1 (height 2) under n2 (depth 3) → deepest = 5.
+    expect(validateInitiativeMove('b1', 'n2', index)).toEqual({ allowed: true });
+  });
+
+  it('refuses a move that would push descendants past the cap', () => {
+    const index = buildInitiativeIndex(chainPlusRoot());
+    // b0 (height 3) under n2 (depth 3) → deepest = 6.
+    expect(validateInitiativeMove('b0', 'n2', index)).toEqual({
+      allowed: false,
+      depth: 6,
+      max: 5,
+    });
+  });
+
+  it('always allows detaching to the root', () => {
+    const index = buildInitiativeIndex(chainPlusRoot());
+    expect(validateInitiativeMove('b0', null, index)).toEqual({ allowed: true });
   });
 });

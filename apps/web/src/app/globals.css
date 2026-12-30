@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ============================================================================
-   TASKNEBULA DESIGN SYSTEM — calm, accountable agentic workbench
+   ORRERY DESIGN SYSTEM — calm, accountable agentic workbench
    Single source of truth. Do not duplicate tokens elsewhere.
    ============================================================================ */
 
@@ -80,163 +80,27 @@
 }
 
 /* ----------------------------------------------------------------------------
-   Core tokens — shadcn-compatible HSL variables
-   Supabase-inspired system: white and near-black surfaces on a neutral grey
-   ladder, with one emerald green as the action color. The emerald fill always
-   carries near-black ink (`--primary-foreground`); green *text* uses the
-   deeper `--primary-text` in light mode so it stays readable. Every text
-   pairing below is checked against WCAG AA (4.5:1) in light and dark mode.
+   Core tokens
+   Color, elevation, and glass tokens are generated per palette into
+   `themes.generated.css` from `src/lib/theme/palettes.ts`: ten light and ten
+   dark palettes, every text pairing verified against WCAG AA by a Jest
+   contract. The defaults (Orrery light / Orrery dark) sit on `:root` and
+   `.dark`; the rest activate from `<html data-light-theme | data-dark-theme>`.
+   Only palette-independent tokens live here.
    ---------------------------------------------------------------------------- */
 @layer base {
   :root {
     --font-sans: 'Figtree';
     --font-mono: 'JetBrains Mono';
 
-    /* Surfaces */
-    --background: 0 0% 98%;
-    --foreground: 0 0% 9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
-    --surface: 0 0% 97%;
-    --surface-2: 0 0% 94.5%;
-
-    /* Authenticated workbench chrome. These layers describe ownership:
-       rail -> context -> command bar -> focused work canvas. */
-    --workbench-backdrop: 0 0% 95%;
-    --workbench-canvas: 0 0% 98%;
-    --chrome: 0 0% 100%;
-    --chrome-foreground: 0 0% 9%;
-    --context: 0 0% 99%;
-    --context-foreground: 0 0% 15%;
-    --rail: 0 0% 11%;
-    --rail-foreground: 0 0% 64%;
-
-    /* Emerald action color. Fill = #3ECF8E with near-black ink; text and
-       state borders use deeper greens that keep AA / 3:1 on white. */
-    --primary: 153 60% 53%;
-    --primary-foreground: 0 0% 9%;
-    --primary-text: 155 100% 24%;
-    --primary-emphasis: 153 65% 36%;
-    --primary-soft: 150 60% 94%;
-    --primary-ring: 153 65% 36%;
-
-    /* Secondary/muted — neutral greys */
-    --secondary: 0 0% 94.5%;
-    --secondary-foreground: 0 0% 12%;
-    --muted: 0 0% 94.5%;
-    --muted-foreground: 0 0% 42%;
-    --accent: 0 0% 93%;
-    --accent-foreground: 0 0% 12%;
-
-    /* Semantic accents — reserved for real state, priority, and categories */
-    --accent-blue: 217 72% 46%;
-    --accent-violet: 252 48% 50%;
-    --accent-cyan: 188 82% 27%;
-    --accent-emerald: 155 100% 24%;
-    --accent-amber: 30 92% 31%;
-    --accent-rose: 352 72% 44%;
-    --accent-indigo: 224 76% 48%;
-
-    /* State */
-    --success: 155 100% 24%;
-    --success-foreground: 0 0% 100%;
-    --success-soft: 150 60% 94%;
-    --warning: 30 92% 31%;
-    --warning-foreground: 0 0% 100%;
-    --warning-soft: 38 90% 94%;
-    --destructive: 356 72% 45%;
-    --destructive-foreground: 0 0% 100%;
-    --destructive-soft: 356 80% 96%;
-    --info: 217 72% 46%;
-    --info-foreground: 0 0% 100%;
-    --info-soft: 214 80% 95%;
-
-    /* Borders / inputs */
-    --border: 0 0% 87.5%;
-    --border-strong: 0 0% 78%;
-    --input: 0 0% 85%;
-    --ring: 153 65% 36%;
-
     /* Radius — 4px tags, 6px controls, 12px cards and mockups */
     --radius: 0.375rem;
     --radius-sm: 0.25rem;
     --radius-lg: 0.75rem;
 
-    /* Shadows (neutral, soft) */
-    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.04);
-    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
-    --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.08), 0 2px 6px -2px rgb(0 0 0 / 0.04);
-    --shadow-lg: 0 16px 48px -12px rgb(0 0 0 / 0.12), 0 6px 12px -6px rgb(0 0 0 / 0.05);
-    --shadow-glow: 0 0 0 1px hsl(var(--primary) / 0.2), 0 6px 18px -6px rgb(0 0 0 / 0.16);
-  }
-
-  .dark {
-    --background: 0 0% 11%;
-    --foreground: 0 0% 93%;
-    --card: 0 0% 13%;
-    --card-foreground: 0 0% 93%;
-    --popover: 0 0% 14%;
-    --popover-foreground: 0 0% 93%;
-    --surface: 0 0% 14.5%;
-    --surface-2: 0 0% 17%;
-
-    --workbench-backdrop: 0 0% 8%;
-    --workbench-canvas: 0 0% 11%;
-    --chrome: 0 0% 12%;
-    --chrome-foreground: 0 0% 93%;
-    --context: 0 0% 10%;
-    --context-foreground: 0 0% 88%;
-    --rail: 0 0% 6.5%;
-    --rail-foreground: 0 0% 62%;
-
-    --primary: 153 60% 53%;
-    --primary-foreground: 0 0% 9%;
-    --primary-text: 153 60% 53%;
-    --primary-emphasis: 153 60% 53%;
-    --primary-soft: 153 30% 16%;
-    --primary-ring: 153 60% 53%;
-
-    --secondary: 0 0% 17%;
-    --secondary-foreground: 0 0% 93%;
-    --muted: 0 0% 17%;
-    --muted-foreground: 0 0% 64%;
-    --accent: 0 0% 19%;
-    --accent-foreground: 0 0% 93%;
-
-    --accent-blue: 217 90% 68%;
-    --accent-violet: 252 70% 76%;
-    --accent-cyan: 186 66% 56%;
-    --accent-emerald: 153 60% 53%;
-    --accent-amber: 36 88% 62%;
-    --accent-rose: 352 80% 71%;
-    --accent-indigo: 224 85% 74%;
-
-    --success: 153 60% 53%;
-    --success-foreground: 0 0% 9%;
-    --success-soft: 153 30% 16%;
-    --warning: 36 88% 58%;
-    --warning-foreground: 28 45% 10%;
-    --warning-soft: 36 40% 15%;
-    --destructive: 356 76% 65%;
-    /* Dark ink on the lighter dark-mode red keeps AA; white would fail. */
-    --destructive-foreground: 356 55% 8%;
-    --destructive-soft: 356 35% 17%;
-    --info: 217 90% 68%;
-    --info-foreground: 217 45% 10%;
-    --info-soft: 217 40% 17%;
-
-    --border: 0 0% 18%;
-    --border-strong: 0 0% 25%;
-    --input: 0 0% 21%;
-    --ring: 153 60% 53%;
-
-    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.35);
-    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.3);
-    --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.35);
-    --shadow-lg: 0 16px 48px -12px rgb(0 0 0 / 0.6), 0 6px 12px -6px rgb(0 0 0 / 0.4);
-    --shadow-glow: 0 0 0 1px hsl(var(--primary) / 0.3), 0 8px 24px -6px rgb(0 0 0 / 0.5);
+    /* Theme switching crossfade */
+    --theme-transition-duration: 220ms;
+    --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
@@ -289,138 +153,218 @@
 }
 
 /* ----------------------------------------------------------------------------
-   Theme scopes — respond to data-theme attribute written by theme-store
-   The `default` (blue) is already set in :root / .dark above.
+   Visual styles — `data-visual` on <html>, chosen in Settings → Appearance.
+   `modern` (Solid) is the default; `glass` and `minimal` are opt-in. Palette
+   tokens are zero-specificity, so these attribute scopes override them.
    ---------------------------------------------------------------------------- */
 
-/* ocean — teal */
-[data-theme='ocean'] {
-  --primary: 189 94% 27%;
-  --primary-text: 189 94% 27%;
-  --primary-emphasis: 189 94% 27%;
-  --primary-foreground: 0 0% 100%;
-  --primary-soft: 189 94% 95%;
-  --primary-ring: 189 94% 27%;
-  --ring: 189 94% 27%;
+/* Solid — layered, quiet depth. A hairline top highlight separates elevated
+   surfaces from the canvas (most visible in dark palettes), and when ambient
+   gradients are on, the workbench backdrop carries a faint wash of the
+   palette's two accents behind the inset canvas. */
+.surface-card {
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight),
+    var(--shadow-xs);
 }
-[data-theme='ocean'].dark {
-  --primary: 188 86% 53%;
-  --primary-text: 188 86% 53%;
-  --primary-emphasis: 188 86% 53%;
-  --primary-foreground: 189 90% 10%;
-  --primary-soft: 189 94% 18%;
-  --primary-ring: 188 86% 53%;
-  --ring: 188 86% 53%;
+.surface-floating {
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight),
+    var(--shadow-md);
 }
-
-/* forest — green */
-[data-theme='forest'] {
-  --primary: 142 76% 28%;
-  --primary-text: 142 76% 28%;
-  --primary-emphasis: 142 76% 28%;
-  --primary-foreground: 0 0% 100%;
-  --primary-soft: 142 76% 95%;
-  --primary-ring: 142 76% 28%;
-  --ring: 142 76% 28%;
-}
-[data-theme='forest'].dark {
-  --primary: 142 71% 45%;
-  --primary-text: 142 71% 45%;
-  --primary-emphasis: 142 71% 45%;
-  --primary-foreground: 142 80% 10%;
-  --primary-soft: 142 76% 18%;
-  --primary-ring: 142 71% 45%;
-  --ring: 142 71% 45%;
+html:not([data-gradients='false']) .app-workbench {
+  background:
+    radial-gradient(70rem 36rem at 0% 0%, hsl(var(--orb-1) / 0.07), transparent 62%),
+    radial-gradient(60rem 32rem at 100% 0%, hsl(var(--orb-2) / 0.05), transparent 60%),
+    hsl(var(--workbench-backdrop));
 }
 
-/* sunset — orange */
-[data-theme='sunset'] {
-  --primary: 24 95% 34%;
-  --primary-text: 24 95% 34%;
-  --primary-emphasis: 24 95% 34%;
-  --primary-foreground: 0 0% 100%;
-  --primary-soft: 24 95% 95%;
-  --primary-ring: 24 95% 34%;
-  --ring: 24 95% 34%;
-}
-[data-theme='sunset'].dark {
-  --primary: 24 94% 63%;
-  --primary-text: 24 94% 63%;
-  --primary-emphasis: 24 94% 63%;
-  --primary-foreground: 24 90% 10%;
-  --primary-soft: 24 95% 18%;
-  --primary-ring: 24 94% 63%;
-  --ring: 24 94% 63%;
-}
-
-/* purple */
-[data-theme='purple'] {
-  --primary: 271 91% 43%;
-  --primary-text: 271 91% 43%;
-  --primary-emphasis: 271 91% 43%;
-  --primary-foreground: 0 0% 100%;
-  --primary-soft: 271 91% 96%;
-  --primary-ring: 271 91% 43%;
-  --ring: 271 91% 43%;
-}
-[data-theme='purple'].dark {
-  --primary: 270 95% 75%;
-  --primary-text: 270 95% 75%;
-  --primary-emphasis: 270 95% 75%;
-  --primary-foreground: 271 90% 10%;
-  --primary-soft: 271 91% 20%;
-  --primary-ring: 270 95% 75%;
-  --ring: 270 95% 75%;
-}
-
-/* rose */
-[data-theme='rose'] {
-  --primary: 346 77% 45%;
-  --primary-text: 346 77% 45%;
-  --primary-emphasis: 346 77% 45%;
-  --primary-foreground: 0 0% 100%;
-  --primary-soft: 346 77% 95%;
-  --primary-ring: 346 77% 45%;
-  --ring: 346 77% 45%;
-}
-[data-theme='rose'].dark {
-  --primary: 346 84% 60%;
-  --primary-text: 346 84% 60%;
-  --primary-emphasis: 346 84% 60%;
-  --primary-foreground: 346 90% 10%;
-  --primary-soft: 346 77% 20%;
-  --primary-ring: 346 84% 60%;
-  --ring: 346 84% 60%;
-}
-
-/* ----------------------------------------------------------------------------
-   Visual mode scopes — respond to data-visual attribute
-   ---------------------------------------------------------------------------- */
-
-/* minimal — flatten shadows, nearly square */
+/* Minimal — flat, tighter geometry, no surface highlight */
 [data-visual='minimal'] {
-  --shadow-xs: 0 1px 2px 0 hsl(224 22% 10% / 0.02);
-  --shadow-sm: 0 1px 2px 0 hsl(224 22% 10% / 0.03);
-  --shadow-md: 0 2px 4px 0 hsl(224 22% 10% / 0.04);
-  --shadow-lg: 0 4px 8px -2px hsl(224 22% 10% / 0.05);
-  --radius: 0.125rem;
-  --radius-sm: 0.0625rem;
-  --radius-lg: 0.1875rem;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-md: 0 2px 6px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 8px 20px -8px rgb(0 0 0 / 0.16);
+  --surface-highlight: transparent;
+  --radius: 0.25rem;
+  --radius-sm: 0.125rem;
+  --radius-lg: 0.375rem;
+}
+html[data-visual='minimal'] .app-workbench {
+  background: hsl(var(--workbench-backdrop));
 }
 
-/* glass — surface-card becomes translucent with backdrop-filter */
-[data-visual='glass'] .surface-card {
-  backdrop-filter: saturate(140%) blur(10px);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
+/* Ambient light — one fixed layer rendered by the root layout. Soft radial
+   orbs (no `filter: blur`, so it costs a single composited paint) drift on
+   the 12s loop cadence. Visible only in Glass mode; the gradients switch,
+   reduced motion, and the animations switch each tone it down. */
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
 }
-@supports (backdrop-filter: blur(1px)) {
-  [data-visual='glass'] .surface-card {
-    background: hsl(var(--card) / 0.72);
+[data-visual='glass'] .ambient-backdrop {
+  display: block;
+}
+.ambient-orb {
+  position: absolute;
+  width: 54vmax;
+  height: 54vmax;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at center,
+    hsl(var(--orb-1) / var(--orb-alpha)) 0%,
+    hsl(var(--orb-1) / calc(var(--orb-alpha) * 0.4)) 34%,
+    transparent 68%
+  );
+  animation: ambient-drift 36s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  will-change: transform;
+}
+.ambient-orb[data-orb='1'] {
+  top: -22vmax;
+  inset-inline-start: -14vmax;
+}
+.ambient-orb[data-orb='2'] {
+  top: 6vh;
+  inset-inline-end: -20vmax;
+  background: radial-gradient(
+    circle at center,
+    hsl(var(--orb-2) / var(--orb-alpha)) 0%,
+    hsl(var(--orb-2) / calc(var(--orb-alpha) * 0.4)) 34%,
+    transparent 68%
+  );
+  animation-duration: 48s;
+  animation-delay: -12s;
+}
+.ambient-orb[data-orb='3'] {
+  bottom: -30vmax;
+  inset-inline-start: 22vw;
+  width: 62vmax;
+  height: 62vmax;
+  background: radial-gradient(
+    circle at center,
+    hsl(var(--orb-3) / calc(var(--orb-alpha) * 0.8)) 0%,
+    hsl(var(--orb-3) / calc(var(--orb-alpha) * 0.3)) 36%,
+    transparent 70%
+  );
+  animation-duration: 60s;
+  animation-delay: -24s;
+}
+@keyframes ambient-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4vmax, 3vmax, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-3vmax, 5vmax, 0) scale(0.96);
+  }
+}
+[data-gradients='false'] .ambient-orb {
+  display: none;
+}
+[data-animations='false'] .ambient-orb {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb {
+    animation: none;
   }
 }
 
-/* modern — default, no overrides needed */
-[data-visual='modern'] {
+/* Glass — translucent, blurred surfaces over the ambient light. Translucency
+   is layered, not universal: chrome and the work canvas are frosted, cards
+   are tinted panes on that frost, and floating layers are the most opaque so
+   menus and dialogs always read. Text never sits on less than ~60% surface. */
+/* Same specificity as the gradient wash above and later, so glass wins. */
+html[data-visual='glass'] .app-workbench {
+  background: hsl(var(--workbench-backdrop) / 0.35);
+}
+[data-visual='glass'] .workbench-rail {
+  background: hsl(var(--rail) / 0.8);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+[data-visual='glass'] .workbench-context {
+  background: hsl(var(--context) / var(--glass-alpha));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+[data-visual='glass'] .workbench-canvas {
+  background: hsl(var(--workbench-canvas) / var(--glass-alpha));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border-color: var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight),
+    var(--shadow-md);
+}
+[data-visual='glass'] .workbench-canvas > #main-content,
+[data-visual='glass'] .workbench-canvas .bg-workbench-canvas {
+  background-color: transparent;
+}
+[data-visual='glass'] .workbench-commandbar,
+[data-visual='glass'] .command-header {
+  background: hsl(var(--chrome) / 0.42);
+}
+:where([data-visual='glass']) .surface-card,
+:where([data-visual='glass']) .bg-card {
+  background-color: hsl(var(--card) / var(--glass-alpha));
+  border-color: hsl(var(--border) / 0.72);
+}
+:where([data-visual='glass']) .surface-floating,
+:where([data-visual='glass']) .surface-overlay {
+  background-color: hsl(var(--popover) / var(--glass-alpha-strong));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border-color: var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight),
+    var(--shadow-lg);
+}
+:where([data-visual='glass']) .surface-scrim {
+  background-color: hsl(var(--workbench-backdrop) / 0.42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+/* Without backdrop-filter, translucency would only reduce legibility. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-visual='glass'] {
+    --glass-alpha: 0.94;
+    --glass-alpha-strong: 0.98;
+  }
+}
+
+/* Theme switching — Settings crossfades with the View Transitions API where
+   available; `theme-transitioning` is the short-lived fallback that tweens
+   colors for one beat. Neither runs with reduced motion or animations off. */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+  transition-duration: var(--theme-transition-duration) !important;
+  transition-timing-function: var(--ease-standard) !important;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-standard);
+}
+/* The snapshot overlay must not swallow a quick second click. */
+::view-transition {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 /* ----------------------------------------------------------------------------
@@ -510,7 +454,9 @@
   .workbench-canvas {
     background: hsl(var(--workbench-canvas));
     border-color: hsl(var(--border-strong) / 0.72);
-    box-shadow: 0 1px 2px hsl(215 40% 20% / 0.04);
+    box-shadow:
+      inset 0 1px 0 var(--surface-highlight),
+      var(--shadow-xs);
   }
   .workbench-commandbar {
     background: hsl(var(--chrome));
@@ -544,19 +490,19 @@
     border-radius: var(--radius-lg);
   }
 
+  /* Setup/auth form scope. Every value resolves to the active palette. */
   .auth-carbon-ui {
-    --auth-bg: #fafafa;
-    --auth-surface: #ffffff;
-    --auth-text: #171717;
-    --auth-text-muted: #6b6b6b;
-    --auth-border: #dfdfdf;
-    --auth-border-strong: #a3a3a3;
-    --auth-blue: #007a47;
-    --auth-blue-hover: #00613a;
-    --auth-danger: #c5202b;
+    --auth-bg: hsl(var(--background));
+    --auth-surface: hsl(var(--card));
+    --auth-text: hsl(var(--foreground));
+    --auth-text-muted: hsl(var(--muted-foreground));
+    --auth-border: hsl(var(--border));
+    --auth-border-strong: hsl(var(--border-strong));
+    --auth-blue: hsl(var(--primary-text));
+    --auth-blue-hover: hsl(var(--primary-emphasis));
+    --auth-danger: hsl(var(--destructive));
     background: var(--auth-bg);
     color: var(--auth-text);
-    color-scheme: light;
     font-family: var(--font-sans), 'Helvetica Neue', Arial, sans-serif;
     word-spacing: 0;
   }
@@ -596,7 +542,7 @@
   }
 
   .auth-carbon-input::placeholder {
-    color: #8a8a8a;
+    color: hsl(var(--muted-foreground));
   }
 
   .auth-carbon-input:focus-visible {
@@ -611,8 +557,8 @@
   .auth-carbon-primary {
     min-height: 3rem !important;
     border-radius: 0 !important;
-    background: var(--auth-blue) !important;
-    color: #ffffff !important;
+    background: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
     box-shadow: none !important;
     font-weight: 400 !important;
     transition:
@@ -621,7 +567,7 @@
   }
 
   .auth-carbon-primary:hover {
-    background: var(--auth-blue-hover) !important;
+    background: hsl(var(--primary) / 0.88) !important;
   }
 
   .auth-carbon-secondary {
@@ -638,8 +584,8 @@
   }
 
   .auth-carbon-secondary:hover {
-    background: #f0f0f0 !important;
-    border-color: #6b6b6b !important;
+    background: hsl(var(--accent)) !important;
+    border-color: hsl(var(--muted-foreground)) !important;
   }
 
   .auth-carbon-link {
@@ -668,50 +614,23 @@
     border-radius: 999px;
   }
 
-  /* FEAT-31 — glassmorphism panel for modals, command palette, and popovers.
-     Theme-aware: a frosted *light* surface in day mode and a frosted *dark*
-     surface in night mode, so overlays always read as elevated system-level
-     surfaces floating above the app — never a dark slab over a light page.
-
-     Layers (per theme):
-       1. translucent surface background (white in light, zinc-900 in dark)
-       2. saturated backdrop-blur for depth
-       3. 1px subtle ring for edge definition
-       4. soft inner glow (top-edge highlight) for tactile feel
-       5. matching drop shadow that doesn't compete with the ring
-
-     IMPORTANT: the `.dark .glass-panel` block below preserves the original
-     dark glass byte-for-byte — do not regress night mode when touching light.
-  */
+  /* Frosted panel for overlays that must read as system-level surfaces.
+     Fully token-driven, so it follows the active palette in both modes; the
+     opaque fallback keeps it legible without backdrop-filter. */
   .glass-panel {
-    background: rgb(255 255 255 / 0.82); /* frosted white */
-    backdrop-filter: saturate(160%) blur(20px);
-    -webkit-backdrop-filter: saturate(160%) blur(20px);
+    background: hsl(var(--popover) / var(--glass-alpha-strong));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     box-shadow:
-      inset 0 1px 0 0 rgb(255 255 255 / 0.7),
-      0 0 0 1px rgb(15 23 42 / 0.08),
-      0 24px 48px -12px rgb(15 23 42 / 0.18),
-      0 8px 20px -8px rgb(15 23 42 / 0.12);
+      inset 0 1px 0 var(--surface-highlight),
+      0 0 0 1px hsl(var(--border)),
+      var(--shadow-lg);
     border-radius: var(--radius-lg);
-    color: hsl(var(--foreground)); /* readable text on light glass */
+    color: hsl(var(--popover-foreground));
   }
-  .dark .glass-panel {
-    background: rgb(24 24 27 / 0.7); /* zinc-900/70 */
-    box-shadow:
-      inset 0 1px 0 0 rgb(255 255 255 / 0.06),
-      0 0 0 1px rgb(255 255 255 / 0.08),
-      0 24px 48px -12px rgb(0 0 0 / 0.55),
-      0 8px 20px -8px rgb(0 0 0 / 0.4);
-    color: rgb(244 244 245); /* zinc-100 — readable text on dark glass */
-  }
-  /* Fallback for browsers without backdrop-filter (Firefox in some
-     configurations): drop the translucency and lean on the solid surface. */
-  @supports not (backdrop-filter: blur(1px)) {
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass-panel {
-      background: rgb(255 255 255 / 0.98);
-    }
-    .dark .glass-panel {
-      background: rgb(24 24 27 / 0.96);
+      background: hsl(var(--popover));
     }
   }
 
@@ -1130,35 +1049,50 @@
   --landing-font-sans: var(--font-sans), 'Helvetica Neue', Arial, sans-serif;
   --landing-font-mono: var(--font-mono), ui-monospace, monospace;
 
-  --landing-bg: #ffffff;
-  --landing-bg-soft: #fafafa;
-  --landing-bg-elevated: #ffffff;
-  --landing-bg-card: #ffffff;
-  --landing-bg-surface: #fafafa;
-  --landing-bg-hover: #f2f2f2;
-  --landing-bg-section: #fafafa;
-  --landing-bg-night: #1c1c1c;
-  --landing-bg-night-soft: #232323;
+  /* Every landing color resolves to the active theme palette, so the public
+     page follows the same light/dark theme as the product. Light-mode
+     surfaces sit on the palette's card white; dark-mode ones are overridden
+     below. The deep "night" band uses the palette's band tokens, which stay
+     dark in every theme. */
+  --landing-bg: hsl(var(--card));
+  --landing-bg-soft: hsl(var(--background));
+  --landing-bg-elevated: hsl(var(--card));
+  --landing-bg-card: hsl(var(--card));
+  --landing-bg-surface: hsl(var(--background));
+  --landing-bg-hover: hsl(var(--accent));
+  --landing-bg-section: hsl(var(--background));
+  --landing-bg-night: hsl(var(--band));
+  --landing-bg-night-soft: hsl(var(--band-raised));
 
-  --landing-border: #ededed;
-  --landing-border-strong: #dfdfdf;
-  --landing-border-light: #c7c7c7;
-  --landing-border-night: #2e2e2e;
+  --landing-border: hsl(var(--accent));
+  --landing-border-strong: hsl(var(--border));
+  --landing-border-light: hsl(var(--border-strong));
+  --landing-border-night: hsl(var(--band-border));
 
-  --landing-text: #171717;
-  --landing-text-dark: #171717;
-  --landing-text-body: #3d3d3d;
-  --landing-text-muted: #6b6b6b;
-  --landing-text-subtle: #525252;
-  --landing-text-icon: #6b6b6b;
-  --landing-text-on-night: #ededed;
-  --landing-text-on-night-muted: #a1a1a1;
+  --landing-text: hsl(var(--foreground));
+  --landing-text-dark: hsl(var(--foreground));
+  --landing-text-body: color-mix(
+    in oklab,
+    hsl(var(--foreground)) 78%,
+    hsl(var(--muted-foreground))
+  );
+  --landing-text-muted: hsl(var(--muted-foreground));
+  --landing-text-subtle: color-mix(
+    in oklab,
+    hsl(var(--foreground)) 45%,
+    hsl(var(--muted-foreground))
+  );
+  --landing-text-icon: hsl(var(--muted-foreground));
+  --landing-text-on-night: hsl(var(--band-foreground));
+  --landing-text-on-night-muted: hsl(var(--band-muted));
+  --landing-accent-on-night: hsl(var(--band-accent));
+  --landing-bg-night-raised: hsl(var(--band-raised));
 
-  --landing-accent: #007a47;
-  --landing-accent-fill: #3ecf8e;
-  --landing-accent-fill-hover: #34c283;
-  --landing-accent-ink: #171717;
-  --landing-accent-soft: #e7f9f0;
+  --landing-accent: hsl(var(--primary-text));
+  --landing-accent-fill: hsl(var(--primary));
+  --landing-accent-fill-hover: color-mix(in oklab, hsl(var(--primary)) 88%, hsl(var(--foreground)));
+  --landing-accent-ink: hsl(var(--primary-foreground));
+  --landing-accent-soft: hsl(var(--primary-soft));
 
   /* Legacy aliases used by older landing fragments. */
   --landing-accent-blue: var(--landing-accent);
@@ -1178,8 +1112,8 @@
   --landing-shadow-deep: 0 16px 48px rgb(0 0 0 / 0.12);
   --landing-glow: none;
 
-  --divider: #ededed;
-  --white: #ffffff;
+  --divider: hsl(var(--accent));
+  --white: hsl(var(--card));
 
   color-scheme: light;
   font-family: var(--landing-font-sans);
@@ -1189,39 +1123,21 @@
 
 /* The marketing shell participates in the global theme. */
 .dark .landing-dark {
-  --landing-bg: #121212;
-  --landing-bg-soft: #171717;
-  --landing-bg-elevated: #1c1c1c;
-  --landing-bg-card: #1c1c1c;
-  --landing-bg-surface: #171717;
-  --landing-bg-hover: #232323;
-  --landing-bg-section: #171717;
-  --landing-bg-night: #1c1c1c;
-  --landing-bg-night-soft: #242424;
+  --landing-bg: hsl(var(--workbench-backdrop));
+  --landing-bg-soft: hsl(var(--context));
+  --landing-bg-elevated: hsl(var(--background));
+  --landing-bg-card: hsl(var(--background));
+  --landing-bg-surface: hsl(var(--context));
+  --landing-bg-hover: hsl(var(--card));
+  --landing-bg-section: hsl(var(--context));
 
-  --landing-border: #242424;
-  --landing-border-strong: #2e2e2e;
-  --landing-border-light: #3e3e3e;
-  --landing-border-night: #2e2e2e;
-
-  --landing-text: #ededed;
-  --landing-text-dark: #fafafa;
-  --landing-text-body: #c7c7c7;
-  --landing-text-muted: #a1a1a1;
-  --landing-text-subtle: #b4b4b4;
-  --landing-text-icon: #a1a1a1;
-  --landing-text-on-night: #ededed;
-  --landing-text-on-night-muted: #a1a1a1;
-
-  --landing-accent: #3ecf8e;
-  --landing-accent-fill: #3ecf8e;
-  --landing-accent-fill-hover: #4fd89a;
-  --landing-accent-ink: #171717;
-  --landing-accent-soft: #1d352a;
+  --landing-border: hsl(var(--surface));
+  --landing-border-strong: hsl(var(--border));
+  --landing-border-light: hsl(var(--border-strong));
 
   --landing-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
   --landing-shadow-deep: 0 16px 48px rgb(0 0 0 / 0.6);
-  --divider: #242424;
+  --divider: hsl(var(--surface));
 
   color-scheme: dark;
 }
@@ -1779,8 +1695,8 @@ html:has(body > .landing-dark) {
 @layer base {
   :root {
     /* Status semantic colors — Plane-style workflow states */
-    /* Loading placeholders */
-    --skeleton: 0 0% 92.5%;
+    /* Loading placeholders follow the active palette's inset surface. */
+    --skeleton: var(--surface-2);
     --skeleton-sheen: 0 0% 100% / 0.7;
 
     --status-backlog: 220 9% 70%; /* light gray */
@@ -1790,7 +1706,6 @@ html:has(body > .landing-dark) {
     --status-cancelled: 348 84% 60%; /* rose */
   }
   .dark {
-    --skeleton: 0 0% 16%;
     --skeleton-sheen: 0 0% 100% / 0.05;
 
     --status-backlog: 220 8% 55%;
@@ -1981,17 +1896,13 @@ html:has(body > .landing-dark) {
    Scoped to .landing-dark; do not reuse outside the landing page.
    ---------------------------------------------------------------------------- */
 .landing-dark {
-  --landing-terminal-bg: #1c1c1c;
-}
-
-.dark .landing-dark {
-  --landing-terminal-bg: #171717;
+  --landing-terminal-bg: hsl(var(--band));
 }
 
 @layer utilities {
   /* Terminal / code snippet card used by the hero and self-host sections */
   .landing-terminal {
-    background: var(--landing-terminal-bg, #08090c);
+    background: var(--landing-terminal-bg);
     border: 1px solid var(--landing-border);
     border-radius: var(--radius-lg);
     box-shadow: 0 18px 42px -36px rgb(0 0 0 / 0.45);
@@ -2025,14 +1936,14 @@ html:has(body > .landing-dark) {
    ---------------------------------------------------------------------------- */
 @layer components {
   .landing-dark {
-    --lp-line: #c4c4c4;
-    --lp-line-soft: #dedede;
-    --lp-grid: #ececec;
-    --lp-ink: #6f6f6f;
-    --lp-surface-a: #ffffff;
-    --lp-surface-b: #f3f3f3;
-    --lp-glow: rgb(62 207 142 / 0.16);
-    --lp-spot: rgb(62 207 142 / 0.06);
+    --lp-line: hsl(var(--border-strong));
+    --lp-line-soft: hsl(var(--border));
+    --lp-grid: hsl(var(--accent));
+    --lp-ink: hsl(var(--muted-foreground));
+    --lp-surface-a: hsl(var(--card));
+    --lp-surface-b: hsl(var(--surface-2));
+    --lp-glow: hsl(var(--primary) / 0.16);
+    --lp-spot: hsl(var(--primary) / 0.06);
     --lp-ease: cubic-bezier(0.16, 1, 0.3, 1);
     /* Landing motion scale: one easing family, three durations, one cadence.
        Entrances use --lp-ease (expo-out), loops use --lp-ease-inout, and every
@@ -2047,14 +1958,12 @@ html:has(body > .landing-dark) {
     --lp-loop-half: 6s;
   }
   .dark .landing-dark {
-    --lp-line: #4b4b4b;
-    --lp-line-soft: #363636;
-    --lp-grid: #272727;
-    --lp-ink: #d6d6d6;
-    --lp-surface-a: #2b2b2b;
-    --lp-surface-b: #1f1f1f;
-    --lp-glow: rgb(62 207 142 / 0.2);
-    --lp-spot: rgb(62 207 142 / 0.07);
+    --lp-line: color-mix(in oklab, hsl(var(--border-strong)) 70%, hsl(var(--muted-foreground)));
+    --lp-ink: color-mix(in oklab, hsl(var(--foreground)) 85%, hsl(var(--muted-foreground)));
+    --lp-surface-a: hsl(var(--surface-2));
+    --lp-surface-b: hsl(var(--card));
+    --lp-glow: hsl(var(--primary) / 0.2);
+    --lp-spot: hsl(var(--primary) / 0.07);
   }
 
   /* The reveal transition exists only once the element has been seen, so the
@@ -2330,7 +2239,7 @@ html:has(body > .landing-dark) {
     border-color: color-mix(in srgb, var(--landing-accent) 55%, transparent);
     background: var(--landing-accent-soft);
     /* Darker than --landing-accent: the progress fill tints the background. */
-    color: color-mix(in srgb, var(--landing-accent) 85%, #000);
+    color: color-mix(in srgb, var(--landing-accent) 85%, hsl(var(--foreground)));
   }
   .lp-hero-pill-fill {
     position: absolute;
@@ -2446,7 +2355,7 @@ html:has(body > .landing-dark) {
     line-height: 22px;
     letter-spacing: 0.12em;
     white-space: pre;
-    color: rgb(62 207 142 / 0.1);
+    color: hsl(var(--primary) / 0.1);
     -webkit-mask-image: linear-gradient(
       90deg,
       rgb(0 0 0 / 0.7) 0%,
@@ -2480,27 +2389,25 @@ html:has(body > .landing-dark) {
   }
   .lp-glyphs b {
     font-weight: 400;
-    color: rgb(62 207 142 / 0.6);
+    color: hsl(var(--primary) / 0.6);
     animation: lp-twinkle 6s var(--lp-ease-inout) infinite;
     animation-delay: var(--tw, 0s);
   }
 
   /* Keyboard card: isometric 3D keycaps driving a command palette */
   .landing-dark {
-    --lp-key-top: #f4f4f4;
-    --lp-key-front: #e2e2e2;
-    --lp-key-side: #d6d6d6;
-    --lp-key-plate: #f5f5f5;
-  }
-  .landing-dark {
-    --lp-key-top-hi: #ffffff;
+    --lp-key-top-hi: hsl(var(--card));
+    --lp-key-top: color-mix(in oklab, hsl(var(--card)) 60%, hsl(var(--surface-2)));
+    --lp-key-front: color-mix(in oklab, hsl(var(--surface-2)) 40%, hsl(var(--border)));
+    --lp-key-side: hsl(var(--border));
+    --lp-key-plate: hsl(var(--surface));
   }
   .dark .landing-dark {
-    --lp-key-top-hi: #343434;
-    --lp-key-top: #262626;
-    --lp-key-front: #151515;
-    --lp-key-side: #0d0d0d;
-    --lp-key-plate: #191919;
+    --lp-key-top-hi: hsl(var(--border));
+    --lp-key-top: hsl(var(--surface-2));
+    --lp-key-front: hsl(var(--workbench-backdrop));
+    --lp-key-side: hsl(var(--rail));
+    --lp-key-plate: hsl(var(--context));
   }
   .lp-kb {
     position: relative;
@@ -2759,7 +2666,7 @@ html:has(body > .landing-dark) {
     height: 7px;
     border-radius: 9999px;
     background: var(--landing-accent-fill);
-    box-shadow: 0 0 0 3px rgb(62 207 142 / 0.2);
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.2);
     opacity: 0;
     animation: lp-packet-turn var(--lp-loop) var(--lp-ease-inout) infinite both;
     animation-delay: var(--sig, 0s);
@@ -2811,7 +2718,7 @@ html:has(body > .landing-dark) {
     border-color: var(--landing-accent);
     color: var(--landing-accent);
     box-shadow:
-      0 0 0 4px rgb(62 207 142 / 0.14),
+      0 0 0 4px hsl(var(--primary) / 0.14),
       0 10px 20px -8px rgb(0 0 0 / 0.45);
   }
   .lp-orrery-pulse {
@@ -3013,7 +2920,7 @@ html:has(body > .landing-dark) {
     margin-top: -3.5px;
     border-radius: 9999px;
     background: var(--landing-accent-fill);
-    box-shadow: 0 0 0 3px rgb(62 207 142 / 0.2);
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.2);
     opacity: 0;
     animation: lp-row-packet 6s var(--lp-ease-inout) infinite;
     animation-delay: calc(var(--i) * 0.9s);
@@ -3089,7 +2996,7 @@ html:has(body > .landing-dark) {
     background: linear-gradient(180deg, var(--landing-accent-soft), var(--lp-surface-b));
     box-shadow:
       inset 0 0 0 1.5px var(--landing-accent-fill),
-      0 12px 20px -10px rgb(62 207 142 / 0.45);
+      0 12px 20px -10px hsl(var(--primary) / 0.45);
   }
 
   /* Realtime card: two people editing one issue */
@@ -3185,7 +3092,7 @@ html:has(body > .landing-dark) {
   .lp-rt-select {
     position: relative;
     border-radius: 3px;
-    background-image: linear-gradient(rgb(62 207 142 / 0.3), rgb(62 207 142 / 0.3));
+    background-image: linear-gradient(hsl(var(--primary) / 0.3), hsl(var(--primary) / 0.3));
     background-repeat: no-repeat;
     background-size: 100% 100%;
     animation: lp-select 6s var(--lp-ease) infinite;
@@ -3270,12 +3177,12 @@ html:has(body > .landing-dark) {
   .lp-meridian {
     position: absolute;
     inset: 0;
-    border: 1px solid rgb(237 237 237 / 0.13);
+    border: 1px solid hsl(var(--band-foreground) / 0.13);
     border-radius: 9999px;
     transform: rotateY(calc(var(--i) * 22.5deg));
   }
   .lp-meridian[data-accent='true'] {
-    border-color: rgb(62 207 142 / 0.5);
+    border-color: hsl(var(--primary) / 0.5);
   }
   .lp-parallel {
     position: absolute;
@@ -3284,7 +3191,7 @@ html:has(body > .landing-dark) {
     width: calc(var(--s) * 100%);
     height: calc(var(--s) * 100%);
     margin: calc(var(--s) * -50%) 0 0 calc(var(--s) * -50%);
-    border: 1px solid rgb(237 237 237 / 0.1);
+    border: 1px solid hsl(var(--band-foreground) / 0.1);
     border-radius: 9999px;
     transform: translateY(var(--y)) rotateX(90deg);
   }
@@ -3296,14 +3203,14 @@ html:has(body > .landing-dark) {
     height: 8px;
     margin: -4px 0 0 -4px;
     border-radius: 9999px;
-    background: #3ecf8e;
-    box-shadow: 0 0 0 4px rgb(62 207 142 / 0.16);
+    background: hsl(var(--primary));
+    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.16);
     transform: rotateY(var(--lon)) rotateX(var(--lat)) translateZ(13.75rem);
   }
   .lp-globe-orbit {
     position: absolute;
     inset: -12%;
-    border: 1px dashed rgb(62 207 142 / 0.35);
+    border: 1px dashed hsl(var(--primary) / 0.35);
     border-radius: 9999px;
     transform-style: preserve-3d;
     animation: lp-globe-orbit 24s linear infinite;
@@ -3317,27 +3224,19 @@ html:has(body > .landing-dark) {
     height: 10px;
     margin-left: -5px;
     border-radius: 9999px;
-    background: #3ecf8e;
+    background: hsl(var(--primary));
   }
 
   /* Live product: the app rendered in code (live-app.tsx). One 12s loop:
      AT drags WEB-18 into review at 18-44%, an agent run finishes its tool
      calls by 50% and creates WEB-31 at 54%, the run completes at 74%. */
   .landing-dark {
-    --lpa-blue: #2f6fe0;
-    --lpa-blue-soft: #e8f0fd;
-    --lpa-amber: #a8630a;
-    --lpa-amber-soft: #fcf1df;
-    --lpa-red: #d0343a;
-    --lpa-red-soft: #fcebeb;
-  }
-  .dark .landing-dark {
-    --lpa-blue: #7fa9f5;
-    --lpa-blue-soft: rgb(127 169 245 / 0.14);
-    --lpa-amber: #f0b35a;
-    --lpa-amber-soft: rgb(240 179 90 / 0.14);
-    --lpa-red: #f2777c;
-    --lpa-red-soft: rgb(242 119 124 / 0.14);
+    --lpa-blue: hsl(var(--info));
+    --lpa-blue-soft: hsl(var(--info-soft));
+    --lpa-amber: hsl(var(--warning));
+    --lpa-amber-soft: hsl(var(--warning-soft));
+    --lpa-red: hsl(var(--destructive));
+    --lpa-red-soft: hsl(var(--destructive-soft));
   }
   .lpa-window {
     --lpa-gap: 10px;
@@ -3425,20 +3324,20 @@ html:has(body > .landing-dark) {
     font-variant-numeric: lining-nums;
   }
   .lpa-avatar[data-tone='emerald'] {
-    background: #3ecf8e;
-    color: #0b2a1c;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
   }
   .lpa-avatar[data-tone='blue'] {
-    background: #2f6fe0;
-    color: #ffffff;
+    background: hsl(var(--info));
+    color: hsl(var(--info-foreground));
   }
   .lpa-avatar[data-tone='ink'] {
     background: var(--landing-text-dark);
     color: var(--landing-bg);
   }
   .lpa-avatar[data-tone='amber'] {
-    background: #e8a13a;
-    color: #2b1a02;
+    background: hsl(var(--warning));
+    color: hsl(var(--warning-foreground));
   }
   .lpa-live-dot {
     width: 8px;
@@ -3446,7 +3345,7 @@ html:has(body > .landing-dark) {
     flex-shrink: 0;
     margin-inline-start: 6px;
     border-radius: 9999px;
-    background: #3ecf8e;
+    background: hsl(var(--primary));
     animation: lpa-live 3s ease-out infinite;
   }
   .lpa-body {
@@ -3536,7 +3435,7 @@ html:has(body > .landing-dark) {
     border-radius: 3px;
   }
   :is(.lpa-project, .lpa-col-head) i[data-tone='emerald'] {
-    background: #3ecf8e;
+    background: hsl(var(--primary));
   }
   :is(.lpa-project, .lpa-col-head) i[data-tone='blue'] {
     background: var(--lpa-blue);
@@ -4202,7 +4101,7 @@ html:has(body > .landing-dark) {
     width: min(72rem, 96%);
     height: 36rem;
     pointer-events: none;
-    background: radial-gradient(ellipse at 50% 45%, rgb(62 207 142 / 0.2), transparent 64%);
+    background: radial-gradient(ellipse at 50% 45%, hsl(var(--primary) / 0.2), transparent 64%);
     transform: translateX(-50%);
     animation: lp-aura 16s var(--lp-ease-inout) infinite;
   }
@@ -4222,7 +4121,7 @@ html:has(body > .landing-dark) {
       from var(--lpa-angle),
       transparent 0deg,
       transparent 240deg,
-      rgb(62 207 142 / 0.9) 300deg,
+      hsl(var(--primary) / 0.9) 300deg,
       transparent 350deg
     );
     -webkit-mask:
@@ -4461,7 +4360,7 @@ html:has(body > .landing-dark) {
   }
   .lp-thread-glow {
     fill: none;
-    stroke: rgb(62 207 142 / 0.28);
+    stroke: hsl(var(--primary) / 0.28);
     stroke-width: 9;
     stroke-linecap: round;
     stroke-dasharray: 1;
@@ -4521,7 +4420,7 @@ html:has(body > .landing-dark) {
     box-shadow:
       0 0 0 1.5px var(--landing-accent-fill),
       0 18px 40px -14px rgb(0 0 0 / 0.35),
-      0 0 28px -4px rgb(62 207 142 / 0.45);
+      0 0 28px -4px hsl(var(--primary) / 0.45);
   }
   .lp-traveller-shape {
     position: absolute;
@@ -4756,7 +4655,7 @@ html:has(body > .landing-dark) {
     z-index: 2;
     box-shadow:
       0 0 0 1.5px var(--landing-accent-fill),
-      0 10px 24px -12px rgb(62 207 142 / 0.5);
+      0 10px 24px -12px hsl(var(--primary) / 0.5);
   }
   .lpa-row.lpa-thread {
     border-radius: 8px;
@@ -5496,11 +5395,11 @@ html:has(body > .landing-dark) {
 }
 @keyframes lpa-live {
   0% {
-    box-shadow: 0 0 0 0 rgb(62 207 142 / 0.5);
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.5);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 6px rgb(62 207 142 / 0);
+    box-shadow: 0 0 0 6px hsl(var(--primary) / 0);
   }
 }
 @keyframes lpa-drag {

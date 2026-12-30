@@ -21,7 +21,7 @@ function mockReplaceVariables(template: string, variables: Record<string, string
   );
 }
 
-jest.mock('@tasknebula/db', () => ({
+jest.mock('@orrery/db', () => ({
   BUILTIN_TEMPLATES: {
     issue_assigned: {
       subject: '{{issueKey}} assigned to you',
@@ -41,6 +41,8 @@ jest.mock('@tasknebula/db', () => ({
   notificationPreferences: mockTable,
   organizations: mockTable,
   replaceVariables: mockReplaceVariables,
+  resolveEmailVariables: async (_organizationId: string, variables: Record<string, string>) =>
+    variables,
   users: mockTable,
 }));
 
@@ -88,7 +90,7 @@ const BASE_PARAMS = {
 describe('notifyIssueEventNow', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    process.env.NEXT_PUBLIC_APP_URL = 'https://app.tasknebula.test';
+    process.env.NEXT_PUBLIC_APP_URL = 'https://app.orrery.test';
     insertValuesMock.mockResolvedValue([]);
     dbInsertMock.mockReturnValue({ values: (...args: unknown[]) => insertValuesMock(...args) });
     sendEmailMock.mockResolvedValue({ sent: true, messageId: 'mail-1' });
@@ -126,7 +128,7 @@ describe('notifyIssueEventNow', () => {
       expect.objectContaining({
         to: 'grace@example.com',
         subject: 'TN-42 assigned to you',
-        html: expect.stringContaining('https://app.tasknebula.test/issues/issue-1'),
+        html: expect.stringContaining('https://app.orrery.test/issues/issue-1'),
       })
     );
   });

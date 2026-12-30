@@ -41,7 +41,7 @@ const createDemoUsers = (): DemoUser[] => [
   // Super Admin / Owner
   {
     id: createId(),
-    email: 'admin@tasknebula.io',
+    email: 'admin@orrery.test',
     name: 'Admin User',
     image: 'https://avatar.vercel.sh/admin',
     password: '',
@@ -54,7 +54,7 @@ const createDemoUsers = (): DemoUser[] => [
   // Product Owner
   {
     id: createId(),
-    email: 'po@tasknebula.io',
+    email: 'po@orrery.test',
     name: 'Emma Wilson',
     image: 'https://avatar.vercel.sh/emma',
     password: '',
@@ -66,7 +66,7 @@ const createDemoUsers = (): DemoUser[] => [
   // Scrum Master
   {
     id: createId(),
-    email: 'sm@tasknebula.io',
+    email: 'sm@orrery.test',
     name: 'Michael Brown',
     image: 'https://avatar.vercel.sh/michael',
     password: '',
@@ -78,7 +78,7 @@ const createDemoUsers = (): DemoUser[] => [
   // Tech Lead
   {
     id: createId(),
-    email: 'lead@tasknebula.io',
+    email: 'lead@orrery.test',
     name: 'David Kim',
     image: 'https://avatar.vercel.sh/david',
     password: '',
@@ -90,7 +90,7 @@ const createDemoUsers = (): DemoUser[] => [
   // Developer 1
   {
     id: createId(),
-    email: 'dev1@tasknebula.io',
+    email: 'dev1@orrery.test',
     name: 'Sarah Chen',
     image: 'https://avatar.vercel.sh/sarah',
     password: '',
@@ -102,7 +102,7 @@ const createDemoUsers = (): DemoUser[] => [
   // Developer 2
   {
     id: createId(),
-    email: 'dev2@tasknebula.io',
+    email: 'dev2@orrery.test',
     name: 'Alex Johnson',
     image: 'https://avatar.vercel.sh/alex',
     password: '',
@@ -114,7 +114,7 @@ const createDemoUsers = (): DemoUser[] => [
   // QA Engineer
   {
     id: createId(),
-    email: 'qa@tasknebula.io',
+    email: 'qa@orrery.test',
     name: 'Lisa Park',
     image: 'https://avatar.vercel.sh/lisa',
     password: '',
@@ -126,7 +126,7 @@ const createDemoUsers = (): DemoUser[] => [
   // Designer
   {
     id: createId(),
-    email: 'design@tasknebula.io',
+    email: 'design@orrery.test',
     name: 'James Miller',
     image: 'https://avatar.vercel.sh/james',
     password: '',
@@ -138,7 +138,7 @@ const createDemoUsers = (): DemoUser[] => [
   // Viewer / Stakeholder
   {
     id: createId(),
-    email: 'viewer@tasknebula.io',
+    email: 'viewer@orrery.test',
     name: 'Robert Taylor',
     image: 'https://avatar.vercel.sh/robert',
     password: '',
@@ -281,8 +281,8 @@ async function seed() {
     const org = {
       id: createId(),
       name: 'Orrery Demo',
-      slug: 'tasknebula-demo',
-      domain: 'tasknebula.io',
+      slug: 'orrery-demo',
+      domain: 'orrery.test',
       settings: {},
       plan: 'growth' as const,
       status: 'active' as const,
@@ -514,8 +514,8 @@ async function seed() {
 
     // Create issues
     console.log('Creating issues...');
-    const dev1 = seedData.users.find((u) => u.email === 'dev1@tasknebula.io')!;
-    const dev2 = seedData.users.find((u) => u.email === 'dev2@tasknebula.io')!;
+    const dev1 = seedData.users.find((u) => u.email === 'dev1@orrery.test')!;
+    const dev2 = seedData.users.find((u) => u.email === 'dev2@orrery.test')!;
     const qa = seedData.users.find((u) => u.projectRole === 'qa_engineer')!;
     const designer = seedData.users.find((u) => u.projectRole === 'designer')!;
 

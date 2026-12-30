@@ -12,16 +12,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useOrganization } from '@/lib/hooks/use-organization';
+import { useOrganizations } from '@/lib/hooks/use-organizations';
 import { cn } from '@/lib/utils';
 import { CreateOrganizationDialog } from './create-organization-dialog';
-
-interface Organization {
-  id: string;
-  name: string;
-  slug: string;
-  role: string;
-  memberCount?: number;
-}
 
 function OrgAvatar({ name }: { name: string }) {
   const initials = name
@@ -37,48 +30,20 @@ function OrgAvatar({ name }: { name: string }) {
   );
 }
 
+const EMPTY_ORGANIZATIONS: NonNullable<
+  ReturnType<typeof useOrganizations>['data']
+>['organizations'] = [];
+
 export function OrganizationSwitcher() {
   const [open, setOpen] = useState(false);
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
-  const [canCreateOrganizations, setCanCreateOrganizations] = useState(false);
-  const [loading, setLoading] = useState(true);
   const { currentOrganizationId } = useOrganization();
   const t = useTranslations('projectsPages');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let isMounted = true;
-
-    const fetchOrganizations = async () => {
-      try {
-        const response = await fetch('/api/organizations', { signal: controller.signal });
-        if (response.ok) {
-          const data = await response.json();
-          if (!isMounted) return;
-          setOrganizations(data.organizations);
-          setCanCreateOrganizations(data.canCreateOrganizations === true);
-        }
-      } catch (error) {
-        const isNavigationAbort =
-          !isMounted ||
-          controller.signal.aborted ||
-          (error instanceof DOMException && error.name === 'AbortError') ||
-          (error instanceof TypeError && error.message === 'Failed to fetch');
-        if (!isNavigationAbort) {
-          console.error('Error fetching organizations:', error);
-        }
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-
-    fetchOrganizations();
-
-    return () => {
-      isMounted = false;
-      controller.abort();
-    };
-  }, []);
+  // Shared ['organizations'] query: the dashboard and projects page reuse it,
+  // and invalidating it after creating or renaming an organization refreshes
+  // this menu too.
+  const { data: organizationsData, isPending: loading } = useOrganizations();
+  const organizations = organizationsData?.organizations ?? EMPTY_ORGANIZATIONS;
+  const canCreateOrganizations = organizationsData?.canCreateOrganizations === true;
 
   useEffect(() => {
     if (loading) return;

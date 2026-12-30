@@ -22,11 +22,13 @@ import {
   paragraph,
   infoCard,
   bulletList,
+  linkFallback,
+  escapeEmailHtml,
   textFooter,
-  EMAIL_COLORS,
-} from '@tasknebula/db';
-import { emailVerificationTokens } from '@tasknebula/db/src/schema/email-verification-tokens';
+} from '@orrery/db';
+import { emailVerificationTokens } from '@orrery/db/src/schema/email-verification-tokens';
 import { sendEmail } from '@/lib/email/sender';
+import { emailOrigin } from '@/lib/email/templates';
 import { buildAppUrl } from '@/lib/url/app-url';
 
 const TOKEN_BYTES = 32; // 256 bits → 64 hex chars
@@ -52,37 +54,36 @@ export function renderVerifyEmailMessage(args: { displayName: string; verifyUrl:
   text: string;
 } {
   const { displayName, verifyUrl } = args;
+  const context = { appUrl: emailOrigin(verifyUrl) };
 
   const body = [
     paragraph(
-      'Click the button below to verify the email associated with your Orrery account. This link expires in 24 hours.'
+      `Hi ${escapeEmailHtml(displayName)}, thanks for signing up. Confirm this is your email address so we can send you invites, mentions and security alerts.`
     ),
     infoCard({
-      title: 'Once verified',
-      tone: 'info',
-      body: bulletList(['Log in and set your profile photo', 'Invite your team', 'Join a project']),
-    }),
-  ].join('');
-
-  const fallback = [
-    paragraph(
-      `If the button doesn't work, paste this URL into your browser:<br/><span style="color:${EMAIL_COLORS.body};word-break:break-all;">${verifyUrl}</span>`,
-      { muted: true, spacingTop: 20 }
-    ),
-    paragraph("If you didn't create a Orrery account, you can safely ignore this message.", {
-      muted: true,
-      spacingTop: 12,
+      title: 'Once verified you can',
+      tone: 'success',
+      body: bulletList([
+        'Set up your profile and photo',
+        'Invite your team',
+        'Create or join a project',
+      ]),
     }),
   ].join('');
 
   const html = renderShell({
-    kicker: 'VERIFY EMAIL',
+    kicker: 'Verify email',
     heading: 'Confirm your email address',
-    subheading: `Hi ${displayName}, one click and you're set.`,
-    preheader: 'Verify your Orrery email to access notifications and invites.',
-    body: body + fallback,
+    subheading: 'One click and you’re all set. This link expires in 24 hours.',
+    preheader: 'Confirm your email to finish setting up your Orrery account.',
+    body,
     ctaLabel: 'Verify email',
     ctaUrl: verifyUrl,
+    afterCta: linkFallback(
+      verifyUrl,
+      "Didn't create an Orrery account? You can safely ignore this email."
+    ),
+    context,
   });
 
   const text =
@@ -90,7 +91,7 @@ export function renderVerifyEmailMessage(args: { displayName: string; verifyUrl:
     `Hi ${displayName}, one click and you're set.\n\n` +
     `Confirm the email on your account by visiting:\n${verifyUrl}\n\n` +
     `This link expires in 24 hours. If you didn't create an account, you can ignore this message.` +
-    textFooter();
+    textFooter(context);
 
   return { subject: 'Verify your Orrery email address', html, text };
 }

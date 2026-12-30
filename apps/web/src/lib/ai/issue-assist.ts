@@ -10,6 +10,13 @@
  * completely blank when no LLM is configured.
  */
 
+import {
+  chatCompletionsHeaders,
+  fetchChatCompletion,
+  isOpenAiCompatibleProvider,
+  resolveChatModel,
+  type OpenAiCompatibleProvider,
+} from '@/lib/ai/llm-providers';
 import { AiDraftError, type DraftProvider, type BudgetContext } from './draft-issue';
 import { estimatePromptTokens, runWithBudget } from './budget';
 
@@ -141,10 +148,17 @@ function nativeFallback(request: IssueAssistRequest): IssueAssistResult {
 
 type CompletionResult = { text: string; inputTokens: number; outputTokens: number };
 
-async function openAiCompletion(apiKey: string, model: string, system: string, user: string, json: boolean): Promise<CompletionResult> {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+async function openAiCompletion(
+  chatProvider: OpenAiCompatibleProvider,
+  apiKey: string,
+  model: string,
+  system: string,
+  user: string,
+  json: boolean
+): Promise<CompletionResult> {
+  const response = await fetchChatCompletion(chatProvider, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    headers: chatCompletionsHeaders(apiKey),
     body: JSON.stringify({
       model,
       messages: [
@@ -174,7 +188,12 @@ async function openAiCompletion(apiKey: string, model: string, system: string, u
   };
 }
 
-async function anthropicCompletion(apiKey: string, model: string, system: string, user: string): Promise<CompletionResult> {
+async function anthropicCompletion(
+  apiKey: string,
+  model: string,
+  system: string,
+  user: string
+): Promise<CompletionResult> {
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -219,21 +238,22 @@ export async function runIssueAssist(request: IssueAssistRequest): Promise<Issue
     return nativeFallback(request);
   }
 
-  const model =
-    request.model ||
-    (request.provider === 'openai' ? 'gpt-4o-mini' : 'claude-sonnet-4-6');
-
   const apiKey = request.apiKey;
   const provider = request.provider;
+  const chatProvider: OpenAiCompatibleProvider | null = isOpenAiCompatibleProvider(provider)
+    ? provider
+    : null;
+  const model = chatProvider
+    ? resolveChatModel(chatProvider, request.model)
+    : request.model || 'claude-sonnet-4-6';
 
   const callProvider = async (): Promise<{
     value: CompletionResult;
     usage: { inputTokens: number; outputTokens: number };
   }> => {
-    const out =
-      provider === 'openai'
-        ? await openAiCompletion(apiKey, model, system, user, expects === 'json_labels')
-        : await anthropicCompletion(apiKey, model, system, user);
+    const out = chatProvider
+      ? await openAiCompletion(chatProvider, apiKey, model, system, user, expects === 'json_labels')
+      : await anthropicCompletion(apiKey, model, system, user);
     return {
       value: out,
       usage: { inputTokens: out.inputTokens, outputTokens: out.outputTokens },
@@ -245,7 +265,7 @@ export async function runIssueAssist(request: IssueAssistRequest): Promise<Issue
         {
           organizationId: request.budgetContext.organizationId,
           userId: request.budgetContext.userId,
-          provider: provider === 'openai' ? 'openai' : 'anthropic',
+          provider: chatProvider ?? 'anthropic',
           model,
           feature: request.budgetContext.feature ?? 'assist',
           prompt: user,
@@ -273,10 +293,7 @@ export async function runIssueAssist(request: IssueAssistRequest): Promise<Issue
         : [];
       return { action: request.action, text: labels.join(', '), labels };
     } catch {
-      throw new AiDraftError(
-        'invalid_json',
-        'LLM returned non-JSON for label suggestion.'
-      );
+      throw new AiDraftError('invalid_json', 'LLM returned non-JSON for label suggestion.');
     }
   }
 

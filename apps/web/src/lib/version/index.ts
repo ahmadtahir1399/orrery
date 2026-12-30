@@ -1,5 +1,5 @@
 /**
- * TaskNebula version utilities — current version, update check, and cache.
+ * Orrery version utilities — current version, update check, and cache.
  *
  * The entire outbound update-check surface lives in this one file so
  * security-conscious self-hosters can audit it quickly:
@@ -8,26 +8,26 @@
  *     Docker Hub tags API (`DOCKER_HUB_TAGS_URL`), at most once per
  *     `VERSION_CHECK_TTL_MS` (6h), when an admin/cron surface asks for update
  *     status or a Docker Hub webhook delivers a push event. No instance data
- *     is sent beyond a `tasknebula/<version>` User-Agent. This is not telemetry.
- *   - `TASKNEBULA_DISABLE_UPDATE_CHECK=true` disables all outbound calls.
+ *     is sent beyond an `orrery/<version>` User-Agent. This is not telemetry.
+ *   - `ORRERY_DISABLE_UPDATE_CHECK=true` disables all outbound calls.
  *   - Results are cached in the `system_settings` table (key
  *     `version_check`) so multi-replica deployments share one cache.
  *   - Every failure mode (offline, 403/429, bad JSON, DB down) fails soft:
  *     callers get the last cached value or `null`, never an exception.
  */
 
-import { db, systemSettings, notifications, users, eq, and, sql } from '@tasknebula/db';
+import { db, systemSettings, notifications, users, eq, and, sql } from '@orrery/db';
 import pkg from '../../../package.json';
 import { getVersionUpdatePreferences } from './preferences';
 
 export const VERSION_CHECK_KEY = 'version_check';
 export const UPDATE_NOTIFICATION_KEY = 'version_update_notification';
-export const GITHUB_REPO_URL = 'https://github.com/neuraparse/taskNebula';
+export const GITHUB_REPO_URL = 'https://github.com/ahmadtahir1399/orrery';
 export const RELEASES_LATEST_URL =
-  'https://api.github.com/repos/neuraparse/taskNebula/releases/latest';
-export const DOCKER_HUB_REPOSITORY = 'neuraparse/tasknebula';
+  'https://api.github.com/repos/ahmadtahir1399/orrery/releases/latest';
+export const DOCKER_HUB_REPOSITORY = 'ahmadtahir1399/orrery';
 export const DOCKER_HUB_TAGS_URL =
-  'https://hub.docker.com/v2/namespaces/neuraparse/repositories/tasknebula/tags?page_size=100';
+  'https://hub.docker.com/v2/namespaces/ahmadtahir1399/repositories/orrery/tags?page_size=100';
 
 /** Cached check is considered fresh for 6 hours. */
 export const VERSION_CHECK_TTL_MS = 6 * 60 * 60 * 1000;
@@ -88,7 +88,7 @@ export type UpdateStatus = {
     updateAvailable: boolean;
     checkedAt: string | null;
   };
-  /** True when TASKNEBULA_DISABLE_UPDATE_CHECK suppresses all checks. */
+  /** True when ORRERY_DISABLE_UPDATE_CHECK suppresses all checks. */
   checkDisabled: boolean;
 };
 
@@ -117,11 +117,11 @@ export type DockerHubWebhookResult = {
  * `process.env.npm_package_version` is NOT used — the Docker standalone
  * runtime starts via `node apps/web/server.js`, where it is undefined.
  * Importing package.json bakes the version into the bundle at build time.
- * `TASKNEBULA_VERSION` (when set to a valid semver) wins, so release
+ * `ORRERY_VERSION` (when set to a valid semver) wins, so release
  * tooling can stamp images explicitly.
  */
 export function getCurrentVersion(): string {
-  const envVersion = process.env.TASKNEBULA_VERSION;
+  const envVersion = process.env.ORRERY_VERSION;
   if (typeof envVersion === 'string' && SEMVERISH.test(envVersion.trim())) {
     return stripV(envVersion.trim());
   }
@@ -131,13 +131,13 @@ export function getCurrentVersion(): string {
 /**
  * Update checks call the upstream project's GitHub releases and Docker Hub
  * tags, so they are off unless an operator opts in with
- * TASKNEBULA_ENABLE_UPDATE_CHECK=true. TASKNEBULA_DISABLE_UPDATE_CHECK still
+ * ORRERY_ENABLE_UPDATE_CHECK=true. ORRERY_DISABLE_UPDATE_CHECK still
  * forces them off.
  */
 export function isUpdateCheckDisabled(): boolean {
-  const disable = process.env.TASKNEBULA_DISABLE_UPDATE_CHECK;
+  const disable = process.env.ORRERY_DISABLE_UPDATE_CHECK;
   if (disable === 'true' || disable === '1') return true;
-  const enable = process.env.TASKNEBULA_ENABLE_UPDATE_CHECK;
+  const enable = process.env.ORRERY_ENABLE_UPDATE_CHECK;
   return !(enable === 'true' || enable === '1');
 }
 
@@ -340,7 +340,7 @@ async function fetchLatestRelease(currentVersion: string): Promise<ReleaseCheckS
     const res = await fetch(RELEASES_LATEST_URL, {
       headers: {
         Accept: 'application/vnd.github+json',
-        'User-Agent': `tasknebula/${currentVersion}`,
+        'User-Agent': `orrery/${currentVersion}`,
       },
       // We manage our own TTL in system_settings — bypass Next's data cache.
       cache: 'no-store',
@@ -476,7 +476,7 @@ async function fetchLatestDockerImage(
     const res = await fetch(DOCKER_HUB_TAGS_URL, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': `tasknebula/${currentVersion}`,
+        'User-Agent': `orrery/${currentVersion}`,
       },
       cache: 'no-store',
       signal: controller.signal,

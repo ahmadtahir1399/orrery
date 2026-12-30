@@ -252,9 +252,40 @@ export const ANTHROPIC_MODEL_CATALOG: AgentModelCatalogEntry[] = [
   },
 ];
 
+/**
+ * Google Gemini via its OpenAI-compatible endpoint, free tier. Stable
+ * "-latest" aliases are used because Google retires dated ids for new
+ * accounts; Pro models are excluded as they have no free-tier quota.
+ */
+export const GEMINI_MODEL_CATALOG: AgentModelCatalogEntry[] = [
+  {
+    id: 'gemini-flash-lite-latest',
+    provider: 'gemini',
+    label: 'Gemini Flash-Lite (latest)',
+    summary: 'Default free-tier model with the most capacity; fast and dependable.',
+    group: 'high-throughput',
+    reasoningOptions: ['none'],
+    maxOutputTokensLimit: 65536,
+    supportsTemperature: true,
+  },
+  {
+    id: 'gemini-flash-latest',
+    provider: 'gemini',
+    label: 'Gemini Flash (latest)',
+    summary: 'Smarter free-tier model; can be busy at peak times (requests retry automatically).',
+    group: 'latest',
+    reasoningOptions: ['none'],
+    maxOutputTokensLimit: 65536,
+    supportsTemperature: true,
+  },
+];
+
 export function getModelCatalogForProvider(provider: AgentProvider) {
   if (provider === 'openai') {
     return OPENAI_MODEL_CATALOG;
+  }
+  if (provider === 'gemini') {
+    return GEMINI_MODEL_CATALOG;
   }
   if (provider === 'anthropic') {
     return ANTHROPIC_MODEL_CATALOG;
@@ -365,6 +396,10 @@ function inferAnthropicModelCapabilities(model: string): AgentModelCatalogEntry 
 export function getModelCatalogEntry(provider: AgentProvider, model: string) {
   if (provider === 'openai') {
     return inferOpenAiModelCapabilities(model);
+  }
+  if (provider === 'gemini') {
+    const normalized = model.trim().toLowerCase();
+    return GEMINI_MODEL_CATALOG.find((entry) => entry.id === normalized) ?? null;
   }
   if (provider === 'anthropic') {
     return inferAnthropicModelCapabilities(model);

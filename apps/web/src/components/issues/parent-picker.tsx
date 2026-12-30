@@ -43,7 +43,8 @@ export function ParentPicker({
   const [open, setOpen] = useState(false);
   const triggerLabelId = useId();
   const triggerValueId = useId();
-  const { data, isLoading } = useIssues({ projectId });
+  // Load candidate parents only when the menu opens, or to label a set value.
+  const { data, isLoading } = useIssues({ projectId }, { enabled: open || Boolean(value) });
 
   const allIssues = (data ?? []) as IssueWithParent[];
   // Best-effort cycle guard: an issue cannot be parented to itself or to any

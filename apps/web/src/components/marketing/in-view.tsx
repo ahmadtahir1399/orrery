@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
 type InViewTag = 'div' | 'section' | 'ul' | 'ol' | 'li' | 'figure';
 
@@ -22,13 +22,25 @@ interface InViewProps {
   id?: string;
 }
 
+type ArmableNode = HTMLElement & { __lpArmed?: number; __lpDisarm?: () => void };
+
+declare global {
+  interface Window {
+    __lpArm?: (node: HTMLElement) => void;
+  }
+}
+
 /**
- * Arms scroll-linked landing motion. Server-rendered markup stays fully visible;
- * this island sets `data-armed` after hydration, `data-inview` while in view, and
- * a one-shot `data-seen` once entered. CSS in globals.css (`.lp-reveal`, `.lp-live`,
- * `.lp-card`, `.lp-slab`, `.lp-line`) keys off those attributes, so a failed
- * script never hides content. Attributes are written directly to avoid
- * re-rendering React on scroll.
+ * Marks an element for scroll-linked landing motion. The inline
+ * <LandingMotionScript> arms it while the HTML is parsed (before first paint),
+ * setting `data-armed`, `data-inview` while in view, and a one-shot
+ * `data-seen`. CSS in globals.css (`.lp-reveal`, `.lp-live`, `.lp-card`,
+ * `.lp-slab`, `.lp-line`, `.lp-hero-enter`) keys off those attributes, so a
+ * failed script never hides content.
+ *
+ * Arming before paint is what keeps entrances from playing twice; this
+ * component only arms nodes the script has not seen (client navigations and
+ * late mounts) and disarms on unmount.
  */
 export function InView({
   as: Tag = 'div',
@@ -41,60 +53,30 @@ export function InView({
   threshold = 0.2,
   id,
 }: InViewProps) {
-  const ref = useRef<HTMLElement | null>(null);
+  const ref = useRef<ArmableNode | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return undefined;
-    if (typeof IntersectionObserver === 'undefined') {
-      node.dataset.inview = 'true';
-      node.dataset.seen = 'true';
-      return undefined;
-    }
-
-    node.dataset.armed = 'true';
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry) return;
-        if (entry.isIntersecting) {
-          node.dataset.inview = 'true';
-          // One-shot flag for reveals: never cleared, even for live hosts.
-          node.dataset.seen = 'true';
-          if (!live) observer.disconnect();
-        } else if (live) {
-          node.dataset.inview = 'false';
-        }
-      },
-      { threshold, rootMargin: '0px 0px -8% 0px' }
-    );
-    observer.observe(node);
-
-    let activeObserver: IntersectionObserver | undefined;
-    if (activate && window.matchMedia('(hover: none)').matches) {
-      activeObserver = new IntersectionObserver(
-        ([entry]) => {
-          if (entry) node.dataset.active = entry.isIntersecting ? 'true' : 'false';
-        },
-        { threshold: 0.5 }
-      );
-      activeObserver.observe(node);
-    }
-
-    return () => {
-      observer.disconnect();
-      activeObserver?.disconnect();
-    };
-  }, [activate, live, threshold]);
+    if (!node.__lpArmed) window.__lpArm?.(node);
+    return () => node.__lpDisarm?.();
+  }, []);
 
   return (
     <Tag
       ref={(node: HTMLElement | null) => {
-        ref.current = node;
+        ref.current = node as ArmableNode | null;
       }}
       id={id}
       className={className}
       style={style}
       aria-hidden={decorative ? true : undefined}
+      data-lp-observe=""
+      data-lp-live={live ? '' : undefined}
+      data-lp-activate={activate ? '' : undefined}
+      data-lp-threshold={threshold}
+      // The motion script adds data-armed/inview/seen before hydration.
+      suppressHydrationWarning
     >
       {children}
     </Tag>

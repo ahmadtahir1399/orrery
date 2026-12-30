@@ -5,6 +5,11 @@
  * output into the production `sendEmail()` path and into the admin preview
  * endpoint without duplicating composition logic.
  *
+ * These emails never pass through `replaceVariables`, so each one hands
+ * `renderShell` a concrete footer `context` and escapes every user-supplied
+ * value (names, organization/project names, request metadata) before it is
+ * embedded in HTML.
+ *
  * Live in `src/lib/email/` (not inside an `api/.../route.ts`) because Next.js
  * App Router forbids exporting arbitrary names from route modules — only the
  * handler methods + a small allowlist of config symbols are permitted.
@@ -16,15 +21,29 @@ import {
   infoCard,
   bulletList,
   chip,
+  linkFallback,
+  metaTable,
+  metaRow,
+  escapeEmailHtml,
   textFooter,
   EMAIL_COLORS,
-} from '@tasknebula/db';
+  EMAIL_MONO_FONT,
+} from '@orrery/db';
+
+/** Origin of an absolute link, used as the footer's "Open Orrery" target. */
+export function emailOrigin(url: string): string {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || '').replace(/\/+$/, '');
+  }
+}
 
 /**
  * Render the password-reset message (subject/html/text).
  *
- * `ip` is caller-supplied (untrusted) and may be empty; the helper escapes
- * it for safe embedding in HTML.
+ * `ip` is caller-supplied (untrusted) and may be empty; it is escaped before
+ * being embedded in HTML.
  */
 export function renderPasswordResetMessage(args: {
   resetUrl: string;
@@ -33,46 +52,40 @@ export function renderPasswordResetMessage(args: {
 }): { subject: string; html: string; text: string } {
   const { resetUrl } = args;
   const requestedAt = args.requestedAt || new Date().toUTCString();
-
-  const escapeHtml = (s: string) =>
-    s
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+  const context = { appUrl: emailOrigin(resetUrl) };
 
   const hasIp = Boolean(args.ip && args.ip !== 'unknown');
-  const displayIp = hasIp ? escapeHtml(args.ip as string) : '';
-  const ipLine = displayIp
-    ? ` Request origin: <span style="display:inline-block;padding:1px 6px;background:${EMAIL_COLORS.subtle};border:1px solid ${EMAIL_COLORS.border};border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:${EMAIL_COLORS.body};">${displayIp}</span>.`
+  const ipValue = hasIp
+    ? `<span style="font-family:${EMAIL_MONO_FONT};font-size:13px;color:${EMAIL_COLORS.body};">${escapeEmailHtml(args.ip as string)}</span>`
     : '';
 
   const bodyHtml = [
     paragraph(
-      `Someone requested a password reset for your Orrery account at ${requestedAt}.${ipLine}`
+      'We received a request to reset the password for your Orrery account. Use the button below to choose a new one. The link expires in 1 hour.'
+    ),
+    metaTable(
+      metaRow('Requested', escapeEmailHtml(requestedAt)) +
+        (hasIp ? metaRow('From IP', ipValue) : '')
     ),
     infoCard({
-      title: "If you didn't request this",
+      title: "Didn't request this?",
       tone: 'warning',
       body:
-        "You can safely ignore this email — your password won't change unless you click the button below. " +
-        'If you keep receiving these messages unexpectedly, consider rotating your password from your account settings.',
+        "You can safely ignore this email. Your password won't change unless you open the link. " +
+        'If you keep receiving these messages, change your password from your account settings.',
     }),
-    paragraph(
-      `If the button doesn't work, paste this URL into your browser:<br/><span style="word-break:break-all;color:${EMAIL_COLORS.body};">${resetUrl}</span>`,
-      { muted: true, spacingTop: 18 }
-    ),
   ].join('\n');
 
   const html = renderShell({
-    kicker: 'SECURITY',
+    kicker: 'Security',
     heading: 'Reset your password',
-    subheading: 'A reset link was requested for your Orrery account.',
-    preheader: "This link expires in 1 hour. If you didn't request this, ignore this email.",
+    subheading: 'A password reset was requested for your Orrery account.',
+    preheader: "This link expires in 1 hour. If you didn't request it, ignore this email.",
     body: bodyHtml,
-    ctaLabel: 'Reset password',
+    ctaLabel: 'Choose a new password',
     ctaUrl: resetUrl,
+    afterCta: linkFallback(resetUrl),
+    context,
   });
 
   const text =
@@ -81,7 +94,7 @@ export function renderPasswordResetMessage(args: {
     (hasIp ? ` Request origin: ${args.ip}.` : '') +
     `\n\nOpen this link to reset your password (expires in 1 hour):\n${resetUrl}\n\n` +
     `If you didn't request this, you can safely ignore this email — your password won't change.` +
-    textFooter();
+    textFooter(context);
 
   return { subject: 'Reset your Orrery password', html, text };
 }
@@ -98,54 +111,59 @@ export function renderInvitationMessage(args: {
   expiresInDays?: number;
 }): { subject: string; html: string; text: string } {
   const { inviteeEmail, inviterName, orgName, role, addedProjectNames, signupUrl } = args;
+  const context = { appUrl: emailOrigin(signupUrl), organizationName: orgName };
+  const safeInviter = escapeEmailHtml(inviterName);
+  const safeOrg = escapeEmailHtml(orgName);
   const expiryText = args.expiresAt
     ? `This invitation expires on ${args.expiresAt.toUTCString()}.`
     : '';
 
-  const projectsSection =
-    addedProjectNames.length > 0
-      ? infoCard({
-          tone: 'info',
-          title: "You'll be added to",
-          body: addedProjectNames.map((n) => chip(n, { tone: 'brand' })).join(' '),
-        })
-      : '';
+  const rows =
+    metaRow('Workspace', `<strong>${safeOrg}</strong>`) +
+    metaRow('Invited by', safeInviter) +
+    metaRow('Your role', chip(escapeEmailHtml(role), { tone: 'brand' })) +
+    (addedProjectNames.length > 0
+      ? metaRow(
+          'Projects',
+          addedProjectNames.map((n) => chip(escapeEmailHtml(n), { tone: 'neutral' })).join(' ')
+        )
+      : '');
 
   const emailBody =
     paragraph(
-      `<strong>${inviterName}</strong> has invited you to join <strong>${orgName}</strong> on Orrery. Accept the invitation to start collaborating on projects, sprints, and issues with your team.`
+      `<strong style="color:${EMAIL_COLORS.heading};">${safeInviter}</strong> invited you to join <strong style="color:${EMAIL_COLORS.heading};">${safeOrg}</strong> on Orrery, where your team plans projects, runs sprints and tracks every issue in one place.`
     ) +
+    metaTable(rows) +
     infoCard({
-      tone: 'info',
-      title: 'Your role',
-      body: `You'll be added as ${chip(role, { tone: 'brand' })}.`,
+      tone: 'success',
+      title: 'What you get',
+      body: bulletList([
+        'Boards, backlog and sprints for every project',
+        'Real-time updates, mentions and notifications',
+        'Built-in chat and calls with your team',
+      ]),
     }) +
-    projectsSection +
-    bulletList([
-      'Track projects and sprints',
-      'Real-time notifications',
-      'Integrated chat and calls',
-    ]) +
-    (expiryText
-      ? infoCard({
-          tone: 'warning',
-          title: 'Invitation expiry',
-          body: `${expiryText} Ask your team admin to resend it if the link expires.`,
-        })
-      : '') +
-    paragraph(`Sign up with ${inviteeEmail} to accept.`, {
-      muted: true,
-      spacingTop: 14,
-    });
+    paragraph(
+      `Sign up or sign in with <strong style="color:${EMAIL_COLORS.heading};">${escapeEmailHtml(inviteeEmail)}</strong> to accept.` +
+        (expiryText ? ` ${escapeEmailHtml(expiryText)}` : ''),
+      { muted: true, spacingTop: 18 }
+    );
 
   const html = renderShell({
-    kicker: 'INVITATION',
-    heading: `You're invited to ${orgName}`,
-    subheading: `${inviterName} wants you on their team.`,
-    preheader: 'Join your team on Orrery to collaborate on projects, sprints, and issues.',
+    kicker: 'Invitation',
+    heading: `Join ${safeOrg} on Orrery`,
+    subheading: `${safeInviter} wants you on the team.`,
+    preheader: `${safeInviter} invited you to collaborate in ${safeOrg}.`,
     body: emailBody,
     ctaLabel: 'Accept invitation',
     ctaUrl: signupUrl,
+    afterCta: linkFallback(
+      signupUrl,
+      expiryText
+        ? 'Ask your workspace admin to resend the invite if the link has expired.'
+        : undefined
+    ),
+    context,
   });
 
   const projectsTextLine =
@@ -157,13 +175,13 @@ export function renderInvitationMessage(args: {
     `Role: ${role}\n\n` +
     projectsTextLine +
     expiryTextLine +
-    `You'll get:\n- Track projects and sprints\n- Real-time notifications\n- Integrated chat and calls\n\n` +
+    `You'll get:\n- Boards, backlog and sprints for every project\n- Real-time updates, mentions and notifications\n- Built-in chat and calls with your team\n\n` +
     `Accept your invitation: ${signupUrl}\n` +
     `Sign up with ${inviteeEmail} to accept.` +
-    textFooter();
+    textFooter(context);
 
   return {
-    subject: `You've been invited to ${orgName} on Orrery`,
+    subject: `${inviterName} invited you to ${orgName} on Orrery`,
     html,
     text,
   };

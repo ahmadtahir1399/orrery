@@ -18,11 +18,19 @@ const customJestConfig = {
     '!src/**/*.stories.{js,jsx,ts,tsx}',
     '!src/**/__tests__/**',
   ],
-  testMatch: [
-    '<rootDir>/src/**/__tests__/**/*.{js,jsx,ts,tsx}',
-    '<rootDir>/src/**/*.{spec,test}.{js,jsx,ts,tsx}',
+  // testRegex rather than testMatch globs: the globs are matched against the
+  // absolute path, and a dot-folder above <rootDir> (for example a
+  // `.claude/worktrees/...` checkout on Windows) makes them match zero files.
+  // Equivalent to `src/**/__tests__/**/*.{js,jsx,ts,tsx}` plus
+  // `src/**/*.{spec,test}.{js,jsx,ts,tsx}`, with either path separator.
+  testRegex: [
+    '[/\\\\]src[/\\\\](?:.*[/\\\\])?__tests__[/\\\\].*\\.[jt]sx?$',
+    '[/\\\\]src[/\\\\](?:.*[/\\\\])?[^/\\\\]+\\.(?:spec|test)\\.[jt]sx?$',
   ],
   modulePathIgnorePatterns: ['<rootDir>/.next/'],
+  // userEvent-driven dialog tests take 5–10s each under a full parallel run on
+  // slower (notably Windows) machines; the 5s default made them flaky.
+  testTimeout: 15_000,
 };
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async

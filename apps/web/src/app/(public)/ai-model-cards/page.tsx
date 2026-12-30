@@ -2,7 +2,7 @@
  * /ai-model-cards — public, unauthenticated AI Model Cards page.
  *
  * Public product-transparency page. Each card describes
- * an AI feature TaskNebula deploys to end-users: purpose, model identity,
+ * an AI feature Orrery deploys to end-users: purpose, model identity,
  * data sent, retention, and human-oversight default.
  *
  * Sourced from apps/web/src/config/ai-model-cards.ts so the same content
@@ -13,6 +13,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { AI_FEATURE_MODEL_CARDS, DISCLOSURE_VERSION } from '@/config/ai-model-cards';
+import { CONTACT_EMAIL } from '@/config/trust-center';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('aiModelCards.meta');
@@ -135,17 +136,19 @@ export default async function AiModelCardsPage() {
         </div>
       </div>
 
-      <footer className="border-border text-muted-foreground border-t pt-6 text-xs">
-        <p>
-          {t.rich('footerContact', {
-            link: () => (
-              <a href="mailto:privacy@tasknebula.com" className="underline">
-                {'privacy@tasknebula.com'}
-              </a>
-            ),
-          })}
-        </p>
-      </footer>
+      {CONTACT_EMAIL ? (
+        <footer className="border-border text-muted-foreground border-t pt-6 text-xs">
+          <p>
+            {t.rich('footerContact', {
+              link: () => (
+                <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
+                  {CONTACT_EMAIL}
+                </a>
+              ),
+            })}
+          </p>
+        </footer>
+      ) : null}
     </main>
   );
 }

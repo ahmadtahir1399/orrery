@@ -1,7 +1,7 @@
 /**
  * Import job runner.
  *
- * No external queue is wired in TaskNebula yet (no BullMQ / pg-boss), so
+ * No external queue is wired in Orrery yet (no BullMQ / pg-boss), so
  * this module ships a simple in-process runner that:
  *   1. Reads the `import_jobs` row.
  *   2. Re-parses the source using the adapter + stored payload / config.
@@ -21,18 +21,26 @@
 import {
   db,
   importJobs,
+  issueComments,
   issues,
   workflows,
   workflowStatuses,
-  users,
   projects,
   eq,
   and,
   asc,
-} from '@tasknebula/db';
-import type { ImportJobError } from '@tasknebula/db';
+} from '@orrery/db';
+import type { ImportJobError } from '@orrery/db';
 import { getImporter } from './index';
-import type { ImportMapping, NormalizedRecord, TaskNebulaIssue } from './types';
+import {
+  createImportSprintResolver,
+  createImportUserResolver,
+  IMPORT_ATTACHMENT_MAX_BYTES,
+  storeImportedAttachment,
+  type ImportSprintResolver,
+  type ImportUserResolver,
+} from './import-entities';
+import type { Importer, ImportMapping, NormalizedRecord, OrreryIssue } from './types';
 
 type StoredMapping = ImportMapping & {
   /** Project to import into. Required for the runner. */
@@ -44,7 +52,7 @@ type StoredMapping = ImportMapping & {
 };
 
 /**
- * Apply a single normalized record to TaskNebula's `issues` table.
+ * Apply a single normalized record to Orrery's `issues` table.
  *
  * This is intentionally narrower than the full create-issue flow: we
  * bypass workflows / notifications / activity logs to keep imports
@@ -55,9 +63,11 @@ async function insertIssueRow(args: {
   workspaceId: string;
   projectId: string;
   reporterId: string;
-  issue: TaskNebulaIssue;
-}): Promise<void> {
-  const { workspaceId, projectId, reporterId, issue } = args;
+  issue: OrreryIssue;
+  resolveUser: ImportUserResolver;
+  resolveSprint: ImportSprintResolver;
+}): Promise<string> {
+  const { workspaceId, projectId, reporterId, issue, resolveUser, resolveSprint } = args;
 
   const [project] = await db
     .select({
@@ -107,37 +117,123 @@ async function insertIssueRow(args: {
   const nextNumber =
     existing.reduce((m: number, r: { number: number }) => Math.max(m, r.number), 0) + 1;
 
-  // Best-effort assignee lookup via email.
-  let assigneeId: string | null = null;
-  if (issue.assigneeEmail) {
-    const [u] = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.email, issue.assigneeEmail))
-      .limit(1);
-    assigneeId = u?.id ?? null;
-  }
-
-  await db.insert(issues).values({
-    organizationId: workspaceId,
-    projectId,
-    key: `${project.key}-${nextNumber}`,
-    number: nextNumber,
-    type: issue.type,
-    title: issue.title.slice(0, 500),
-    description: issue.description,
-    statusId,
-    priority: issue.priority,
-    assigneeId,
-    reporterId,
-    labels: issue.labels,
-    createdBy: reporterId,
-    updatedBy: reporterId,
-    metadata: {
-      importedFrom: 'import_job',
-      sourceKey: issue.sourceKey,
-    },
+  // Best-effort assignee match among this organization's active members:
+  // email, then a linked Atlassian account id, then a unique display name.
+  const assigneeId = await resolveUser({
+    email: issue.assigneeEmail,
+    accountId: issue.assigneeAccountId,
+    name: issue.assigneeName,
   });
+
+  const sprintId = issue.sprint ? await resolveSprint(issue.sprint) : null;
+
+  const [inserted] = await db
+    .insert(issues)
+    .values({
+      organizationId: workspaceId,
+      projectId,
+      key: `${project.key}-${nextNumber}`,
+      number: nextNumber,
+      type: issue.type,
+      title: issue.title.slice(0, 500),
+      description: issue.description,
+      statusId,
+      priority: issue.priority,
+      assigneeId,
+      reporterId,
+      sprintId,
+      labels: issue.labels,
+      createdBy: reporterId,
+      updatedBy: reporterId,
+      metadata: {
+        importedFrom: 'import_job',
+        sourceKey: issue.sourceKey,
+      },
+    })
+    .returning({ id: issues.id });
+  if (!inserted) {
+    throw new Error('Issue insert returned no row.');
+  }
+  return inserted.id;
+}
+
+/**
+ * Comments keep their source author when that person is a member here;
+ * otherwise the importing user posts them with the source name attached so
+ * the conversation stays attributable.
+ */
+async function insertIssueComments(args: {
+  issueId: string;
+  reporterId: string;
+  comments: OrreryIssue['comments'];
+  resolveUser: ImportUserResolver;
+}): Promise<void> {
+  const rows = [];
+  for (const comment of args.comments) {
+    const authorId = await args.resolveUser({
+      email: comment.authorEmail,
+      accountId: comment.authorAccountId,
+      name: comment.authorName,
+    });
+    const attribution =
+      !authorId && comment.authorName
+        ? `${comment.authorName}:
+`
+        : '';
+    const createdAt = comment.createdAt ?? new Date();
+    rows.push({
+      issueId: args.issueId,
+      content: `${attribution}${comment.body}`,
+      createdBy: authorId ?? args.reporterId,
+      updatedBy: authorId ?? args.reporterId,
+      createdAt,
+      updatedAt: createdAt,
+    });
+  }
+  if (rows.length > 0) {
+    await db.insert(issueComments).values(rows);
+  }
+}
+
+/** Download and store each attachment; one failure never drops the issue. */
+async function importIssueAttachments(args: {
+  adapter: Importer;
+  sourceInput: unknown;
+  issueId: string;
+  reporterId: string;
+  issue: OrreryIssue;
+  errors: ImportJobError[];
+}): Promise<void> {
+  const { adapter, issue } = args;
+  if (!issue.attachments?.length) return;
+  if (!adapter.downloadAttachment || args.sourceInput === undefined) {
+    args.errors.push({
+      key: issue.sourceKey,
+      message: `Skipped ${issue.attachments.length} attachment(s): source credentials are not available to the runner.`,
+    });
+    return;
+  }
+  for (const attachment of issue.attachments) {
+    try {
+      const file = await adapter.downloadAttachment(
+        args.sourceInput,
+        attachment,
+        IMPORT_ATTACHMENT_MAX_BYTES
+      );
+      await storeImportedAttachment({
+        issueId: args.issueId,
+        uploadedById: args.reporterId,
+        attachment,
+        body: file.body,
+        contentType: file.contentType,
+      });
+    } catch (err) {
+      args.errors.push({
+        key: issue.sourceKey,
+        message: `Attachment ${attachment.filename}: ${err instanceof Error ? err.message : String(err)}`,
+      });
+    }
+  }
 }
 
 export async function executeImportJob(jobId: string, runtimeSourceInput?: unknown): Promise<void> {
@@ -219,21 +315,55 @@ export async function executeImportJob(jobId: string, runtimeSourceInput?: unkno
     return;
   }
 
+  const resolveUser = createImportUserResolver(job.workspaceId);
+  const resolveSprint = createImportSprintResolver({
+    projectId: mapping.projectId,
+    actorUserId: reporterId,
+  });
+
   let processed = 0;
+  // Issue-level failures decide the job status; comment and attachment
+  // problems are reported in `errors` without failing the job.
+  let failedRecords = 0;
   for (const rec of records) {
     try {
       const mapped = adapter.mapRecord(rec, mapping as ImportMapping);
       if (!mapped.title) {
+        failedRecords++;
         errors.push({ key: rec.key, message: 'Skipping: missing title.' });
       } else {
-        await insertIssueRow({
+        const issueId = await insertIssueRow({
           workspaceId: job.workspaceId,
           projectId: mapping.projectId,
           reporterId,
           issue: mapped,
+          resolveUser,
+          resolveSprint,
+        });
+        try {
+          await insertIssueComments({
+            issueId,
+            reporterId,
+            comments: mapped.comments,
+            resolveUser,
+          });
+        } catch (err) {
+          errors.push({
+            key: rec.key,
+            message: `Comments: ${err instanceof Error ? err.message : String(err)}`,
+          });
+        }
+        await importIssueAttachments({
+          adapter,
+          sourceInput: runtimeSourceInput,
+          issueId,
+          reporterId,
+          issue: mapped,
+          errors,
         });
       }
     } catch (err) {
+      failedRecords++;
       errors.push({
         key: rec.key,
         message: err instanceof Error ? err.message : String(err),
@@ -251,7 +381,7 @@ export async function executeImportJob(jobId: string, runtimeSourceInput?: unkno
     .set({
       processed,
       errors,
-      status: errors.length === records.length ? 'failed' : 'completed',
+      status: records.length > 0 && failedRecords === records.length ? 'failed' : 'completed',
       finishedAt: new Date(),
     })
     .where(eq(importJobs.id, jobId));

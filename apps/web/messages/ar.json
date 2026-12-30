@@ -44,7 +44,10 @@
     "audit_logs": "سجلات التدقيق",
     "system": "النظام",
     "updates": "التحديثات",
-    "ai_transparency": "شفافية الذكاء الاصطناعي"
+    "ai_transparency": "شفافية الذكاء الاصطناعي",
+    "all_projects": "كل المشاريع",
+    "initiatives": "المبادرات",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "إنشاء مهمة",
@@ -410,6 +413,9 @@
       "openInNewTab": "فتح في علامة تبويب جديدة",
       "more": "المزيد من الإجراءات",
       "duplicate": "تكرار",
+      "duplicateTitle": "{title} (نسخة)",
+      "duplicated": "تم إنشاء {key}",
+      "duplicateFailed": "تعذّر تكرار المشكلة",
       "archive": "أرشفة",
       "delete": "حذف",
       "deleteConfirm": "حذف هذه المهمة؟ لا يمكن التراجع عن ذلك.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "عرض وسم Docker",
     "published": "نُشر في {date}",
     "lastChecked": "آخر تحقق {time}",
-    "checksDisabledHint": "عمليات التحقق من التحديثات متوقفة. اضبط TASKNEBULA_ENABLE_UPDATE_CHECK=true لرؤية الإصدارات الجديدة هنا.",
+    "checksDisabledHint": "عمليات التحقق من التحديثات متوقفة. اضبط ORRERY_ENABLE_UPDATE_CHECK=true لرؤية الإصدارات الجديدة هنا.",
     "notCheckedHint": "لا توجد معلومات عن الإصدارات بعد. شغّل عملية تحقق للمقارنة مع أحدث إصدار منشور.",
     "releaseNotes": "ملاحظات الإصدار",
     "viewRelease": "عرض الإصدار على GitHub",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "إزالة العلَم",
     "copyMarkdown": "نسخ بصيغة Markdown",
     "copied": "تم النسخ إلى الحافظة",
-    "comingSoon": "قريبًا",
-    "flagFailed": "فشل تحديث العلَم"
+    "comingSoon": "قريبًا"
   },
   "issueHeaderExtra": {
     "flagged": "موسومة بعلَم",
@@ -713,7 +718,10 @@
         "voiceRoom": "غرفة صوتية"
       },
       "live": "مباشر",
-      "offline": "غير متصل"
+      "offline": "غير متصل",
+      "callControls": "عناصر التحكم في المكالمة",
+      "openCall": "فتح {room}",
+      "muteShortcut": "{shortcut} لكتم الصوت أو إلغاء كتمه"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "لا توجد إشارات بعد",
           "hint": "عندما يشير إليك زملاؤك بـ@ أو يعلّقون عليك، يظهرون هنا."
         }
-      }
+      },
+      "mute_sounds": "كتم أصوات الإشعارات",
+      "unmute_sounds": "تشغيل أصوات الإشعارات"
     },
     "filter": {
       "search_placeholder": "ابحث في الإشعارات…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "تم التأجيل",
         "snooze_description": "التأجيل حتى الغد (واجهة خلفية مؤقتة)."
       }
+    },
+    "realtime": {
+      "someone": "شخص ما",
+      "mentionTitle": "أشار إليك {name}",
+      "mentionTitleIn": "أشار إليك {name} في {place}",
+      "mentionFallbackBody": "افتح المحادثة للرد.",
+      "open": "فتح",
+      "callStartedTitle": "بدأ {name} مكالمة في {place}",
+      "callStartedBody": "{project} · انضم للتحدث مباشرةً.",
+      "joinCall": "انضمام"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} محددة",
+      "select_issue": "تحديد {key}",
+      "clear_selection": "مسح التحديد",
       "update": "تحديث",
       "change_status": "تغيير الحالة",
       "change_priority": "تغيير الأولوية",
@@ -1463,7 +1485,9 @@
     "log_work": "تسجيل العمل",
     "add_log_work": "+ تسجيل العمل",
     "no_work_logged": "لم يتم تسجيل أي عمل بعد.",
-    "anon_user_name": "أنت"
+    "anon_user_name": "أنت",
+    "status_transition_not_allowed": "لا يسمح سير عمل هذا المشروع بالانتقال إلى هذه الحالة من الحالة الحالية",
+    "status_transition_not_allowed_short": "غير مسموح"
   },
   "kanban": {
     "loadFailed": "فشل تحميل المهام",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "لا توجد مهام هنا بعد",
       "emptyBody": "أفلِت عملًا في <strong>{name}</strong> أو أنشئ واحدًا.",
       "newIssue": "مهمة جديدة",
-      "generateWithAi": "إنشاء بالذكاء الاصطناعي"
+      "generateWithAi": "إنشاء بالذكاء الاصطناعي",
+      "dropNotAllowed": "غير مسموح في سير العمل"
     },
     "card": {
       "urgentPriority": "أولوية عاجلة",
@@ -1550,6 +1575,10 @@
     "org_created_title": "تم إنشاء المؤسسة",
     "org_created_description": "تم إنشاء {name} بنجاح.",
     "org_create_error_title": "فشل إنشاء المؤسسة",
+    "org_create_error_description": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
+    "org_slug_taken": "معرّف الرابط هذا مستخدم بالفعل. جرّب معرّفًا آخر.",
+    "org_create_limit": "لقد بلغت الحد الأقصى لعدد المؤسسات التي يمكنك امتلاكها.",
+    "org_create_disabled": "إنشاء المؤسسات معطّل على هذا الخادم. اطلب دعوة من أحد المسؤولين.",
     "org_switch_aria": "تبديل المؤسسة",
     "org_select": "اختر مؤسسة",
     "org_none": "لا توجد مؤسسات",
@@ -1800,6 +1829,11 @@
       "coming_soon": "قريبًا",
       "connect": "اتصال",
       "connect_jira": "الاتصال بـ Jira",
+      "connect_slack": "ربط Slack",
+      "slack_workspace": "مساحة العمل: {label}",
+      "slack_disconnect_confirm": "هل تريد فصل Slack عن مساحة العمل هذه؟",
+      "slack_not_configured": "غير مُعدّ على هذا الخادم. يمكن لمسؤول المنصة إضافة بيانات اعتماد Slack من الإدارة ← التكاملات.",
+      "jira_not_configured": "غير مُعدّ على هذا الخادم. يمكن لمسؤول المنصة إضافة بيانات اعتماد Jira من الإدارة ← التكاملات.",
       "connect_github": "الاتصال بـ GitHub",
       "connect_sentry": "الاتصال بـ Sentry",
       "disconnect": "قطع الاتصال",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "تم حفظ إعدادات خطاف الويب بنجاح.",
       "created_toast_desc": "تم إنشاء خطاف الويب بنجاح.",
       "save_failed_title": "فشل الحفظ",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "خلال هذه الساعات، لن نرسل رسائل بريد. يدعم النطاقات الليلية مثل 22:00–08:00.",
       "working": "جارٍ العمل…",
       "save_changes": "حفظ التغييرات",
-      "skeleton_loading": "جارٍ تحميل إعدادات الإشعارات..."
+      "skeleton_loading": "جارٍ تحميل إعدادات الإشعارات...",
+      "alerts_heading": "التنبيهات الصوتية وتنبيهات سطح المكتب",
+      "alerts_desc": "تنطبق هذه الإعدادات على هذا المتصفح فقط وتُحفظ فورًا.",
+      "alerts_sound_title": "أصوات الإشعارات",
+      "alerts_sound_desc": "تشغيل نغمة عندما يشير إليك أحد.",
+      "alerts_test_sound": "تجربة الصوت",
+      "alerts_chat_title": "أصوات رسائل الدردشة",
+      "alerts_chat_desc": "تشغيل نغمة هادئة للرسائل الجديدة في دردشة المشروع المفتوحة.",
+      "alerts_volume_title": "مستوى الصوت",
+      "alerts_volume_desc": "{percent}٪",
+      "alerts_desktop_title": "إشعارات سطح المكتب",
+      "alerts_desktop_desc": "إظهار إشعارات النظام أثناء عمل Orrery في الخلفية.",
+      "alerts_desktop_denied": "الإشعارات محظورة لهذا الموقع. اسمح بها من إعدادات الموقع في المتصفح ثم حاول مرة أخرى.",
+      "alerts_desktop_unsupported": "هذا المتصفح لا يدعم إشعارات سطح المكتب.",
+      "alerts_desktop_test_title": "تم تفعيل إشعارات سطح المكتب",
+      "alerts_desktop_test_body": "ستظهر هنا الإشارات إليك أثناء عمل Orrery في الخلفية.",
+      "alerts_call_title": "تنبيهات المكالمات الواردة",
+      "alerts_call_desc": "رنين وعرض مطالبة بالانضمام عندما يبدأ زميل مكالمة في غرفة يمكنك الوصول إليها.",
+      "alerts_call_sounds_title": "أصوات الانضمام إلى المكالمة ومغادرتها",
+      "alerts_call_sounds_desc": "تشغيل نغمة هادئة عند انضمام الأشخاص إلى مكالمتك أو مغادرتهم لها.",
+      "alerts_test_call_sound": "تجربة صوت المكالمة"
     },
     "appearance": {
       "load_failed": "فشل تحميل إعدادات المظهر",
@@ -2110,10 +2164,6 @@
       "mode_dark": "داكن",
       "mode_system": "النظام",
       "palette_kicker": "لوحة الألوان",
-      "color_theme_heading": "سمة الألوان",
-      "color_theme_desc": "الدرجة اللونية الأساسية المستخدمة للعناصر التفاعلية ولمسات العلامة التجارية.",
-      "accent_label": "اللون المميّز",
-      "color_theme_sr": "تحديد سمة الألوان",
       "appearance_kicker": "المظهر",
       "visual_style_heading": "النمط المرئي",
       "visual_style_desc": "المعالجة العامة للأسطح عبر مساحة العمل.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "خط هندسي مدمج من الإصدارات السابقة.",
       "font_sample": "Aa",
-      "theme_default": "أزرق",
-      "theme_ocean": "أزرق مخضر",
-      "theme_forest": "أخضر",
-      "theme_sunset": "برتقالي",
-      "theme_purple": "أرجواني",
-      "theme_rose": "وردي",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "تخصيص السمة",
+      "themes_desc": "اختر سمة للوضع الفاتح وأخرى للوضع الداكن. يحدد وضع الألوان أيهما يظهر على الشاشة.",
+      "light_themes_heading": "السمات الفاتحة",
+      "dark_themes_heading": "السمات الداكنة",
+      "themes_on_screen": "معروضة الآن",
+      "switch_to_light": "التبديل إلى الوضع الفاتح",
+      "switch_to_dark": "التبديل إلى الوضع الداكن",
+      "style_modern_desc": "أسطح معتمة متعددة الطبقات بعمق ناعم.",
+      "style_glass_desc": "أسطح شفافة جزئيًا ومموهة فوق إضاءة محيطة.",
+      "style_minimal_desc": "أسطح مسطحة بزوايا أضيق.",
+      "animations_desc": "حركة الواجهة وانتقالات سلسة بين السمات.",
+      "gradients_desc": "لون محيط ناعم خلف مساحة العمل.",
+      "theme_name_orrery_light": "Orrery فاتح",
+      "theme_name_porcelain": "خزف",
+      "theme_name_linen": "كتان",
+      "theme_name_sage": "مريمية",
+      "theme_name_lavender": "لافندر",
+      "theme_name_blush": "وردي خجول",
+      "theme_name_glacier": "جليد",
+      "theme_name_dune": "كثيب",
+      "theme_name_slate": "أردواز",
+      "theme_name_plum": "برقوق",
+      "theme_name_orrery_dark": "Orrery داكن",
+      "theme_name_midnight": "منتصف الليل",
+      "theme_name_obsidian": "سبج",
+      "theme_name_carbon": "كربون",
+      "theme_name_ember": "جمر",
+      "theme_name_fjord": "مضيق بحري",
+      "theme_name_evergreen": "دائم الخضرة",
+      "theme_name_nebula": "سديم",
+      "theme_name_merlot": "ميرلو",
+      "theme_name_abyss": "هاوية"
     },
     "orgComms": {
       "toggle_enabled_label": "تمكين الوحدة",
@@ -2218,6 +2294,8 @@
       "intro": "اختر مزوّدًا، وسنملأ نموذجًا مناسبًا تلقائيًا. الصق مفتاح API الخاص بك (أو اتركه فارغًا لاستخدام افتراضي المنصة). نقرة واحدة — تم. يمكنك الضبط الدقيق أدناه.",
       "provider_label": "المزوّد",
       "provider_native": "Orrery الأصلي (بلا نموذج لغوي)",
+      "provider_gemini": "Google Gemini (مجاني)",
+      "gemini_catalog": "نماذج Gemini",
       "model_label": "النموذج",
       "manage_profiles": "إدارة الملفات الشخصية المحفوظة",
       "select_model": "اختر نموذجًا",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "المزوّد",
       "provider_native": "Orrery الأصلي",
+      "provider_gemini": "Google Gemini (مجاني)",
       "provider_custom": "محوّل مخصص",
       "quick_picks": "اختيارات سريعة للنموذج الحالي",
       "custom_model_id": "معرّف النموذج المخصص",
@@ -2726,6 +2805,10 @@
         "selectPage": "اختر صفحة من الشريط الجانبي للبدء.",
         "noPages": "لا توجد صفحات بعد في هذه المساحة.",
         "readOnly": "مساحة للقراءة فقط"
+      },
+      "accessDenied": {
+        "title": "ليست لديك صلاحية الوصول إلى مستندات مساحة العمل هذه",
+        "description": "اطلب من مسؤول مساحة العمل إضافتك، أو انتقل إلى مساحة عمل تنتمي إليها."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "لا توجد قوالب بعد",
+    "no_templates_yet_hint": "أنشئ قالبًا لإعادة استخدام عناصر العمل والمشاريع والصفحات.",
+    "no_templates_yet_hint_member": "اطلب من مسؤول مساحة العمل إضافة قوالب."
   },
   "projectConfig": {
     "loading": "جارٍ التحميل…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "حُدّث {date}",
       "hint": {
         "openai": "يُستخدم عندما لا تكون مساحة العمل قد أدخلت مفتاح OpenAI الخاص بها. يبدأ بـ sk-…",
-        "anthropic": "يُستخدم عندما لا تكون مساحة العمل قد أدخلت مفتاح Anthropic الخاص بها. يبدأ بـ sk-ant-…"
+        "anthropic": "يُستخدم عندما لا تكون مساحة العمل قد أدخلت مفتاح Anthropic الخاص بها. يبدأ بـ sk-ant-…",
+        "gemini": "مفتاح مجاني من Google AI Studio، تستخدمه كل مساحة عمل ليس لها مفتاح خاص. يبدأ بـ AIza…"
       },
       "saveFailedDescription": "تعذّر حفظ بيانات الاعتماد. يرجى المحاولة مرة أخرى.",
       "removeFailedDescription": "تعذّرت إزالة بيانات الاعتماد. يرجى المحاولة مرة أخرى.",
@@ -3930,7 +4017,7 @@
         "testSent": "تم إرسال البريد التجريبي",
         "testSentDescription": "تم التسليم إلى {recipient} عبر إعداد {source}.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "المضيف",
         "port": "المنفذ",
         "username": "اسم المستخدم",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "مفتاح سر S3",
         "s3SecretKeyStored": "مفتاح سر S3 (مخزّن: {preview})",
         "s3SecretPlaceholder": "سر S3",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "نقطة نهاية S3 مخصصة",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "مجهول",
     "initiative_detail_blockers_label": "العوائق:",
     "initiative_detail_next_label": "التالي:",
-    "initiative_detail_error_load": "تعذر تحميل المبادرة."
+    "initiative_detail_error_load": "تعذر تحميل المبادرة.",
+    "initiative_form_edit_title": "تعديل المبادرة",
+    "initiative_form_dialog_description": "اجمع المشاريع ذات الصلة في مسار عمل واحد. يُجمَّع التقدم من كل مشروع مرتبط.",
+    "initiative_form_target_date": "التاريخ المستهدف",
+    "initiative_form_parent": "المبادرة الأم",
+    "initiative_form_parent_none": "لا شيء (المستوى الأعلى)",
+    "initiative_form_parent_hint": "ضع هذه المبادرة تحت مبادرة أخرى، حتى 5 مستويات.",
+    "initiative_form_projects": "المشاريع",
+    "initiative_form_projects_hint": "يُجمَّع التقدم من المهام في هذه المشاريع.",
+    "initiative_form_projects_empty": "لا توجد مشاريع في مساحة العمل هذه بعد.",
+    "initiative_form_projects_create": "إنشاء مشروع",
+    "initiative_form_save": "حفظ التغييرات",
+    "initiative_form_saving": "جارٍ الحفظ...",
+    "initiative_form_saved_title": "تم تحديث المبادرة",
+    "initiative_form_saved_description": "تم حفظ تغييراتك.",
+    "initiative_form_error_depth": "يمكن أن تتداخل المبادرات حتى 5 مستويات كحد أقصى.",
+    "initiative_form_error_name_taken": "توجد مبادرة بهذا الاسم بالفعل في مساحة العمل هذه.",
+    "initiative_form_error_cycle": "لا يمكن نقل مبادرة تحت إحدى مبادراتها الفرعية.",
+    "initiative_detail_edit": "تعديل",
+    "initiative_detail_delete": "حذف المبادرة",
+    "initiative_detail_delete_title": "حذف هذه المبادرة؟",
+    "initiative_detail_delete_description": "سيتم حذف «{name}» وتحديثات حالتها نهائيًا. لن تتأثر المشاريع المرتبطة.",
+    "initiative_detail_delete_has_children": "انقل مبادراتها الفرعية أو احذفها أولًا.",
+    "initiative_detail_deleted_title": "تم حذف المبادرة",
+    "initiative_detail_target": "الهدف: {date}",
+    "initiative_detail_no_target": "لا يوجد تاريخ مستهدف",
+    "initiative_detail_parent": "جزء من",
+    "initiative_detail_manage_projects": "إدارة",
+    "initiative_detail_link_projects": "ربط المشاريع",
+    "initiative_detail_add_sub_initiative": "إضافة مبادرة فرعية",
+    "initiative_detail_no_sub_initiatives": "لا توجد مبادرات فرعية بعد."
   },
   "pagesProjects": {
     "metaTitle": "المشاريع | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {مهمة} other {مهام}}",
     "sprintLabel": "{count, plural, one {سباق} other {سباقات}}",
     "dialogDescription": "ترث المشاريع المؤسسة الحالية ويمكنها اختياريًا أن تعيش في مساحة فريق.",
-    "closeDialog": "إغلاق مربع الحوار",
     "projectName": "اسم المشروع",
     "projectNamePlaceholder": "مشروعي الرائع",
     "projectKey": "مفتاح المشروع",
@@ -5062,6 +5178,10 @@
       "body": "أرسلنا إليك رابط تحقق. انقر عليه لتأكيد عنوان بريدك الإلكتروني والمتابعة. تنتهي صلاحية الرابط خلال 24 ساعة.",
       "didntGet": "لم يصلك البريد؟ تحقق من مجلد الرسائل غير المرغوب فيها أو أعد الإرسال.",
       "backToSignIn": "العودة إلى تسجيل الدخول"
+    },
+    "signOut": {
+      "title": "جارٍ تسجيل خروجك",
+      "description": "سيتم نقلك إلى صفحة تسجيل الدخول بعد لحظات."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Sign in",
           "createWorkspace": "Create workspace"
         },
-        "copyright": "© {year} Orrery. جميع الحقوق محفوظة.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear, and Plane are trademarks of their respective owners."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "اتصل باستخدام بريد إلكتروني لـ Atlassian + رمز API. لا تُدعَم السباقات والمرفقات بعد."
+          "description": "يستخدم موقع Jira المتصل، أو بريد Atlassian الإلكتروني مع رمز API. يستورد أنواع المشكلات والتعليقات والسباقات والمرفقات."
         },
         "github": {
           "label": "مشكلات GitHub",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "اختر مشروعًا",
       "noProjectsAvailable": "قم بإنشاء مشروع قبل تشغيل الاستيراد.",
       "noPreviewRows": "لم يتم العثور على سجلات قابلة للاستيراد في هذا المصدر.",
-      "networkError": "خطأ في الشبكة. يرجى المحاولة مرة أخرى."
+      "networkError": "خطأ في الشبكة. يرجى المحاولة مرة أخرى.",
+      "jiraUseConnection": "استخدام موقع Jira المتصل ({site})",
+      "jiraUseConnectionHint": "يتم الاستيراد بحساب Jira المتصل في الإعدادات ← التكاملات. لا حاجة إلى رمز API.",
+      "errors": {
+        "invalid_request": "طلب الاستيراد غير مكتمل. أعد تحميل الصفحة وحاول مرة أخرى.",
+        "forbidden": "ليس لديك إذن بالاستيراد إلى مساحة العمل أو المشروع هذا.",
+        "project_not_found": "المشروع الهدف لم يعد موجودًا.",
+        "unknown_source": "مصدر الاستيراد هذا غير مدعوم.",
+        "jira_not_connected": "Jira غير متصل. اربطه من إعدادات التكاملات، أو استخدم رمز API.",
+        "jira_connection_invalid": "اتصال Jira غير مكتمل. أعد ربط Jira من إعدادات التكاملات.",
+        "jira_session_expired": "انتهت جلسة Jira. أعد ربط Jira من إعدادات التكاملات.",
+        "jira_settings_permission": "يمكن لمسؤولي مساحة العمل فقط الاستيراد عبر موقع Jira المتصل.",
+        "jira_credentials_missing": "أدخل موقع Atlassian والبريد الإلكتروني ورمز API.",
+        "jira_auth_failed": "رفض Jira بيانات الاعتماد. تحقق من البريد الإلكتروني ورمز API، أو أعد ربط Jira.",
+        "jira_forbidden": "لا يمكن لحساب Jira تصفح هذه المشاريع.",
+        "jira_site_not_found": "لم يتم العثور على موقع Jira هذا. تحقق من عنوان الموقع.",
+        "jira_query_invalid": "رفض Jira البحث. تحقق من استعلام JQL.",
+        "jira_rate_limited": "يحدّ Jira من الطلبات. حاول مرة أخرى بعد بضع دقائق.",
+        "jira_unavailable": "Jira غير متاح حاليًا. حاول مرة أخرى لاحقًا.",
+        "jira_too_many_issues": "يطابق أكثر من 20,000 مشكلة. ضيّق استعلام JQL.",
+        "source_request_failed": "رفض المصدر الطلب. تحقق من بيانات الاعتماد وحاول مرة أخرى."
+      }
     },
     "members": {
       "kicker": "الوصول",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "حُرِّر قبل {count} ساعة",
     "editedDaysAgo": "حُرِّر قبل {count} يوم",
     "keyboardShortcuts": "اختصارات لوحة المفاتيح",
-    "keyboardShortcutsDescription": "تنقّل أسرع عبر taskNebula باستخدام هذه الاختصارات."
+    "keyboardShortcutsDescription": "تنقّل أسرع عبر Orrery باستخدام هذه الاختصارات."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "جارٍ الإرسال…",
         "edited": "مُحرَّرة",
         "delete": "حذف",
-        "messageDeleted": "تم حذف الرسالة"
+        "messageDeleted": "تم حذف الرسالة",
+        "edit": "تعديل",
+        "editLabel": "تعديل الرسالة",
+        "editHint": "Enter للحفظ · Esc للإلغاء",
+        "save": "حفظ",
+        "editFailed": "تعذّر تعديل الرسالة",
+        "actions": "إجراءات الرسالة",
+        "react": "التفاعل بـ {emoji}"
       },
       "moderation": {
         "deletedCleared": "تم مسح الرسائل المحذوفة",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter للإرسال · Shift+Enter لسطر جديد · @ للإشارة",
+      "newMessages": "{count, plural, zero {لا رسائل جديدة} one {رسالة جديدة واحدة} two {رسالتان جديدتان} few {# رسائل جديدة} many {# رسالة جديدة} other {# رسالة جديدة}}",
+      "typing": {
+        "someone": "شخص ما",
+        "one": "{name} يكتب…",
+        "two": "{first} و{second} يكتبان…",
+        "many": "عدة أشخاص يكتبون…"
+      },
+      "mentions": {
+        "listLabel": "أشِر إلى زميل",
+        "noMatches": "لا يوجد زملاء مطابقون"
+      },
+      "day": {
+        "today": "اليوم",
+        "yesterday": "أمس"
+      },
+      "notify": {
+        "newMessageIn": "رسالة جديدة في {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, zero {بلا مرفقات} one {أرسل مرفقًا} two {أرسل مرفقين} few {أرسل # مرفقات} many {أرسل # مرفقًا} other {أرسل # مرفق}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "تعذّر تحديث المشكلة"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "أنشئ مؤسستك",
+    "description": "تضم المؤسسة مشاريعك ومهامك وفريقك. أنشئ واحدة للبدء، وستكون مالكها ويمكنك دعوة زملائك.",
+    "create_button": "إنشاء مؤسسة",
+    "invite_hint": "هل تنضم إلى فريق قائم؟ اطلب من مسؤوله إرسال دعوة إليك."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "هذه المهمة لم تعد موجودة أو لا يمكنك الوصول إليها",
+    "workflowNotFound": "لا يحتوي هذا المشروع على سير عمل لتغييرات الحالة",
+    "statusInvalid": "هذه الحالة ليست جزءًا من سير عمل هذا المشروع",
+    "notAllowed": "سير عمل المشروع لا يسمح بتغيير الحالة هذا",
+    "actorForbidden": "ليست لديك صلاحية لإجراء تغيير الحالة هذا",
+    "approvalRequired": "يحتاج تغيير الحالة هذا إلى موافقة قبل تطبيقه",
+    "policyInvalid": "انتقال سير العمل هذا مُعدّ بشكل خاطئ. اطلب من المسؤول إصلاحه.",
+    "policyUnsupported": "يستخدم انتقال سير العمل هذا قواعد لا يمكن تطبيقها بعد",
+    "relationshipInvalid": "المكلَّف أو السبرنت المحدد لا ينتمي إلى هذا المشروع",
+    "conflict": "تغيّرت المهمة في هذه الأثناء. حدّث الصفحة وحاول مرة أخرى."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "مساعدك للمشاريع",
+    "openButton": "اسأل Orrey",
+    "openFullPage": "فتح في صفحة كاملة",
+    "emptyState": "اطلب نظرة عامة على مشاريعك، أو أخبرني بالمهمة التي تريد إنشاءها أو تغييرها.",
+    "placeholder": "اكتب رسالة إلى Orrey…",
+    "send": "إرسال",
+    "thinking": "جارٍ التفكير…",
+    "errorGeneric": "حدث خطأ ما. حاول مرة أخرى.",
+    "rateLimited": "أنت ترسل الرسائل بسرعة كبيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+    "budgetExhausted": "نفدت ميزانية الذكاء الاصطناعي لمساحة العمل هذه حاليًا. أضف مفتاحك الخاص لمواصلة المحادثة.",
+    "newChat": "محادثة جديدة",
+    "conversations": "المحادثات",
+    "noConversations": "لا توجد محادثات بعد.",
+    "untitledChat": "محادثة بلا عنوان",
+    "suggestionOverview": "أعطني نظرة عامة على جميع المشاريع",
+    "suggestionMine": "ما المسند إليّ؟",
+    "suggestionUnassigned": "ما المهام غير المسندة؟",
+    "freeRemaining": "الرسائل المجانية المتبقية: {remaining}/{limit}",
+    "freeResets": "يُعاد التعيين {time}",
+    "freeLimitTitle": "لقد استخدمت رسائلك المجانية",
+    "freeLimitBody": "أضف مفتاح الذكاء الاصطناعي الخاص بك للمحادثة بلا حدود، أو انتظر حتى تتجدد رسائلك المجانية.",
+    "noKeyTitle": "لم يتم ربط Orrey بأي مزوّد ذكاء اصطناعي بعد",
+    "noKeyBody": "أضف مفتاح الذكاء الاصطناعي الخاص بك لبدء المحادثة.",
+    "addKey": "أضف مفتاحك",
+    "usingOwnKey": "يستخدم مفتاحك من {provider}",
+    "usingWorkspaceKey": "يستخدم مفتاح {provider} الخاص بمساحة العمل",
+    "providerError": "تعذّر الوصول إلى مزوّد الذكاء الاصطناعي. حاول مرة أخرى بعد قليل.",
+    "providerAuthError": "رفض مزوّد الذكاء الاصطناعي المفتاح. تحقّق منه في «النموذج والمفتاح».",
+    "providerBusy": "مزوّد الذكاء الاصطناعي مشغول الآن. حاول مرة أخرى بعد قليل.",
+    "settingsButton": "النموذج والمفتاح",
+    "settingsTitle": "النموذج ومفتاح API",
+    "settingsDescription": "استخدم مفتاحك الخاص لمحادثات غير محدودة. يُخزَّن مشفّرًا ولا يُعرض مرة أخرى بعد حفظه.",
+    "provider": "المزوّد",
+    "model": "النموذج",
+    "modelHint": "اختر اقتراحًا أو اكتب أي نموذج يمكن لمفتاحك استخدامه.",
+    "apiKey": "مفتاح API",
+    "apiKeyKeepHint": "اتركه فارغًا للاحتفاظ بمفتاحك المحفوظ ({preview}).",
+    "getKey": "احصل على مفتاح",
+    "save": "حفظ",
+    "removeKey": "إزالة مفتاحي",
+    "saved": "تم حفظ إعدادات Orrey",
+    "removed": "تمت إزالة مفتاحك",
+    "saveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
+    "keyRequired": "أدخل مفتاح API لهذا المزوّد.",
+    "actionCreate": "إنشاء مهمة",
+    "actionUpdate": "تحديث المهمة",
+    "actionAssign": "إسناد المهمة",
+    "actionTransition": "تغيير الحالة",
+    "actionComment": "إضافة تعليق",
+    "confirm": "تأكيد",
+    "cancel": "إلغاء",
+    "actionDone": "تم",
+    "actionDoneKey": "تم · {key}",
+    "actionCancelled": "أُلغي",
+    "actionFailed": "تعذّر إتمام هذا التغيير",
+    "fieldProject": "المشروع",
+    "fieldTitle": "العنوان",
+    "fieldPriority": "الأولوية",
+    "fieldAssignee": "المسؤول",
+    "fieldStatus": "الحالة",
+    "fieldIssue": "المهمة",
+    "fieldComment": "التعليق",
+    "fieldDescription": "الوصف",
+    "unassigned": "غير مسندة",
+    "notAllowedForRole": "جزء من هذا الطلب غير مسموح به لدورك.",
+    "priority": {
+      "critical": "حرجة",
+      "high": "عالية",
+      "medium": "متوسطة",
+      "low": "منخفضة",
+      "none": "بلا"
+    }
   }
 }

@@ -1,5 +1,5 @@
 name: Question
-description: Ask a question about using TaskNebula
+description: Ask a question about using Orrery
 labels: [question]
 body:
   - type: markdown

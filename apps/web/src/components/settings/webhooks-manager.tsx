@@ -405,7 +405,7 @@ export function WebhooksManager({ organizationId, projectId }: WebhooksManagerPr
                 {lastTestResults[webhook.id] ? (
                   <p
                     className={`text-xs ${
-                      lastTestResults[webhook.id]!.success ? 'text-emerald-500' : 'text-destructive'
+                      lastTestResults[webhook.id]!.success ? 'text-success' : 'text-destructive'
                     }`}
                   >
                     {t('webhooks.last_test_label')}{' '}

@@ -8,8 +8,20 @@
  * on bullet points / numbered list items.
  */
 
+import {
+  chatCompletionsHeaders,
+  fetchChatCompletion,
+  resolveChatModel,
+  type OpenAiCompatibleProvider,
+} from '@/lib/ai/llm-providers';
 import { z } from 'zod';
-import { issueDraftSchema, type IssueDraft, type DraftProvider, AiDraftError, type BudgetContext } from './draft-issue';
+import {
+  issueDraftSchema,
+  type IssueDraft,
+  type DraftProvider,
+  AiDraftError,
+  type BudgetContext,
+} from './draft-issue';
 import { estimatePromptTokens, runWithBudget } from './budget';
 
 export const draftsResponseSchema = z.object({
@@ -97,14 +109,16 @@ function buildSystemPrompt(
 
 async function draftIssuesOpenAi(request: DraftIssuesRequest): Promise<IssueDraft[]> {
   const apiKey = request.apiKey;
+  const chatProvider: OpenAiCompatibleProvider =
+    request.provider === 'gemini' ? 'gemini' : 'openai';
   if (!apiKey) {
     throw new AiDraftError(
       'missing_credential',
-      'No OpenAI key available. Add one in Settings → AI & Agents → Quick setup.'
+      'No AI key available. Add one in Settings → AI & Agents → Quick setup.'
     );
   }
   const maxCount = Math.min(Math.max(request.maxCount ?? 5, 1), 20);
-  const model = request.model || 'gpt-4o-mini';
+  const model = resolveChatModel(chatProvider, request.model);
   const systemPrompt = buildSystemPrompt(
     request.projectName,
     request.projectKey,
@@ -113,12 +127,9 @@ async function draftIssuesOpenAi(request: DraftIssuesRequest): Promise<IssueDraf
   );
 
   const call = async () => {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetchChatCompletion(chatProvider, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: chatCompletionsHeaders(apiKey),
       body: JSON.stringify({
         model,
         messages: [
@@ -158,12 +169,11 @@ async function draftIssuesOpenAi(request: DraftIssuesRequest): Promise<IssueDraf
       {
         organizationId: request.budgetContext.organizationId,
         userId: request.budgetContext.userId,
-        provider: 'openai',
+        provider: chatProvider,
         model,
         feature: request.budgetContext.feature ?? 'draft_multi',
         prompt: request.prompt,
-        estimatedTokens:
-          estimatePromptTokens(systemPrompt + request.prompt) + 1024,
+        estimatedTokens: estimatePromptTokens(systemPrompt + request.prompt) + 1024,
       },
       call
     );
@@ -217,8 +227,7 @@ async function draftIssuesAnthropic(request: DraftIssuesRequest): Promise<IssueD
       content?: Array<{ type: string; text?: string }>;
       usage?: { input_tokens?: number; output_tokens?: number };
     };
-    const text =
-      payload.content?.find((block) => block.type === 'text')?.text ?? '{}';
+    const text = payload.content?.find((block) => block.type === 'text')?.text ?? '{}';
     return {
       value: parseAndValidate(text, maxCount),
       usage: {
@@ -238,8 +247,7 @@ async function draftIssuesAnthropic(request: DraftIssuesRequest): Promise<IssueD
         model,
         feature: request.budgetContext.feature ?? 'draft_multi',
         prompt: request.prompt,
-        estimatedTokens:
-          estimatePromptTokens(systemPrompt + request.prompt) + 2048,
+        estimatedTokens: estimatePromptTokens(systemPrompt + request.prompt) + 2048,
       },
       call
     );
@@ -274,6 +282,7 @@ function parseAndValidate(raw: string, maxCount: number): IssueDraft[] {
 export async function draftIssuesMulti(request: DraftIssuesRequest): Promise<IssueDraft[]> {
   switch (request.provider) {
     case 'openai':
+    case 'gemini':
       return draftIssuesOpenAi(request);
     case 'anthropic':
       return draftIssuesAnthropic(request);

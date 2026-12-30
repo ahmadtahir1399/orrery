@@ -1,12 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import {
-  db,
-  initiatives,
-  initiativeProjects,
-  projects,
-  MAX_INITIATIVE_DEPTH,
-} from '@tasknebula/db';
+import { db, initiatives, initiativeProjects, projects, MAX_INITIATIVE_DEPTH } from '@orrery/db';
 import { eq, and, inArray, asc } from 'drizzle-orm';
 import { createId } from '@paralleldrive/cuid2';
 import { buildInitiativeIndex, validateInitiativeDepth } from '@/lib/initiatives/depth';
@@ -76,6 +70,9 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ initiatives: roots, flat: rows });
 }
 
+const INITIATIVE_STATUSES = ['planned', 'active', 'paused', 'complete', 'cancelled'] as const;
+type InitiativeStatus = (typeof INITIATIVE_STATUSES)[number];
+
 /**
  * POST /api/initiatives — create a new initiative.
  *
@@ -113,6 +110,22 @@ export async function POST(request: NextRequest) {
   }
   if (!name || typeof name !== 'string') {
     return NextResponse.json({ error: 'name required' }, { status: 400 });
+  }
+  if (status !== undefined && !INITIATIVE_STATUSES.includes(status as InitiativeStatus)) {
+    return NextResponse.json(
+      { error: 'Invalid status', code: 'VALIDATION_FAILED' },
+      { status: 400 }
+    );
+  }
+  if (
+    targetDate !== undefined &&
+    targetDate !== null &&
+    (typeof targetDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(targetDate))
+  ) {
+    return NextResponse.json(
+      { error: 'targetDate must be YYYY-MM-DD', code: 'VALIDATION_FAILED' },
+      { status: 400 }
+    );
   }
 
   // Membership check
@@ -153,6 +166,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error: `Initiative depth ${verdict.depth} exceeds max ${verdict.max}`,
+          code: 'DEPTH_EXCEEDED',
         },
         { status: 400 }
       );
@@ -208,7 +222,7 @@ export async function POST(request: NextRequest) {
         name,
         slug: computedSlug,
         description: typeof description === 'string' ? description : null,
-        status: (status as any) || 'planned',
+        status: (status as InitiativeStatus | undefined) || 'planned',
         ownerUserId: (ownerUserId as string | null) || null,
         targetDate: (targetDate as string | null) || null,
         color: (color as string | null) || null,
@@ -222,7 +236,10 @@ export async function POST(request: NextRequest) {
     // Translate to 409 Conflict instead of letting a 500 bubble up.
     if (typeof err === 'object' && err !== null && (err as { code?: string }).code === '23505') {
       return NextResponse.json(
-        { error: `Slug "${computedSlug}" is already in use in this workspace.` },
+        {
+          error: `Slug "${computedSlug}" is already in use in this workspace.`,
+          code: 'SLUG_TAKEN',
+        },
         { status: 409 }
       );
     }

@@ -6,6 +6,7 @@ const dbUpdateMock = jest.fn();
 const findFirstMock = jest.fn();
 const bcryptHashMock = jest.fn(async () => 'hashed');
 const issueEmailVerificationTokenMock = jest.fn();
+const createOrganizationWithOwnerMock = jest.fn();
 
 class MockNextRequest {
   private readonly bodyValue: string;
@@ -60,7 +61,7 @@ jest.mock('bcryptjs', () => ({
   hash: (...args: unknown[]) => bcryptHashMock(...(args as [])),
 }));
 
-jest.mock('@tasknebula/db', () => ({
+jest.mock('@orrery/db', () => ({
   db: {
     query: {
       users: {
@@ -70,6 +71,8 @@ jest.mock('@tasknebula/db', () => ({
     insert: (...args: unknown[]) => dbInsertMock(...args),
     select: (...args: unknown[]) => dbSelectMock(...args),
     update: (...args: unknown[]) => dbUpdateMock(...args),
+    transaction: async (fn: (tx: unknown) => unknown) =>
+      fn({ insert: (...args: unknown[]) => dbInsertMock(...args) }),
   },
   eq: (left: unknown, right: unknown) => ({ type: 'eq', left, right }),
   users: {
@@ -88,6 +91,13 @@ jest.mock('@tasknebula/db', () => ({
     key: 'systemSettings.key',
     value: 'systemSettings.value',
   },
+}));
+
+jest.mock('@/lib/organizations/create-organization', () => ({
+  createOrganizationWithOwner: (...args: unknown[]) => createOrganizationWithOwnerMock(...args),
+  generatedOrganizationSlug: (name: string) =>
+    `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-abc123`,
+  personalOrganizationName: (name: string) => `${name}'s Organization`,
 }));
 
 jest.mock('@/lib/auth/email-verification', () => ({
@@ -229,6 +239,8 @@ describe('/api/auth/signup route', () => {
     expect(bcryptHashMock).toHaveBeenCalledWith('abcdefgh', 10);
     await flushAsyncTasks();
     expect(issueEmailVerificationTokenMock).toHaveBeenCalledWith('u1');
+    // Invited users join only the organization they were invited to.
+    expect(createOrganizationWithOwnerMock).not.toHaveBeenCalled();
   });
 
   it('rejects an expired invited-user token', async () => {
@@ -317,8 +329,13 @@ describe('/api/auth/signup route', () => {
     expect(issueEmailVerificationTokenMock).toHaveBeenCalledWith('u1');
   });
 
-  it('creates a new user on happy path', async () => {
+  it('creates a new user with their own organization on a direct sign-up', async () => {
     findFirstMock.mockResolvedValue(undefined);
+    createOrganizationWithOwnerMock.mockResolvedValue({
+      id: 'org-2',
+      name: "Bob's Organization",
+      slug: 'bob-s-organization-abc123',
+    });
     const insertBuilder = insertReturning([{ id: 'u2', name: 'Bob', email: 'b@e.com' }]);
     dbInsertMock.mockReturnValueOnce(insertBuilder);
 
@@ -348,6 +365,17 @@ describe('/api/auth/signup route', () => {
     expect(insertedUser).not.toHaveProperty('isSuperAdmin');
     expect(insertedUser).not.toHaveProperty('organizationId');
     expect(insertedUser).not.toHaveProperty('role');
+    expect(createOrganizationWithOwnerMock).toHaveBeenCalledTimes(1);
+    expect(createOrganizationWithOwnerMock.mock.calls[0]?.[1]).toEqual({
+      name: "Bob's Organization",
+      slug: 'bob-s-organization-abc123',
+      ownerId: 'u2',
+    });
+    expect((body as { organization?: unknown }).organization).toEqual({
+      id: 'org-2',
+      name: "Bob's Organization",
+      slug: 'bob-s-organization-abc123',
+    });
     await flushAsyncTasks();
     expect(issueEmailVerificationTokenMock).toHaveBeenCalledWith('u2');
   });

@@ -99,7 +99,7 @@ jest.mock('drizzle-orm', () => ({
   inArray: (col: unknown, values: unknown) => ({ type: 'inArray', col, values }),
 }));
 
-jest.mock('@tasknebula/db', () => ({
+jest.mock('@orrery/db', () => ({
   and: (...args: unknown[]) => ({ type: 'and', args }),
   db: {
     select: (...args: unknown[]) => dbSelectMock(...args),
@@ -151,7 +151,13 @@ jest.mock('@tasknebula/db', () => ({
   infoCard: () => '',
   bulletList: () => '',
   chip: () => '',
+  linkFallback: () => '',
+  metaTable: () => '',
+  metaRow: () => '',
+  escapeEmailHtml: (value: string) => value,
   textFooter: () => '',
+  EMAIL_COLORS: { heading: '#111311', body: '#3a3f3b' },
+  EMAIL_MONO_FONT: 'monospace',
 }));
 
 function limitBuilder(result: unknown) {

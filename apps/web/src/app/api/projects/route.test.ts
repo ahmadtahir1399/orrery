@@ -64,7 +64,7 @@ jest.mock('@paralleldrive/cuid2', () => ({
   createId: () => 'generated-id',
 }));
 
-jest.mock('@tasknebula/db', () => ({
+jest.mock('@orrery/db', () => ({
   db: {
     select: (...args: unknown[]) => dbSelectMock(...args),
     insert: (...args: unknown[]) => dbInsertMock(...args),
@@ -86,6 +86,12 @@ jest.mock('@tasknebula/db', () => ({
   projectMembers: {
     projectId: 'projectMembers.projectId',
     userId: 'projectMembers.userId',
+  },
+  issues: {
+    projectId: 'issues.projectId',
+  },
+  sprints: {
+    projectId: 'sprints.projectId',
   },
   users: {
     id: 'users.id',
@@ -121,8 +127,24 @@ jest.mock('drizzle-orm', () => ({
   eq: (left: unknown, right: unknown) => ({ type: 'eq', left, right }),
   inArray: (left: unknown, right: unknown) => ({ type: 'inArray', left, right }),
   ne: (left: unknown, right: unknown) => ({ type: 'ne', left, right }),
+  count: () => ({ type: 'count' }),
   relations: () => ({}),
 }));
+
+/** Grouped issue/sprint count query: resolves rows of { projectId, count }. */
+function countBuilder(counts: Record<string, number>) {
+  const chain = {
+    where: jest.fn(() => chain),
+    groupBy: jest
+      .fn()
+      .mockResolvedValue(
+        Object.entries(counts).map(([projectId, value]) => ({ projectId, count: value }))
+      ),
+  };
+  return {
+    from: jest.fn().mockReturnValue(chain),
+  };
+}
 
 function limitBuilder(result: unknown) {
   const chain = {
@@ -304,6 +326,9 @@ describe('/api/projects route', () => {
   beforeEach(() => {
     authMock.mockReset();
     dbSelectMock.mockReset();
+    // Queued builders are consumed first; the trailing count queries fall back
+    // to "no issues / no sprints" unless a test queues its own counts.
+    dbSelectMock.mockImplementation(() => countBuilder({}));
     dbInsertMock.mockReset();
     hasPermissionMock.mockReset();
     hasPermissionMock.mockResolvedValue(true);
@@ -380,7 +405,10 @@ describe('/api/projects route', () => {
     dbSelectMock
       .mockReturnValueOnce(limitBuilder([{ isSuperAdmin: true }]))
       .mockReturnValueOnce(whereBuilder([]))
-      .mockReturnValueOnce(projectListBuilder(rows));
+      .mockReturnValueOnce(projectListBuilder(rows))
+      // Project cards read these counts; they used to be missing entirely.
+      .mockReturnValueOnce(countBuilder({ 'project-1': 5 }))
+      .mockReturnValueOnce(countBuilder({ 'project-2': 2 }));
 
     const response = await GET(new NextRequestCtor('http://localhost:3002/api/projects'));
 
@@ -393,6 +421,8 @@ describe('/api/projects route', () => {
         updatedAt: '2026-01-03T00:00:00.000Z',
         organizationName: 'Org One',
         team: null,
+        issueCount: 5,
+        sprintCount: 0,
       },
       {
         id: 'project-2',
@@ -401,6 +431,8 @@ describe('/api/projects route', () => {
         updatedAt: '2026-01-02T00:00:00.000Z',
         organizationName: 'Org Two',
         team: null,
+        issueCount: 0,
+        sprintCount: 2,
       },
     ]);
   });
@@ -469,6 +501,8 @@ describe('/api/projects route', () => {
         updatedAt: '2026-01-03T00:00:00.000Z',
         organizationName: 'Admin Org',
         team: null,
+        issueCount: 0,
+        sprintCount: 0,
       },
       {
         id: 'project-member-org',
@@ -477,6 +511,8 @@ describe('/api/projects route', () => {
         updatedAt: '2026-01-02T00:00:00.000Z',
         organizationName: 'Member Org',
         team: null,
+        issueCount: 0,
+        sprintCount: 0,
       },
     ]);
   });

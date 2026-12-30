@@ -85,7 +85,7 @@ export function AiInsightCard({ metric, period, scopeId, className }: AiInsightC
             ) : null}
           </p>
         ) : error ? (
-          <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>
+          <p className="text-destructive text-xs">{error}</p>
         ) : (
           <p className="text-muted-foreground text-xs">
             {t.rich('insightPrompt', {

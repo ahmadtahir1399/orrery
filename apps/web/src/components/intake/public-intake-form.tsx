@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { IntakeFieldDefinition } from '@tasknebula/db';
+import type { IntakeFieldDefinition } from '@orrery/db';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface Props {
@@ -85,7 +85,7 @@ export function PublicIntakeForm({ slug, fields, requiresCaptcha }: Props) {
     return (
       <div className="border-border bg-card space-y-3 rounded-md border p-6 text-center">
         <div className="flex justify-center">
-          <CheckCircle2 className="h-10 w-10 text-emerald-500" aria-hidden="true" />
+          <CheckCircle2 className="text-success h-10 w-10" aria-hidden="true" />
         </div>
         <h2 className="text-foreground text-lg font-medium">{t('thanks_submission')}</h2>
         {state.issueKey ? (

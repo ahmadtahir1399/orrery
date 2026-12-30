@@ -30,9 +30,7 @@ describe('DeploymentReloadGuard', () => {
     Object.defineProperty(window, 'caches', {
       configurable: true,
       value: {
-        keys: jest
-          .fn()
-          .mockResolvedValue(['tasknebula-v2', 'tasknebula-runtime', 'third-party-cache']),
+        keys: jest.fn().mockResolvedValue(['orrery-v2', 'orrery-runtime', 'third-party-cache']),
         delete: cacheDeleteMock,
       },
     });
@@ -77,8 +75,8 @@ describe('DeploymentReloadGuard', () => {
     await window.fetch('/_actions', { method: 'POST' });
 
     await waitFor(() => expect(reloadMock).toHaveBeenCalledTimes(1));
-    expect(cacheDeleteMock).toHaveBeenCalledWith('tasknebula-v2');
-    expect(cacheDeleteMock).toHaveBeenCalledWith('tasknebula-runtime');
+    expect(cacheDeleteMock).toHaveBeenCalledWith('orrery-v2');
+    expect(cacheDeleteMock).toHaveBeenCalledWith('orrery-runtime');
     expect(cacheDeleteMock).not.toHaveBeenCalledWith('third-party-cache');
     expect(serviceWorkerUpdateMock).toHaveBeenCalledTimes(1);
   });

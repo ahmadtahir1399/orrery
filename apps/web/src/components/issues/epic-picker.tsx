@@ -55,7 +55,12 @@ export function EpicPicker({
   const [announcement, setAnnouncement] = useState('');
   const triggerLabelId = useId();
   const triggerValueId = useId();
-  const { data, isLoading } = useIssues({ projectId, type: 'epic' });
+  // Load the project's epics only when the menu opens, or to label a set
+  // value, so opening an issue does not list every epic up front.
+  const { data, isLoading } = useIssues(
+    { projectId, type: 'epic' },
+    { enabled: open || Boolean(value) }
+  );
   const createEpic = useCreateEpic();
 
   // POST requires issue-create permission; organization-level overrides are

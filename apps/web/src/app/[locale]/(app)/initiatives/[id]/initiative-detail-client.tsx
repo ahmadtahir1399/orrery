@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, Loader2, Send } from 'lucide-react';
+import { CalendarDays, ChevronLeft, Loader2, Pencil, Plus, Send, Trash2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -12,6 +13,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { PageFrame } from '@/components/ui/page-frame';
 import { PageHeader } from '@/components/ui/page-header';
 import {
@@ -21,17 +30,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  InitiativeFormDialog,
+  useInitiativeStatusLabel,
+  type InitiativeFormValues,
+} from '@/components/initiatives/initiative-form-dialog';
+import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
 function InitiativeStatusBadge({ status }: { status: string }) {
-  const t = useTranslations('planning');
-  const tProjects = useTranslations('pagesProjects');
-  const labelKey: Record<string, string> = {
-    planned: 'status_planned',
-    paused: 'status_paused',
-    complete: 'status_completed',
-    cancelled: 'status_cancelled',
-  };
+  const statusLabel = useInitiativeStatusLabel();
   const tone: Record<string, string> = {
     planned: 'bg-muted text-muted-foreground',
     active: 'bg-accent-blue/10 text-accent-blue',
@@ -45,7 +53,7 @@ function InitiativeStatusBadge({ status }: { status: string }) {
       variant="outline"
       className={cn('uppercase tracking-wider', tone[status] ?? tone.planned)}
     >
-      {status === 'active' ? tProjects('statusActive') : t(labelKey[status] ?? 'status_planned')}
+      {statusLabel(status)}
     </Badge>
   );
 }
@@ -82,6 +90,7 @@ interface InitiativeDetail {
     targetDate: string | null;
     color: string | null;
     workspaceId: string;
+    parentInitiativeId: string | null;
   };
   projects: Array<{
     projectId: string;
@@ -90,6 +99,7 @@ interface InitiativeDetail {
     projectStatus: string | null;
   }>;
   children: Array<{ id: string; name: string; status: string }>;
+  parent: { id: string; name: string } | null;
 }
 
 interface InitiativeUpdate {
@@ -122,7 +132,14 @@ interface RollUpResponse {
 export function InitiativeDetailClient({ initiativeId }: { initiativeId: string }) {
   const t = useTranslations('pagesHome');
   const errorT = useTranslations('componentErrors.initiatives');
+  const formatter = useFormatter();
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isSubCreateOpen, setIsSubCreateOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const {
     data: detail,
@@ -185,6 +202,40 @@ export function InitiativeDetailClient({ initiativeId }: { initiativeId: string 
     },
   });
 
+  // Stable reference for the edit dialog: it resets its fields whenever this
+  // value changes, so it must only change when the saved data does.
+  const formValues = useMemo<InitiativeFormValues | undefined>(
+    () =>
+      detail
+        ? {
+            id: detail.initiative.id,
+            name: detail.initiative.name,
+            description: detail.initiative.description,
+            status: detail.initiative.status,
+            targetDate: detail.initiative.targetDate,
+            parentInitiativeId: detail.initiative.parentInitiativeId,
+            projectIds: detail.projects.map((p) => p.projectId),
+          }
+        : undefined,
+    [detail]
+  );
+
+  const deleteInitiative = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`/api/initiatives/${initiativeId}`, { method: 'DELETE' });
+      const body = (await res.json().catch(() => ({}))) as { code?: string };
+      if (!res.ok) throw new Error(body.code ?? 'delete_failed');
+      return body;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['initiatives-list'] });
+      queryClient.removeQueries({ queryKey: ['initiative', initiativeId] });
+      setIsDeleteOpen(false);
+      toast({ title: t('initiative_detail_deleted_title') });
+      router.push(detail?.parent ? `/initiatives/${detail.parent.id}` : '/initiatives');
+    },
+  });
+
   if (isLoading) {
     return (
       <PageFrame contentClassName="flex min-h-[50vh] max-w-6xl items-center justify-center">
@@ -211,6 +262,14 @@ export function InitiativeDetailClient({ initiativeId }: { initiativeId: string 
     );
   }
 
+  const parsedTarget = detail.initiative.targetDate
+    ? new Date(`${detail.initiative.targetDate}T00:00:00`)
+    : null;
+  const targetDateLabel =
+    parsedTarget && !Number.isNaN(parsedTarget.getTime())
+      ? formatter.dateTime(parsedTarget, { year: 'numeric', month: 'short', day: 'numeric' })
+      : null;
+
   return (
     <PageFrame className="animate-fade-in" contentClassName="max-w-7xl">
       <Link
@@ -224,8 +283,54 @@ export function InitiativeDetailClient({ initiativeId }: { initiativeId: string 
         kicker={t('initiative_detail_kicker')}
         title={detail.initiative.name}
         description={detail.initiative.description}
-        actions={<InitiativeStatusBadge status={detail.initiative.status} />}
+        actions={
+          <>
+            <InitiativeStatusBadge status={detail.initiative.status} />
+            <Button size="sm" variant="outline" onClick={() => setIsEditOpen(true)}>
+              <Pencil className="me-2 h-3.5 w-3.5" />
+              {t('initiative_detail_edit')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-muted-foreground hover:text-destructive"
+              onClick={() => {
+                deleteInitiative.reset();
+                setIsDeleteOpen(true);
+              }}
+              aria-label={t('initiative_detail_delete')}
+              title={t('initiative_detail_delete')}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </>
+        }
       />
+
+      <dl className="text-muted-foreground flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+        <div className="flex items-center gap-1.5">
+          <CalendarDays className="h-4 w-4" />
+          <dt className="sr-only">{t('initiative_form_target_date')}</dt>
+          <dd>
+            {targetDateLabel
+              ? t('initiative_detail_target', { date: targetDateLabel })
+              : t('initiative_detail_no_target')}
+          </dd>
+        </div>
+        {detail.parent ? (
+          <div className="flex items-center gap-1.5">
+            <dt>{t('initiative_detail_parent')}</dt>
+            <dd>
+              <Link
+                href={`/initiatives/${detail.parent.id}`}
+                className="text-foreground hover:text-primary font-medium"
+              >
+                {detail.parent.name}
+              </Link>
+            </dd>
+          </div>
+        ) : null}
+      </dl>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
         {/* Roll-up + member projects */}
@@ -241,7 +346,7 @@ export function InitiativeDetailClient({ initiativeId }: { initiativeId: string 
                   className="h-3 flex-1"
                   aria-label={t('initiative_detail_rollup')}
                 />
-                <div className="w-16 text-right font-mono text-sm tabular-nums">
+                <div className="w-16 text-end font-mono text-sm tabular-nums">
                   {rollup?.percent ?? 0}%
                 </div>
               </div>
@@ -258,13 +363,23 @@ export function InitiativeDetailClient({ initiativeId }: { initiativeId: string 
           </Card>
 
           <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
               <CardTitle className="text-base">{t('initiative_detail_member_projects')}</CardTitle>
+              <Button size="sm" variant="ghost" onClick={() => setIsEditOpen(true)}>
+                <Pencil className="me-2 h-3.5 w-3.5" />
+                {t('initiative_detail_manage_projects')}
+              </Button>
             </CardHeader>
             <CardContent className="p-0">
               {detail.projects.length === 0 ? (
-                <div className="text-muted-foreground px-6 py-8 text-center text-sm">
-                  {t('initiative_detail_no_projects')}
+                <div className="flex flex-col items-center gap-3 px-6 py-8 text-center">
+                  <p className="text-muted-foreground text-sm">
+                    {t('initiative_detail_no_projects')}
+                  </p>
+                  <Button size="sm" variant="outline" onClick={() => setIsEditOpen(true)}>
+                    <Plus className="me-2 h-3.5 w-3.5" />
+                    {t('initiative_detail_link_projects')}
+                  </Button>
                 </div>
               ) : (
                 <table className="w-full text-sm">
@@ -284,7 +399,18 @@ export function InitiativeDetailClient({ initiativeId }: { initiativeId: string 
                           <td className="text-muted-foreground px-4 py-2 font-mono text-xs">
                             {p.projectKey ?? '—'}
                           </td>
-                          <td className="px-4 py-2">{p.projectName ?? p.projectId}</td>
+                          <td className="px-4 py-2">
+                            {p.projectKey ? (
+                              <Link
+                                href={`/projects/${p.projectKey.toLowerCase()}/views`}
+                                className="hover:text-primary"
+                              >
+                                {p.projectName ?? p.projectKey}
+                              </Link>
+                            ) : (
+                              (p.projectName ?? p.projectId)
+                            )}
+                          </td>
                           <td className="text-muted-foreground px-4 py-2 text-xs">
                             {stats ? `${stats.done}/${stats.total}` : '—'}
                           </td>
@@ -300,14 +426,20 @@ export function InitiativeDetailClient({ initiativeId }: { initiativeId: string 
             </CardContent>
           </Card>
 
-          {detail.children.length > 0 ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {t('initiative_detail_sub_initiatives')}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
+              <CardTitle className="text-base">{t('initiative_detail_sub_initiatives')}</CardTitle>
+              <Button size="sm" variant="ghost" onClick={() => setIsSubCreateOpen(true)}>
+                <Plus className="me-2 h-3.5 w-3.5" />
+                {t('initiative_detail_add_sub_initiative')}
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0">
+              {detail.children.length === 0 ? (
+                <p className="text-muted-foreground px-6 py-6 text-center text-sm">
+                  {t('initiative_detail_no_sub_initiatives')}
+                </p>
+              ) : (
                 <ul>
                   {detail.children.map((child) => (
                     <li
@@ -324,9 +456,9 @@ export function InitiativeDetailClient({ initiativeId }: { initiativeId: string 
                     </li>
                   ))}
                 </ul>
-              </CardContent>
-            </Card>
-          ) : null}
+              )}
+            </CardContent>
+          </Card>
         </div>
 
         {/* Updates feed + post-update form */}
@@ -385,9 +517,9 @@ export function InitiativeDetailClient({ initiativeId }: { initiativeId: string 
                 className="w-full"
               >
                 {postUpdate.isPending ? (
-                  <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                  <Loader2 className="me-2 h-3 w-3 animate-spin" />
                 ) : (
-                  <Send className="mr-2 h-3 w-3" />
+                  <Send className="me-2 h-3 w-3" />
                 )}
                 {t('initiative_detail_post_update')}
               </Button>
@@ -436,6 +568,53 @@ export function InitiativeDetailClient({ initiativeId }: { initiativeId: string 
           </Card>
         </div>
       </div>
+
+      <InitiativeFormDialog
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
+        workspaceId={detail.initiative.workspaceId}
+        initiative={formValues}
+      />
+      <InitiativeFormDialog
+        open={isSubCreateOpen}
+        onOpenChange={setIsSubCreateOpen}
+        workspaceId={detail.initiative.workspaceId}
+        defaultParentId={detail.initiative.id}
+      />
+
+      <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('initiative_detail_delete_title')}</DialogTitle>
+            <DialogDescription>
+              {t('initiative_detail_delete_description', { name: detail.initiative.name })}
+            </DialogDescription>
+          </DialogHeader>
+          {deleteInitiative.isError ? (
+            <p role="alert" className="text-destructive text-sm">
+              {deleteInitiative.error instanceof Error &&
+              deleteInitiative.error.message === 'has_children'
+                ? t('initiative_detail_delete_has_children')
+                : t('initiatives_error_generic')}
+            </p>
+          ) : null}
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setIsDeleteOpen(false)}>
+              {t('initiatives_form_cancel')}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => deleteInitiative.mutate()}
+              disabled={deleteInitiative.isPending}
+            >
+              {deleteInitiative.isPending ? (
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
+              ) : null}
+              {t('initiative_detail_delete')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </PageFrame>
   );
 }

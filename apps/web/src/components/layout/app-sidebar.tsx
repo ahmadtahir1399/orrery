@@ -51,12 +51,14 @@ import {
   Zap,
   Bot,
   Flag,
+  FolderKanban,
   Gauge,
   MessageSquareText,
   Scroll,
   ScrollText,
+  Target,
 } from 'lucide-react';
-import { TaskNebulaLogo } from '@/components/branding/tasknebula-logo';
+import { OrreryLogo } from '@/components/branding/orrery-logo';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { TeamspaceSwitcher } from '@/components/organization/teamspace-switcher';
@@ -78,6 +80,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useProjects } from '@/lib/hooks/use-projects';
 import { useOrganization } from '@/lib/hooks/use-organization';
 import { useLiveCalls } from '@/lib/hooks/use-chat';
+import { CallTimer } from '@/components/chat/call-timer';
+import { useMuteShortcutLabel } from '@/lib/chat/mute-shortcut';
 import { useOrganizationPermissions, type Permission } from '@/lib/hooks/use-permissions';
 import { useGlobalVoice } from '@/components/chat/global-voice-provider';
 import { useMicrophoneMessageCatalog } from '@/components/chat/use-microphone-message-catalog';
@@ -452,7 +456,7 @@ function isHomeSectionPath(pathname: string | null | undefined): boolean {
 const SIDEBAR_NAV_LINK_CLASS =
   'row-interactive text-muted-foreground ease-snap hover:bg-accent/70 hover:text-foreground data-[active=true]:bg-primary-soft data-[active=true]:text-primary min-h-8 w-full min-w-0 rounded-md px-2.5 text-[13px] font-medium transition-[color,background-color,box-shadow,opacity] duration-150';
 const SIDEBAR_NAV_LABEL_CLASS = 'min-w-0 flex-1 truncate';
-const CONTEXT_SIDEBAR_STORAGE_KEY = 'tasknebula.context-sidebar-collapsed';
+const CONTEXT_SIDEBAR_STORAGE_KEY = 'orrery.context-sidebar-collapsed';
 
 export function AppSidebar({
   hasWorkspaceAccess = true,
@@ -537,10 +541,11 @@ export function AppSidebar({
     enabled: !!session?.user?.id,
   });
 
+  // Same cache entry as the projects page and dashboard (see projectsQueryKey).
   const { data: projects, isLoading: projectsLoading } = useProjects({
     organizationId: hasWorkspaceAccess ? currentOrganizationId : null,
     teamId: hasWorkspaceAccess ? currentTeamId : null,
-    enabled: hasWorkspaceAccess,
+    enabled: hasWorkspaceAccess && Boolean(currentOrganizationId),
   });
 
   const isSuperAdmin = userData?.isSuperAdmin ?? initialIsSuperAdmin;
@@ -648,7 +653,7 @@ export function AppSidebar({
         <div className="border-border flex h-11 items-center border-b px-3">
           <div className="flex w-full items-center px-1 py-1.5 text-sm font-medium">
             <div className="flex items-center gap-2.5">
-              <TaskNebulaLogo compact className="h-7 w-7 shrink-0" />
+              <OrreryLogo compact className="h-7 w-7 shrink-0" />
               <span className="text-context-foreground font-semibold tracking-tight">
                 {'Orrery'}
               </span>
@@ -838,8 +843,28 @@ export function AppSidebar({
               </>
             ) : null}
 
-            {hasWorkspaceAccess && normalizedPathname.startsWith('/projects') ? (
+            {hasWorkspaceAccess &&
+            (normalizedPathname.startsWith('/projects') ||
+              normalizedPathname.startsWith('/initiatives')) ? (
               <div>
+                <div className="space-y-0.5">
+                  <Link
+                    href="/projects"
+                    data-active={normalizedPathname === '/projects' ? 'true' : undefined}
+                    className={SIDEBAR_NAV_LINK_CLASS}
+                  >
+                    <FolderKanban className="h-4 w-4 shrink-0" />
+                    <span className={SIDEBAR_NAV_LABEL_CLASS}>{tNav('all_projects')}</span>
+                  </Link>
+                  <Link
+                    href="/initiatives"
+                    data-active={normalizedPathname.startsWith('/initiatives') ? 'true' : undefined}
+                    className={SIDEBAR_NAV_LINK_CLASS}
+                  >
+                    <Target className="h-4 w-4 shrink-0" />
+                    <span className={SIDEBAR_NAV_LABEL_CLASS}>{tNav('initiatives')}</span>
+                  </Link>
+                </div>
                 {canViewTeamspaces ? (
                   <>
                     <button
@@ -967,6 +992,7 @@ export function AppSidebar({
               room ? (
                 <RoomContext.Provider value={room}>
                   <SidebarVoiceWorkspace
+                    callStartedAt={pinnedCall?.startedAt ?? null}
                     connectionState={connectionState}
                     currentTarget={currentTarget}
                     effectiveParticipantCount={effectiveParticipantCount}
@@ -990,6 +1016,7 @@ export function AppSidebar({
                 </RoomContext.Provider>
               ) : (
                 <SidebarVoiceFallbackCard
+                  callStartedAt={pinnedCall?.startedAt ?? null}
                   connectionState={connectionState}
                   currentTarget={currentTarget}
                   effectiveParticipantCount={effectiveParticipantCount}
@@ -1045,6 +1072,7 @@ export function AppSidebar({
 }
 
 function SidebarVoiceWorkspace({
+  callStartedAt,
   connectionState,
   currentTarget,
   effectiveParticipantCount,
@@ -1065,6 +1093,7 @@ function SidebarVoiceWorkspace({
   onOpenVoiceSettings,
   onToggleMicrophone,
 }: {
+  callStartedAt: string | null;
   connectionState: string;
   currentTarget: NonNullable<ReturnType<typeof useGlobalVoice>['currentTarget']>;
   effectiveParticipantCount: number;
@@ -1090,6 +1119,7 @@ function SidebarVoiceWorkspace({
   onToggleMicrophone: () => void;
 }) {
   const tLayout = useTranslations('layoutNav');
+  const muteShortcut = useMuteShortcutLabel();
   const microphoneMessages = useMicrophoneMessageCatalog();
   const room = useRoomContext();
   const liveConnectionState = useConnectionState();
@@ -1351,6 +1381,12 @@ function SidebarVoiceWorkspace({
             <div className="text-muted-foreground truncate text-[10px]">
               {currentTarget.projectName} ·{' '}
               {tLayout('voice.inCall', { count: participantDisplayCount })}
+              {callStartedAt && resolvedConnectionState === 'connected' ? (
+                <>
+                  {' · '}
+                  <CallTimer startedAt={callStartedAt} />
+                </>
+              ) : null}
             </div>
           </div>
           <div className="flex items-center gap-1">
@@ -1449,7 +1485,7 @@ function SidebarVoiceWorkspace({
             className="h-6 w-6 rounded-sm px-0"
             onClick={onToggleMicrophone}
             disabled={resolvedConnectionState !== 'connected' || isTogglingMicrophone}
-            title={isMicrophoneEnabled ? tLayout('voice.muteMic') : tLayout('voice.unmuteMic')}
+            title={`${isMicrophoneEnabled ? tLayout('voice.muteMic') : tLayout('voice.unmuteMic')} · ${tLayout('voice.muteShortcut', { shortcut: muteShortcut })}`}
             aria-label={isMicrophoneEnabled ? tLayout('voice.muteMic') : tLayout('voice.unmuteMic')}
           >
             {isTogglingMicrophone ? (
@@ -1742,6 +1778,7 @@ function SidebarVoiceWorkspace({
 }
 
 function SidebarVoiceFallbackCard({
+  callStartedAt,
   connectionState,
   currentTarget,
   effectiveParticipantCount,
@@ -1753,6 +1790,7 @@ function SidebarVoiceFallbackCard({
   onOpenVoiceSettings,
   onToggleMicrophone,
 }: {
+  callStartedAt: string | null;
   connectionState: string;
   currentTarget: NonNullable<ReturnType<typeof useGlobalVoice>['currentTarget']>;
   effectiveParticipantCount: number;
@@ -1785,6 +1823,12 @@ function SidebarVoiceFallbackCard({
           <div className="text-muted-foreground truncate text-[10px]">
             {currentTarget.projectName} ·{' '}
             {tLayout('voice.inCall', { count: effectiveParticipantCount })}
+            {callStartedAt && !isConnecting ? (
+              <>
+                {' · '}
+                <CallTimer startedAt={callStartedAt} />
+              </>
+            ) : null}
           </div>
         </div>
         <Button

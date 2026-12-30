@@ -20,12 +20,14 @@ type ConfigIssue = {
 const PROVIDER_ENV_KEYS: Partial<Record<AgentProvider, string>> = {
   openai: 'OPENAI_API_KEY',
   anthropic: 'ANTHROPIC_API_KEY',
+  gemini: 'GEMINI_API_KEY',
   azure: 'AZURE_OPENAI_API_KEY',
 };
 
 export function agentProviderLabel(provider: AgentProvider | string) {
   if (provider === 'openai') return 'OpenAI';
   if (provider === 'anthropic') return 'Anthropic';
+  if (provider === 'gemini') return 'Google Gemini';
   if (provider === 'azure') return 'Azure OpenAI';
   if (provider === 'native') return 'Orrery';
   if (provider === 'custom') return 'Custom';
@@ -37,7 +39,7 @@ function providerEnvVar(provider: AgentProvider | string) {
 }
 
 function isNativePlaceholderModel(model?: string) {
-  return !model?.trim() || model.startsWith('tasknebula-');
+  return !model?.trim() || model.startsWith('orrery-');
 }
 
 function providerValues(provider: AgentProvider | string) {
@@ -68,7 +70,10 @@ export function formatAgentProviderStatus(
     return t('agentShared.providerStatus.adapterUnavailable', values);
   }
 
-  if ((provider === 'openai' || provider === 'anthropic') && isNativePlaceholderModel(model)) {
+  if (
+    (provider === 'openai' || provider === 'anthropic' || provider === 'gemini') &&
+    isNativePlaceholderModel(model)
+  ) {
     return t('agentShared.providerStatus.openaiModelInvalid', values);
   }
 

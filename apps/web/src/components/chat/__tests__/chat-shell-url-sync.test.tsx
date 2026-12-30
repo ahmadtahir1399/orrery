@@ -157,6 +157,8 @@ jest.mock('@/lib/hooks/use-chat', () => ({
   useLeaveConversationCall: () => ({ mutateAsync: jest.fn() }),
   useCallToken: () => ({ mutateAsync: jest.fn(), isPending: false }),
   useConversationStream: () => ({ isConnected: false, presence: [], activeCall: null }),
+  useTypingSignal: () => ({ notifyTyping: jest.fn(), stopTyping: jest.fn() }),
+  useProjectChatActivity: () => undefined,
   useLiveCalls: () => ({ data: [], isLoading: false }),
 }));
 

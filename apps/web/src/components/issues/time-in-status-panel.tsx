@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { Clock } from 'lucide-react';
 
@@ -21,28 +21,18 @@ interface Bucket {
 export function TimeInStatusPanel({ issueId }: { issueId: string }) {
   const t = useTranslations('issueMisc');
   const tCommon = useTranslations('common');
-  const [buckets, setBuckets] = useState<Bucket[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setBuckets(null);
-    setError(null);
-    fetch(`/api/issues/${issueId}/time-in-status`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return (await res.json()) as Bucket[];
-      })
-      .then((data) => {
-        if (!cancelled) setBuckets(data);
-      })
-      .catch(() => {
-        if (!cancelled) setError(t('failed_to_load'));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [issueId, t]);
+  // Keyed like the issue detail bundle seeds it, so opening an issue does not
+  // fetch this separately.
+  const { data, isError } = useQuery({
+    queryKey: ['time-in-status', issueId],
+    queryFn: async () => {
+      const res = await fetch(`/api/issues/${issueId}/time-in-status`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as Bucket[];
+    },
+  });
+  const buckets = data ?? null;
+  const error = isError ? t('failed_to_load') : null;
 
   return (
     <section className="border-border/60 space-y-2 border-t pt-3">

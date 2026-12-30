@@ -44,7 +44,10 @@
     "audit_logs": "Revisjonslogger",
     "system": "System",
     "updates": "Oppdateringer",
-    "ai_transparency": "AI-åpenhet"
+    "ai_transparency": "AI-åpenhet",
+    "all_projects": "Alle prosjekter",
+    "initiatives": "Initiativer",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Opprett sak",
@@ -410,6 +413,9 @@
       "openInNewTab": "Åpne i ny fane",
       "more": "Flere handlinger",
       "duplicate": "Dupliser",
+      "duplicateTitle": "{title} (kopi)",
+      "duplicated": "Opprettet {key}",
+      "duplicateFailed": "Kunne ikke duplisere saken",
       "archive": "Arkiver",
       "delete": "Slett",
       "deleteConfirm": "Slette denne saken? Dette kan ikke angres.",
@@ -463,7 +469,7 @@
   },
   "adminUpdates": {
     "title": "Oppdateringer",
-    "description": "Følg med på plattformversjonen og hent nye TaskNebula-utgivelser.",
+    "description": "Følg med på plattformversjonen og hent nye Orrery-utgivelser.",
     "statusUpdateAvailable": "Oppdatering tilgjengelig",
     "statusUpToDate": "Oppdatert",
     "statusUnknown": "Ikke sjekket ennå",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Vis Docker-tag",
     "published": "Publisert {date}",
     "lastChecked": "Sist sjekket {time}",
-    "checksDisabledHint": "Oppdateringssjekker er slått av. Sett TASKNEBULA_ENABLE_UPDATE_CHECK=true for å se nye utgivelser her.",
+    "checksDisabledHint": "Oppdateringssjekker er slått av. Sett ORRERY_ENABLE_UPDATE_CHECK=true for å se nye utgivelser her.",
     "notCheckedHint": "Ingen utgivelsesinformasjon ennå. Kjør en sjekk for å sammenligne med den nyeste publiserte utgivelsen.",
     "releaseNotes": "Utgivelsesnotater",
     "viewRelease": "Vis utgivelse på GitHub",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Fjern flagg",
     "copyMarkdown": "Kopier som Markdown",
     "copied": "Kopiert til utklippstavlen",
-    "comingSoon": "Kommer snart",
-    "flagFailed": "Kunne ikke oppdatere flagget"
+    "comingSoon": "Kommer snart"
   },
   "issueHeaderExtra": {
     "flagged": "Flagget",
@@ -713,7 +718,10 @@
         "voiceRoom": "Talerom"
       },
       "live": "direkte",
-      "offline": "frakoblet"
+      "offline": "frakoblet",
+      "callControls": "Samtalekontroller",
+      "openCall": "Åpne {room}",
+      "muteShortcut": "{shortcut} for å slå lyd av eller på"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "Ingen omtaler ennå",
           "hint": "Når teammedlemmer @nevner eller kommenterer deg, vises de her."
         }
-      }
+      },
+      "mute_sounds": "Demp varslingslyder",
+      "unmute_sounds": "Slå på varslingslyder"
     },
     "filter": {
       "search_placeholder": "Søk i varsler …",
@@ -1004,6 +1014,16 @@
         "snooze_title": "Slumret",
         "snooze_description": "Slumre til i morgen (backend-stubb)."
       }
+    },
+    "realtime": {
+      "someone": "Noen",
+      "mentionTitle": "{name} nevnte deg",
+      "mentionTitleIn": "{name} nevnte deg i {place}",
+      "mentionFallbackBody": "Åpne samtalen for å svare.",
+      "open": "Åpne",
+      "callStartedTitle": "{name} startet en samtale i {place}",
+      "callStartedBody": "{project} · Bli med for å snakke direkte.",
+      "joinCall": "Bli med"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} valgt",
+      "select_issue": "Velg {key}",
+      "clear_selection": "Fjern markering",
       "update": "Oppdater",
       "change_status": "Endre status",
       "change_priority": "Endre prioritet",
@@ -1463,7 +1485,9 @@
     "log_work": "Loggfør arbeid",
     "add_log_work": "+ Loggfør arbeid",
     "no_work_logged": "Ingen arbeid loggført ennå.",
-    "anon_user_name": "Du"
+    "anon_user_name": "Du",
+    "status_transition_not_allowed": "Prosjektets arbeidsflyt tillater ikke å gå til denne statusen fra den nåværende",
+    "status_transition_not_allowed_short": "Ikke tillatt"
   },
   "kanban": {
     "loadFailed": "Kunne ikke laste saker",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "Ingen saker her ennå",
       "emptyBody": "Slipp arbeid i <strong>{name}</strong> eller opprett en.",
       "newIssue": "Ny sak",
-      "generateWithAi": "Generer med AI"
+      "generateWithAi": "Generer med AI",
+      "dropNotAllowed": "Ikke tillatt av arbeidsflyten"
     },
     "card": {
       "urgentPriority": "Hastende prioritet",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Organisasjon opprettet",
     "org_created_description": "{name} har blitt opprettet.",
     "org_create_error_title": "Kunne ikke opprette organisasjon",
+    "org_create_error_description": "Noe gikk galt. Prøv igjen.",
+    "org_slug_taken": "Den URL-sluggen er allerede i bruk. Prøv en annen.",
+    "org_create_limit": "Du har nådd maksimalt antall organisasjoner du kan eie.",
+    "org_create_disabled": "Oppretting av organisasjoner er slått av på denne serveren. Be en administrator om en invitasjon.",
     "org_switch_aria": "Bytt organisasjon",
     "org_select": "Velg organisasjon",
     "org_none": "Ingen organisasjoner",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Kommer snart",
       "connect": "Koble til",
       "connect_jira": "Koble til Jira",
+      "connect_slack": "Koble til Slack",
+      "slack_workspace": "Arbeidsområde: {label}",
+      "slack_disconnect_confirm": "Koble Slack fra dette arbeidsområdet?",
+      "slack_not_configured": "Ikke konfigurert på denne serveren. En plattformadministrator kan legge til Slack-legitimasjon under Admin → Integrasjoner.",
+      "jira_not_configured": "Ikke konfigurert på denne serveren. En plattformadministrator kan legge til Jira-legitimasjon under Admin → Integrasjoner.",
       "connect_github": "Koble til GitHub",
       "connect_sentry": "Koble til Sentry",
       "disconnect": "Koble fra",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Webhook-innstillingene ble lagret.",
       "created_toast_desc": "Webhook opprettet.",
       "save_failed_title": "Lagring mislyktes",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "I disse timene sender vi ikke e-poster. Støtter intervaller over natten, som 22:00–08:00.",
       "working": "Jobber …",
       "save_changes": "Lagre endringer",
-      "skeleton_loading": "Laster varslingsinnstillinger …"
+      "skeleton_loading": "Laster varslingsinnstillinger …",
+      "alerts_heading": "Lyd- og skrivebordsvarsler",
+      "alerts_desc": "Disse innstillingene gjelder bare denne nettleseren og lagres umiddelbart.",
+      "alerts_sound_title": "Varslingslyder",
+      "alerts_sound_desc": "Spill av en lyd når noen nevner deg.",
+      "alerts_test_sound": "Test lyd",
+      "alerts_chat_title": "Lyder for chatmeldinger",
+      "alerts_chat_desc": "Spill av en myk tone for nye meldinger i den åpne prosjektchatten.",
+      "alerts_volume_title": "Volum",
+      "alerts_volume_desc": "{percent} %",
+      "alerts_desktop_title": "Skrivebordsvarsler",
+      "alerts_desktop_desc": "Vis systemvarsler mens Orrery kjører i bakgrunnen.",
+      "alerts_desktop_denied": "Varsler er blokkert for dette nettstedet. Tillat dem i nettleserens nettstedsinnstillinger, og prøv igjen.",
+      "alerts_desktop_unsupported": "Denne nettleseren støtter ikke skrivebordsvarsler.",
+      "alerts_desktop_test_title": "Skrivebordsvarsler er slått på",
+      "alerts_desktop_test_body": "Du ser omtaler her mens Orrery kjører i bakgrunnen.",
+      "alerts_call_title": "Varsler om innkommende samtaler",
+      "alerts_call_desc": "Ring og vis en invitasjon til å bli med når en kollega starter en samtale i et rom du har tilgang til.",
+      "alerts_call_sounds_title": "Lyder når noen blir med eller forlater",
+      "alerts_call_sounds_desc": "Spill av en myk tone når noen blir med i eller forlater samtalen din.",
+      "alerts_test_call_sound": "Test samtalelyd"
     },
     "appearance": {
       "load_failed": "Kunne ikke laste utseendeinnstillinger",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Mørkt",
       "mode_system": "System",
       "palette_kicker": "Palett",
-      "color_theme_heading": "Fargetema",
-      "color_theme_desc": "Primær fargetone brukt til interaktive og merkevareaksenter.",
-      "accent_label": "Aksent",
-      "color_theme_sr": "Valg av fargetema",
       "appearance_kicker": "Utseende",
       "visual_style_heading": "Visuell stil",
       "visual_style_desc": "Overordnet overflatebehandling på tvers av arbeidsområdet.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Kompakt geometrisk skrift fra tidligere versjoner.",
       "font_sample": "Aa",
-      "theme_default": "Blå",
-      "theme_ocean": "Turkis",
-      "theme_forest": "Grønn",
-      "theme_sunset": "Oransje",
-      "theme_purple": "Lilla",
-      "theme_rose": "Rosa",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Tematilpasning",
+      "themes_desc": "Velg ett tema for lys modus og ett for mørk modus. Fargemodusen din avgjør hvilket som vises.",
+      "light_themes_heading": "Lyse temaer",
+      "dark_themes_heading": "Mørke temaer",
+      "themes_on_screen": "Vises nå",
+      "switch_to_light": "Bytt til lys modus",
+      "switch_to_dark": "Bytt til mørk modus",
+      "style_modern_desc": "Ugjennomsiktige, lagdelte flater med myk dybde.",
+      "style_glass_desc": "Gjennomskinnelige, uskarpe flater over omgivelseslys.",
+      "style_minimal_desc": "Flate flater med strammere hjørner.",
+      "animations_desc": "Bevegelse i grensesnittet og myke temaoverganger.",
+      "gradients_desc": "Myk omgivelsesfarge bak arbeidsområdet.",
+      "theme_name_orrery_light": "Orrery lys",
+      "theme_name_porcelain": "Porselen",
+      "theme_name_linen": "Lin",
+      "theme_name_sage": "Salvie",
+      "theme_name_lavender": "Lavendel",
+      "theme_name_blush": "Rødme",
+      "theme_name_glacier": "Isbre",
+      "theme_name_dune": "Sanddyne",
+      "theme_name_slate": "Skifer",
+      "theme_name_plum": "Plomme",
+      "theme_name_orrery_dark": "Orrery mørk",
+      "theme_name_midnight": "Midnatt",
+      "theme_name_obsidian": "Obsidian",
+      "theme_name_carbon": "Karbon",
+      "theme_name_ember": "Glør",
+      "theme_name_fjord": "Fjord",
+      "theme_name_evergreen": "Eviggrønn",
+      "theme_name_nebula": "Stjernetåke",
+      "theme_name_merlot": "Merlot",
+      "theme_name_abyss": "Avgrunn"
     },
     "orgComms": {
       "toggle_enabled_label": "Aktiver modul",
@@ -2218,6 +2294,8 @@
       "intro": "Velg en leverandør, så fyller vi automatisk ut en fornuftig modell. Lim inn API-nøkkelen din (eller la feltet stå tomt for å bruke plattformstandarden). Ett klikk — ferdig. Du kan finjustere nedenfor.",
       "provider_label": "Leverandør",
       "provider_native": "Orrery nativ (ingen LLM)",
+      "provider_gemini": "Google Gemini (gratis)",
+      "gemini_catalog": "Gemini-modeller",
       "model_label": "Modell",
       "manage_profiles": "Administrer lagrede profiler",
       "select_model": "Velg en modell",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Leverandør",
       "provider_native": "Orrery nativ",
+      "provider_gemini": "Google Gemini (gratis)",
       "provider_custom": "Egendefinert adapter",
       "quick_picks": "Hurtigvalg for gjeldende modell",
       "custom_model_id": "Egendefinert modell-ID",
@@ -2726,6 +2805,10 @@
         "selectPage": "Velg en side fra sidefeltet for å komme i gang.",
         "noPages": "Ingen sider ennå i dette området.",
         "readOnly": "Skrivebeskyttet område"
+      },
+      "accessDenied": {
+        "title": "Du har ikke tilgang til dokumentene i dette arbeidsområdet",
+        "description": "Be en administrator for arbeidsområdet om å legge deg til, eller bytt til et arbeidsområde du er medlem av."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Ingen maler ennå",
+    "no_templates_yet_hint": "Opprett en mal for å gjenbruke arbeidselementer, prosjekter og sider.",
+    "no_templates_yet_hint_member": "Be en administrator for arbeidsområdet om å legge til maler."
   },
   "projectConfig": {
     "loading": "Laster …",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3858,7 +3944,7 @@
         "jira": "Atlassian 3LO-app for å synkronisere saker og prosjekter.",
         "github": "GitHub OAuth-app for innlogging og synkronisering av repo / saker / pull-forespørsler.",
         "google": "Google OAuth-klient for innlogging og arbeidsområdeintegrasjoner.",
-        "sentry": "OAuth-app for å synkronisere Sentry-saker med TaskNebula-arbeidselementer."
+        "sentry": "OAuth-app for å synkronisere Sentry-saker med Orrery-arbeidselementer."
       }
     },
     "platformAi": {
@@ -3879,7 +3965,8 @@
       "updated": "Oppdatert {date}",
       "hint": {
         "openai": "Brukes når et arbeidsområde ikke har lagt inn sin egen OpenAI-nøkkel. Starter med sk-…",
-        "anthropic": "Brukes når et arbeidsområde ikke har lagt inn sin egen Anthropic-nøkkel. Starter med sk-ant-…"
+        "anthropic": "Brukes når et arbeidsområde ikke har lagt inn sin egen Anthropic-nøkkel. Starter med sk-ant-…",
+        "gemini": "Gratis nøkkel fra Google AI Studio, brukt av alle arbeidsområder uten egen nøkkel. Starter med AIza…"
       },
       "saveFailedDescription": "Kunne ikke lagre legitimasjonen. Prøv igjen.",
       "removeFailedDescription": "Kunne ikke fjerne legitimasjonen. Prøv igjen.",
@@ -3930,7 +4017,7 @@
         "testSent": "Test-e-post sendt",
         "testSentDescription": "Levert til {recipient} via {source}-konfigurasjon.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Vert",
         "port": "Port",
         "username": "Brukernavn",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3-hemmelig nøkkel",
         "s3SecretKeyStored": "S3-hemmelig nøkkel (lagret: {preview})",
         "s3SecretPlaceholder": "S3-hemmelighet",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Egendefinert S3-endepunkt",
@@ -4022,7 +4109,7 @@
     },
     "emailPreview": {
       "title": "Forhåndsvisning av e-post",
-      "description": "Gjengi en hvilken som helst transaksjonell TaskNebula-e-post med eksempelvariabler. Kun diagnostisk — ingen e-poster sendes fra denne visningen.",
+      "description": "Gjengi en hvilken som helst transaksjonell Orrery-e-post med eksempelvariabler. Kun diagnostisk — ingen e-poster sendes fra denne visningen.",
       "template": "Mal",
       "pickTemplate": "Velg en mal",
       "openInNewTab": "Åpne i ny fane",
@@ -4344,7 +4431,7 @@
     },
     "disclosure": {
       "title": "Du er i ferd med å samhandle med AI",
-      "description": "Noen TaskNebula-funksjoner bruker tredjeparts AI-modeller til å generere tekst, forslag og sammendrag. Før du fortsetter, vennligst les hva det betyr for deg.",
+      "description": "Noen Orrery-funksjoner bruker tredjeparts AI-modeller til å generere tekst, forslag og sammendrag. Før du fortsetter, vennligst les hva det betyr for deg.",
       "whatRunsTitle": "Hva som kjører i arbeidsområdet ditt",
       "rightsTitle": "Hva du kan forvente",
       "rightLabelled": "I Orrery bærer støttet brukervendt AI-generert utgang etiketten <label>Generert med AI</label>.",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Anonym",
     "initiative_detail_blockers_label": "Hindringer:",
     "initiative_detail_next_label": "Neste:",
-    "initiative_detail_error_load": "Kunne ikke laste inn initiativet."
+    "initiative_detail_error_load": "Kunne ikke laste inn initiativet.",
+    "initiative_form_edit_title": "Rediger initiativ",
+    "initiative_form_dialog_description": "Samle relaterte prosjekter i ett arbeidsløp. Fremdriften summeres fra hvert koblet prosjekt.",
+    "initiative_form_target_date": "Måldato",
+    "initiative_form_parent": "Overordnet initiativ",
+    "initiative_form_parent_none": "Ingen (øverste nivå)",
+    "initiative_form_parent_hint": "Plasser dette initiativet under et annet, opptil 5 nivåer dypt.",
+    "initiative_form_projects": "Prosjekter",
+    "initiative_form_projects_hint": "Fremdriften beregnes fra sakene i disse prosjektene.",
+    "initiative_form_projects_empty": "Dette arbeidsområdet har ingen prosjekter ennå.",
+    "initiative_form_projects_create": "Opprett et prosjekt",
+    "initiative_form_save": "Lagre endringer",
+    "initiative_form_saving": "Lagrer...",
+    "initiative_form_saved_title": "Initiativ oppdatert",
+    "initiative_form_saved_description": "Endringene dine er lagret.",
+    "initiative_form_error_depth": "Initiativer kan nestes maksimalt 5 nivåer dypt.",
+    "initiative_form_error_name_taken": "Det finnes allerede et initiativ med dette navnet i arbeidsområdet.",
+    "initiative_form_error_cycle": "Et initiativ kan ikke flyttes under et av sine egne underinitiativer.",
+    "initiative_detail_edit": "Rediger",
+    "initiative_detail_delete": "Slett initiativ",
+    "initiative_detail_delete_title": "Slette dette initiativet?",
+    "initiative_detail_delete_description": "«{name}» og statusoppdateringene slettes permanent. Koblede prosjekter påvirkes ikke.",
+    "initiative_detail_delete_has_children": "Flytt eller slett underinitiativene først.",
+    "initiative_detail_deleted_title": "Initiativ slettet",
+    "initiative_detail_target": "Mål: {date}",
+    "initiative_detail_no_target": "Ingen måldato",
+    "initiative_detail_parent": "Del av",
+    "initiative_detail_manage_projects": "Administrer",
+    "initiative_detail_link_projects": "Koble prosjekter",
+    "initiative_detail_add_sub_initiative": "Legg til underinitiativ",
+    "initiative_detail_no_sub_initiatives": "Ingen underinitiativer ennå."
   },
   "pagesProjects": {
     "metaTitle": "Prosjekter | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {sak} other {saker}}",
     "sprintLabel": "{count, plural, one {sprint} other {sprinter}}",
     "dialogDescription": "Prosjekter arver den nåværende organisasjonen og kan eventuelt ligge i et teamområde.",
-    "closeDialog": "Lukk dialog",
     "projectName": "Prosjektnavn",
     "projectNamePlaceholder": "Mitt fantastiske prosjekt",
     "projectKey": "Prosjektnøkkel",
@@ -5062,6 +5178,10 @@
       "body": "Vi sendte deg en bekreftelseslenke. Klikk på den for å bekrefte e-postadressen din og fortsette. Lenken utløper om 24 timer.",
       "didntGet": "Fikk du ikke e-posten? Sjekk søppelpostmappen din eller send på nytt.",
       "backToSignIn": "Tilbake til innlogging"
+    },
+    "signOut": {
+      "title": "Logger deg ut",
+      "description": "Du blir sendt til påloggingssiden om et øyeblikk."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Logga in",
           "createWorkspace": "Skapa workspace"
         },
-        "copyright": "© {year} Orrery. Alle rettigheter forbeholdt.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear och Plane är varumärken som tillhör sina respektive ägare."
       },
       "finalCta": {
@@ -5809,7 +5929,7 @@
       },
       "plane": {
         "label": "Plane",
-        "description": "Start fra en Plane CSV-eksport og kart kolonner til TaskNebula-felt.",
+        "description": "Start fra en Plane CSV-eksport og kart kolonner til Orrery-felt.",
         "nextStep": "Plane håndteres gjennom CSV-importøren i dag. Eksporter problemer fra Plane, last opp CSV, og kart deretter felt før du kjører importen."
       },
       "csv": {
@@ -5851,7 +5971,7 @@
       "loading": "Laster …",
       "preview": "Forhåndsvisning",
       "columnMapping": "Kolonnetilordning",
-      "columnMappingHint": "Velg CSV-kolonnen som ligger bak hvert TaskNebula-felt. La stå tom for å hoppe over.",
+      "columnMappingHint": "Velg CSV-kolonnen som ligger bak hvert Orrery-felt. La stå tom for å hoppe over.",
       "none": "— ingen —",
       "previewCount": "Forhåndsvisning ({shown} av {total})",
       "runImport": "Kjør import",
@@ -5866,7 +5986,7 @@
       "source": {
         "csv": {
           "label": "CSV-fil",
-          "description": "Last opp en CSV eksportert fra et hvilket som helst verktøy. Tilordne kolonner til TaskNebula-felter."
+          "description": "Last opp en CSV eksportert fra et hvilket som helst verktøy. Tilordne kolonner til Orrery-felter."
         },
         "linear": {
           "label": "Linear",
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Koble til med en Atlassian-e-post + API-token. Sprinter og vedlegg støttes ennå ikke."
+          "description": "Bruker det tilkoblede Jira-nettstedet ditt, eller en Atlassian-e-post + API-token. Importerer sakstyper, kommentarer, sprinter og vedlegg."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Velg et prosjekt",
       "noProjectsAvailable": "Opprett et prosjekt før du kjører en import.",
       "noPreviewRows": "Ingen importerbare poster ble funnet i denne kilden.",
-      "networkError": "Nettverksfeil. Vennligst prøv igjen."
+      "networkError": "Nettverksfeil. Vennligst prøv igjen.",
+      "jiraUseConnection": "Bruk det tilkoblede Jira-nettstedet ({site})",
+      "jiraUseConnectionHint": "Importerer med Jira-kontoen som er koblet til under Innstillinger → Integrasjoner. Ingen API-token nødvendig.",
+      "errors": {
+        "invalid_request": "Importforespørselen var ufullstendig. Last inn siden på nytt og prøv igjen.",
+        "forbidden": "Du har ikke tillatelse til å importere til dette arbeidsområdet eller prosjektet.",
+        "project_not_found": "Målprosjektet finnes ikke lenger.",
+        "unknown_source": "Denne importkilden støttes ikke.",
+        "jira_not_connected": "Jira er ikke tilkoblet. Koble det til i integrasjonsinnstillingene, eller bruk et API-token.",
+        "jira_connection_invalid": "Jira-tilkoblingen er ufullstendig. Koble til Jira på nytt i integrasjonsinnstillingene.",
+        "jira_session_expired": "Jira-økten er utløpt. Koble til Jira på nytt i integrasjonsinnstillingene.",
+        "jira_settings_permission": "Bare administratorer for arbeidsområdet kan importere via det tilkoblede Jira-nettstedet.",
+        "jira_credentials_missing": "Skriv inn Atlassian-nettsted, e-post og API-token.",
+        "jira_auth_failed": "Jira avviste påloggingsopplysningene. Sjekk e-post og API-token, eller koble til Jira på nytt.",
+        "jira_forbidden": "Jira-kontoen kan ikke se disse prosjektene.",
+        "jira_site_not_found": "Fant ikke Jira-nettstedet. Sjekk adressen.",
+        "jira_query_invalid": "Jira avviste søket. Sjekk JQL-spørringen.",
+        "jira_rate_limited": "Jira begrenser forespørsler. Prøv igjen om noen minutter.",
+        "jira_unavailable": "Jira er ikke tilgjengelig akkurat nå. Prøv igjen senere.",
+        "jira_too_many_issues": "Over 20 000 saker samsvarer. Begrens JQL-spørringen.",
+        "source_request_failed": "Kilden avviste forespørselen. Sjekk påloggingsopplysningene og prøv igjen."
+      }
     },
     "members": {
       "kicker": "Tilgang",
@@ -6152,7 +6293,7 @@
     "typeToFilter": "Skriv for å filtrere …",
     "closeFacetPicker": "Lukk fasettvelger",
     "paletteTitle": "Kommandopalett",
-    "paletteDescription": "Søk på tvers av saker, dokumenter og personer, og spør TaskNebula-AI-en.",
+    "paletteDescription": "Søk på tvers av saker, dokumenter og personer, og spør Orrery-AI-en.",
     "askPlaceholder": "Spør Orrery om hva som helst …",
     "searchPlaceholder": "Søk eller hopp til … prøv status:in_progress",
     "queryLabel": "Søk i kommandopalett",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "redigert for {count}t siden",
     "editedDaysAgo": "redigert for {count}d siden",
     "keyboardShortcuts": "Hurtigtaster",
-    "keyboardShortcutsDescription": "Beveg deg raskere i taskNebula med disse hurtigtastene."
+    "keyboardShortcutsDescription": "Beveg deg raskere i Orrery med disse hurtigtastene."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Sender …",
         "edited": "redigert",
         "delete": "Slett",
-        "messageDeleted": "Melding slettet"
+        "messageDeleted": "Melding slettet",
+        "edit": "Rediger",
+        "editLabel": "Rediger melding",
+        "editHint": "Enter lagrer · Esc avbryter",
+        "save": "Lagre",
+        "editFailed": "Kunne ikke redigere meldingen",
+        "actions": "Meldingshandlinger",
+        "react": "Reager med {emoji}"
       },
       "moderation": {
         "deletedCleared": "Slettede meldinger fjernet",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter sender · Shift+Enter gir ny linje · @ for å nevne",
+      "newMessages": "{count, plural, one {# ny melding} other {# nye meldinger}}",
+      "typing": {
+        "someone": "Noen",
+        "one": "{name} skriver…",
+        "two": "{first} og {second} skriver…",
+        "many": "Flere personer skriver…"
+      },
+      "mentions": {
+        "listLabel": "Nevn en kollega",
+        "noMatches": "Ingen samsvarende kolleger"
+      },
+      "day": {
+        "today": "I dag",
+        "yesterday": "I går"
+      },
+      "notify": {
+        "newMessageIn": "Ny melding i {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {Sendte et vedlegg} other {Sendte # vedlegg}}"
       }
     }
   },
@@ -6737,7 +6906,7 @@
     "back": "Tilbake til Orrery",
     "disclosureBadge": "AI-transparensinformasjon",
     "title": "AI-modellkort",
-    "intro": "Denne siden beskriver TaskNebulas dokumenterte AI-funksjoner og standardkonfigurasjon. Faktiske modeller, datahåndtering, oppbevaring og gjennomgangskontroller kan variere avhengig av arbeidsområde og distribusjon; bekreft de aktive innstillingene med administratoren din. Innsynsmelding versjon <version></version>.",
+    "intro": "Denne siden beskriver Orrerys dokumenterte AI-funksjoner og standardkonfigurasjon. Faktiske modeller, datahåndtering, oppbevaring og gjennomgangskontroller kan variere avhengig av arbeidsområde og distribusjon; bekreft de aktive innstillingene med administratoren din. Innsynsmelding versjon <version></version>.",
     "lastReviewed": "Sist anmeldt 2026-08-12.",
     "onThisPage": "På denne siden",
     "model": "Modell",
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Kunne ikke oppdatere saken"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7116,11 +7286,11 @@
     }
   },
   "slackCommands": {
-    "userUnmapped": "Slack-kontoen din kunne ikke kobles til en TaskNebula-bruker. Be en administrator om å koble Slack-profiler til TaskNebula-kontoer.",
+    "userUnmapped": "Slack-kontoen din kunne ikke kobles til en Orrery-bruker. Be en administrator om å koble Slack-profiler til Orrery-kontoer.",
     "statusUsage": "Bruk: `/tn status TN-123 done`",
     "statusUnavailable": "Denne statusendringen er ikke tilgjengelig. Se `/tn help` for støttede statuser.",
     "notInstalled": "Orrery er ennå ikke installert i dette Slack-arbeidsområdet. Be en administrator om å koble det til under Innstillinger → Integrasjoner.",
-    "help": "*TaskNebula-kommandoer*\n`/tn new tittel` — åpner dialogen for en ny oppgave med tittelen din\n`/tn list` — viser dine tildelte åpne oppgaver\n`/tn search søk` — viser de 5 beste tilgjengelige treffene\n`/tn assign TN-123 @bruker` — tildeler en oppgave på nytt\n`/tn status TN-123 done` — endrer oppgavens status (backlog | in_progress | in_review | done | blocked)",
+    "help": "*Orrery-kommandoer*\n`/tn new tittel` — åpner dialogen for en ny oppgave med tittelen din\n`/tn list` — viser dine tildelte åpne oppgaver\n`/tn search søk` — viser de 5 beste tilgjengelige treffene\n`/tn assign TN-123 @bruker` — tildeler en oppgave på nytt\n`/tn status TN-123 done` — endrer oppgavens status (backlog | in_progress | in_review | done | blocked)",
     "unknownCommand": "Ukjent kommando.",
     "noOpenAssigned": "Du har ingen tildelte åpne oppgaver.",
     "openIssuesHeader": "Dine åpne oppgaver:",
@@ -7132,7 +7302,7 @@
     "assignUsage": "Bruk: `/tn assign TN-123 @bruker`",
     "invalidUserMention": "`{mention}` ser ikke ut som en omtale av en Slack-bruker.",
     "issueNotFound": "Oppgaven `{issueKey}` ble ikke funnet i dette arbeidsområdet.",
-    "assigneeUnmapped": "Denne Slack-brukeren kunne ikke kobles til en TaskNebula-konto. Be en administrator legge til koblingen under Innstillinger → Integrasjoner.",
+    "assigneeUnmapped": "Denne Slack-brukeren kunne ikke kobles til en Orrery-konto. Be en administrator legge til koblingen under Innstillinger → Integrasjoner.",
     "assignmentSuccess": "*{issueKey}* ble tildelt på nytt til <@{slackUserId}> (forespurt av <@{requestedBy}>).",
     "statusSuccess": "*{issueKey}* ble flyttet til *{statusName}* (forespurt av <@{requestedBy}>).",
     "newUsage": "Bruk: `/tn new tittel` — åpner dialogen for en ny oppgave.",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Opprett organisasjonen din",
+    "description": "En organisasjon samler prosjektene, sakene og teamet ditt. Opprett en for å komme i gang. Du blir eier og kan invitere kollegene dine.",
+    "create_button": "Opprett organisasjon",
+    "invite_hint": "Skal du bli med i et eksisterende team? Be administratoren om å sende deg en invitasjon."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Denne saken finnes ikke lenger, eller du har ikke tilgang til den",
+    "workflowNotFound": "Dette prosjektet har ingen arbeidsflyt for statusendringer",
+    "statusInvalid": "Denne statusen er ikke en del av prosjektets arbeidsflyt",
+    "notAllowed": "Prosjektets arbeidsflyt tillater ikke denne statusendringen",
+    "actorForbidden": "Du har ikke tillatelse til å gjøre denne statusendringen",
+    "approvalRequired": "Denne statusendringen må godkjennes før den kan brukes",
+    "policyInvalid": "Denne overgangen i arbeidsflyten er feilkonfigurert. Be en administrator om å rette den.",
+    "policyUnsupported": "Denne overgangen bruker regler som ikke kan brukes ennå",
+    "relationshipInvalid": "Den valgte ansvarlige eller sprinten hører ikke til dette prosjektet",
+    "conflict": "Saken er endret i mellomtiden. Oppdater og prøv igjen."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Din prosjektassistent",
+    "openButton": "Spør Orrey",
+    "openFullPage": "Åpne helside",
+    "emptyState": "Be om en oversikt over prosjektene dine, eller si hvilken sak jeg skal opprette eller endre.",
+    "placeholder": "Skriv til Orrey…",
+    "send": "Send",
+    "thinking": "Tenker…",
+    "errorGeneric": "Noe gikk galt. Prøv igjen.",
+    "rateLimited": "Du sender meldinger for raskt. Vent litt og prøv igjen.",
+    "budgetExhausted": "AI-budsjettet for dette arbeidsområdet er brukt opp for nå. Legg til din egen nøkkel for å chatte videre.",
+    "newChat": "Ny chat",
+    "conversations": "Chatter",
+    "noConversations": "Ingen chatter ennå.",
+    "untitledChat": "Chat uten tittel",
+    "suggestionOverview": "Gi meg en oversikt over alle prosjekter",
+    "suggestionMine": "Hva er tildelt meg?",
+    "suggestionUnassigned": "Hvilke saker er ikke tildelt?",
+    "freeRemaining": "Gratis meldinger igjen: {remaining}/{limit}",
+    "freeResets": "Nullstilles {time}",
+    "freeLimitTitle": "Du har brukt opp gratismeldingene dine",
+    "freeLimitBody": "Legg til din egen AI-nøkkel for å chatte uten grenser, eller vent til gratismeldingene nullstilles.",
+    "noKeyTitle": "Orrey er ikke koblet til noen AI-leverandør ennå",
+    "noKeyBody": "Legg til din egen AI-nøkkel for å begynne å chatte.",
+    "addKey": "Legg til nøkkelen din",
+    "usingOwnKey": "Bruker din {provider}-nøkkel",
+    "usingWorkspaceKey": "Bruker arbeidsområdets {provider}-nøkkel",
+    "providerError": "Fikk ikke kontakt med AI-leverandøren. Prøv igjen om litt.",
+    "providerAuthError": "AI-leverandøren avviste nøkkelen. Sjekk den under Modell og nøkkel.",
+    "providerBusy": "AI-leverandøren er opptatt akkurat nå. Prøv igjen om litt.",
+    "settingsButton": "Modell og nøkkel",
+    "settingsTitle": "Modell og API-nøkkel",
+    "settingsDescription": "Bruk din egen nøkkel for ubegrensede chatter. Den lagres kryptert og vises aldri igjen etter at du har lagret den.",
+    "provider": "Leverandør",
+    "model": "Modell",
+    "modelHint": "Velg et forslag eller skriv inn hvilken som helst modell nøkkelen din kan bruke.",
+    "apiKey": "API-nøkkel",
+    "apiKeyKeepHint": "La feltet stå tomt for å beholde den lagrede nøkkelen ({preview}).",
+    "getKey": "Skaff en nøkkel",
+    "save": "Lagre",
+    "removeKey": "Fjern nøkkelen min",
+    "saved": "Orrey-innstillinger lagret",
+    "removed": "Nøkkelen din ble fjernet",
+    "saveFailed": "Kunne ikke lagre. Prøv igjen.",
+    "keyRequired": "Skriv inn en API-nøkkel for denne leverandøren.",
+    "actionCreate": "Opprett sak",
+    "actionUpdate": "Oppdater sak",
+    "actionAssign": "Tildel sak",
+    "actionTransition": "Endre status",
+    "actionComment": "Legg til kommentar",
+    "confirm": "Bekreft",
+    "cancel": "Avbryt",
+    "actionDone": "Ferdig",
+    "actionDoneKey": "Ferdig · {key}",
+    "actionCancelled": "Avbrutt",
+    "actionFailed": "Endringen kunne ikke gjennomføres",
+    "fieldProject": "Prosjekt",
+    "fieldTitle": "Tittel",
+    "fieldPriority": "Prioritet",
+    "fieldAssignee": "Ansvarlig",
+    "fieldStatus": "Status",
+    "fieldIssue": "Sak",
+    "fieldComment": "Kommentar",
+    "fieldDescription": "Beskrivelse",
+    "unassigned": "Ikke tildelt",
+    "notAllowedForRole": "En del av denne forespørselen er ikke tillatt for rollen din.",
+    "priority": {
+      "critical": "Kritisk",
+      "high": "Høy",
+      "medium": "Middels",
+      "low": "Lav",
+      "none": "Ingen"
+    }
   }
 }

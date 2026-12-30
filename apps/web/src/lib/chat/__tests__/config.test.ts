@@ -111,6 +111,8 @@ describe('chat config', () => {
     process.env.LIVEKIT_PORT = '7880';
     delete process.env.LIVEKIT_PUBLIC_HOST;
     delete process.env.NEXT_PUBLIC_LIVEKIT_URL;
+    // next/jest loads local .env files; a configured LiveKit URL must not leak in.
+    delete process.env.LIVEKIT_URL;
 
     const request = {
       url: 'http://localhost:3002/api/conversations/room-1/call/token',

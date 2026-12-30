@@ -20,8 +20,7 @@ export const GITHUB_DEFAULT_SCOPE = 'repo read:user';
 export const GITHUB_AUTHORIZE_URL = 'https://github.com/login/oauth/authorize';
 export const GITHUB_TOKEN_URL = 'https://github.com/login/oauth/access_token';
 export const GITHUB_USER_URL = 'https://api.github.com/user';
-export const GITHUB_REVOKE_URL_BASE =
-  'https://api.github.com/applications'; // /:client_id/grant — DELETE
+export const GITHUB_REVOKE_URL_BASE = 'https://api.github.com/applications'; // /:client_id/grant — DELETE
 
 export type GithubTokenResponse = {
   access_token?: string;
@@ -77,25 +76,20 @@ export async function getGithubClientCredentials(): Promise<ResolvedGithubCreden
   };
 }
 
-export async function buildGithubAuthorizeUrl(params: {
-  state: string;
-}): Promise<string> {
+export async function buildGithubAuthorizeUrl(params: { state: string }): Promise<string> {
   const { clientId, redirectUri, scope } = await getGithubClientCredentials();
   const url = new URL(GITHUB_AUTHORIZE_URL);
   url.searchParams.set('client_id', clientId);
   url.searchParams.set('redirect_uri', redirectUri);
   url.searchParams.set('scope', scope);
   url.searchParams.set('state', params.state);
-  // Force consent so users see what TaskNebula will access.
+  // Force consent so users see what Orrery will access.
   url.searchParams.set('allow_signup', 'true');
   return url.toString();
 }
 
-export async function exchangeGithubCode(
-  code: string
-): Promise<GithubTokenResponse> {
-  const { clientId, clientSecret, redirectUri } =
-    await getGithubClientCredentials();
+export async function exchangeGithubCode(code: string): Promise<GithubTokenResponse> {
+  const { clientId, clientSecret, redirectUri } = await getGithubClientCredentials();
 
   const response = await fetch(GITHUB_TOKEN_URL, {
     method: 'POST',
@@ -116,9 +110,7 @@ export async function exchangeGithubCode(
   return (await response.json()) as GithubTokenResponse;
 }
 
-export async function fetchGithubUser(
-  accessToken: string
-): Promise<GithubUser | null> {
+export async function fetchGithubUser(accessToken: string): Promise<GithubUser | null> {
   try {
     const response = await fetch(GITHUB_USER_URL, {
       headers: {
@@ -126,7 +118,7 @@ export async function fetchGithubUser(
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
         // GitHub requires a User-Agent for application requests.
-        'User-Agent': 'TaskNebula-Integration',
+        'User-Agent': 'Orrery-Integration',
       },
       cache: 'no-store',
     });
@@ -150,16 +142,16 @@ export async function revokeGithubGrant(accessToken: string): Promise<void> {
     return;
   }
   try {
-    const auth = Buffer.from(
-      `${credentials.clientId}:${credentials.clientSecret}`
-    ).toString('base64');
+    const auth = Buffer.from(`${credentials.clientId}:${credentials.clientSecret}`).toString(
+      'base64'
+    );
     await fetch(`${GITHUB_REVOKE_URL_BASE}/${credentials.clientId}/grant`, {
       method: 'DELETE',
       headers: {
         Authorization: `Basic ${auth}`,
         Accept: 'application/vnd.github+json',
         'Content-Type': 'application/json',
-        'User-Agent': 'TaskNebula-Integration',
+        'User-Agent': 'Orrery-Integration',
       },
       body: JSON.stringify({ access_token: accessToken }),
     });

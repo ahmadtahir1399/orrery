@@ -133,7 +133,7 @@ test.describe('public surface contract', () => {
 
         await page.context().addCookies([
           {
-            name: 'tasknebula-locale',
+            name: 'orrery-locale',
             value: view.locale,
             url: APP_ORIGIN,
           },
@@ -145,7 +145,7 @@ test.describe('public surface contract', () => {
           reducedMotion: 'reduce',
         });
         await page.addInitScript((theme) => {
-          window.localStorage.setItem('tasknebula-color-mode', theme);
+          window.localStorage.setItem('orrery-color-mode', theme);
           document.documentElement?.classList.toggle('dark', theme === 'dark');
         }, view.colorScheme);
 

@@ -7,9 +7,12 @@ import { GlobalVoiceProvider } from '@/components/chat/global-voice-provider';
 import { CommandPaletteProvider } from '@/components/command/command-palette-provider';
 import { KeyboardShortcutsProvider } from '@/components/help/keyboard-shortcuts-provider';
 import { AiSidecarProvider } from '@/components/ai/ai-sidecar-provider';
+import { OrreyProvider } from '@/components/ai/orrey/orrey-provider';
 import { EmailVerificationBanner } from '@/components/auth/email-verification-banner';
 import { MobileNav } from '@/components/mobile/mobile-nav';
 import { GlobalVersionUpdateBanner } from '@/components/admin/global-version-update-banner';
+import { RealtimeNotificationListener } from '@/components/notifications/realtime-notification-listener';
+import { FloatingCallBar } from '@/components/chat/floating-call-bar';
 import { auth } from '@/auth';
 import { isSuperAdmin } from '@/lib/auth/permissions';
 import { currentUserWorkspaceAccessContext } from '@/lib/auth/workspace-access';
@@ -83,14 +86,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                     <main
                       id="main-content"
                       tabIndex={-1}
-                      className="bg-background min-w-0 flex-1 overflow-auto pb-16 focus:outline-none md:pb-0"
+                      className="bg-background min-w-0 flex-1 overflow-auto pb-[calc(4rem+var(--floating-call-bar-space,0px))] focus:outline-none md:pb-0"
                     >
                       <RouteTransition>{children}</RouteTransition>
                     </main>
                   </div>
                 </div>
                 <MobileNav hasWorkspaceAccess={hasWorkspaceAccess} />
+                <OrreyProvider enabled={hasWorkspaceAccess} />
               </div>
+              <RealtimeNotificationListener />
+              <FloatingCallBar />
             </PageSidebarSlotProvider>
           </AiSidecarProvider>
         </KeyboardShortcutsProvider>

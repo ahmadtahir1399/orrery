@@ -7,7 +7,7 @@ jest.mock('@paralleldrive/cuid2', () => ({
   createId: () => 'generated-user-id',
 }));
 
-jest.mock('@tasknebula/db', () => ({
+jest.mock('@orrery/db', () => ({
   accounts: {
     provider: 'accounts.provider',
     providerAccountId: 'accounts.providerAccountId',
@@ -21,6 +21,7 @@ jest.mock('@tasknebula/db', () => ({
     },
     select: (...args: unknown[]) => selectMock(...args),
     insert: (...args: unknown[]) => insertMock(...args),
+    transaction: async (fn: (tx: unknown) => unknown) => fn({ tx: true }),
   },
   users: {
     id: 'users.id',
@@ -34,6 +35,13 @@ jest.mock('@tasknebula/db', () => ({
 jest.mock('drizzle-orm', () => ({
   and: (...args: unknown[]) => ({ type: 'and', args }),
   eq: (left: unknown, right: unknown) => ({ type: 'eq', left, right }),
+}));
+
+const createOrganizationWithOwnerMock = jest.fn();
+jest.mock('@/lib/organizations/create-organization', () => ({
+  createOrganizationWithOwner: (...args: unknown[]) => createOrganizationWithOwnerMock(...args),
+  generatedOrganizationSlug: () => 'grace-s-organization-abc123',
+  personalOrganizationName: (name: string | null) => `${name}'s Organization`,
 }));
 
 jest.mock('@/lib/auth/registration-policy', () => ({
@@ -74,7 +82,7 @@ describe('resolveOAuthDatabaseUser', () => {
     getRegistrationPolicyMock.mockResolvedValue({ mode: 'allow_registration' });
   });
 
-  it('creates a public OAuth user without organization or admin grants', async () => {
+  it('creates a public OAuth user with their own organization and no admin grants', async () => {
     const { resolveOAuthDatabaseUser } = await import('../oauth-users');
     const userInsert = insertReturning({
       id: 'generated-user-id',
@@ -122,6 +130,14 @@ describe('resolveOAuthDatabaseUser', () => {
     expect(insertedUser).not.toHaveProperty('isSuperAdmin');
     expect(insertedUser).not.toHaveProperty('organizationId');
     expect(insertedUser).not.toHaveProperty('role');
+    expect(createOrganizationWithOwnerMock).toHaveBeenCalledWith(
+      { tx: true },
+      {
+        name: "New User's Organization",
+        slug: 'grace-s-organization-abc123',
+        ownerId: 'generated-user-id',
+      }
+    );
 
     expect(accountInsert.values).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -146,5 +162,6 @@ describe('resolveOAuthDatabaseUser', () => {
     ).resolves.toBeNull();
 
     expect(insertMock).not.toHaveBeenCalled();
+    expect(createOrganizationWithOwnerMock).not.toHaveBeenCalled();
   });
 });

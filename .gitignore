@@ -1,5 +1,5 @@
 # ============================================================================
-# TaskNebula — Comprehensive .gitignore
+# Orrery — Comprehensive .gitignore
 # Covers: secrets/credentials, env, build, logs, caches, IDE/AI, DBs, certs,
 # archives, OS junk, deployment overrides, IaC state, profiling, media, etc.
 # Keep this list alphabetically grouped within sections where practical.
@@ -60,6 +60,8 @@ next-env.d.ts
 # ENVIRONMENT & SECRETS (credentials never-commit zone)
 # ============================================================================
 # Env files — all variants
+.env
+.env.*
 !.env.example
 !.env.template
 !.env.sample
@@ -83,6 +85,8 @@ secret.json
 secret.yaml
 secret.yml
 credentials
+# Source code folder (an API route), not a secrets file.
+!apps/web/src/app/api/admin/agent-control/credentials/
 credentials.json
 credentials.yaml
 credentials.yml
@@ -214,7 +218,7 @@ docker-compose.personal.yml
 docker-compose.private.yml
 .dockerignore.local
 
-# Nginx user-customized vhosts (keep nginx/tasknebula.conf as template)
+# Nginx user-customized vhosts (keep nginx/orrery.conf as template)
 nginx/sites-available/
 nginx/sites-enabled/
 nginx/conf.d/
@@ -325,7 +329,10 @@ out/
 .idea_modules/
 
 # VS Code
+.vscode/
+!.vscode/settings.shared.json
 .history/
+.vscode-test/
 
 # Cursor — share rules (team config), ignore personal/local config
 .cursor/*
@@ -428,6 +435,9 @@ openai.yaml.local
 *.chat.md
 transcripts/
 conversations/
+# Source code folder (the chat API routes), not a chat export.
+!apps/web/src/app/api/conversations/
+!apps/web/src/app/api/ai/orrey/conversations/
 
 # ============================================================================
 # OS FILES
@@ -543,7 +553,7 @@ Cargo.lock.bak
 # *.pdf
 
 # ============================================================================
-# PROJECT-SPECIFIC (TaskNebula)
+# PROJECT-SPECIFIC (Orrery)
 # ============================================================================
 # Uploads directory contents (keep placeholder)
 apps/web/uploads/*
@@ -616,6 +626,9 @@ artifacts/
 # Local scratch/diagnostic scripts — never commit
 apps/web/_*.mjs
 
-# TaskNebula Mobile is an intentionally local-only workspace. Keep the root
+# Orrery Mobile is an intentionally local-only workspace. Keep the root
 # directory on operator machines, but never track or publish any of its files.
 /mobile/
+branch_structure.json
+temp_auto_push.bat
+temp_interactive_push.bat

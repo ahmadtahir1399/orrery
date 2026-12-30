@@ -44,7 +44,10 @@
     "audit_logs": "Αρχεία ελέγχου",
     "system": "Σύστημα",
     "updates": "Ενημερώσεις",
-    "ai_transparency": "Διαφάνεια AI"
+    "ai_transparency": "Διαφάνεια AI",
+    "all_projects": "Όλα τα έργα",
+    "initiatives": "Πρωτοβουλίες",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Δημιουργία ζητήματος",
@@ -410,6 +413,9 @@
       "openInNewTab": "Άνοιγμα σε νέα καρτέλα",
       "more": "Περισσότερες ενέργειες",
       "duplicate": "Δημιουργία αντιγράφου",
+      "duplicateTitle": "{title} (αντίγραφο)",
+      "duplicated": "Δημιουργήθηκε το {key}",
+      "duplicateFailed": "Αποτυχία αντιγραφής του ζητήματος",
       "archive": "Αρχειοθέτηση",
       "delete": "Διαγραφή",
       "deleteConfirm": "Διαγραφή αυτού του ζητήματος; Η ενέργεια δεν μπορεί να αναιρεθεί.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Προβολή Docker tag",
     "published": "Δημοσιεύτηκε {date}",
     "lastChecked": "Τελευταίος έλεγχος {time}",
-    "checksDisabledHint": "Οι έλεγχοι ενημερώσεων είναι απενεργοποιημένοι. Ορίστε TASKNEBULA_ENABLE_UPDATE_CHECK=true για να βλέπετε εδώ νέες κυκλοφορίες.",
+    "checksDisabledHint": "Οι έλεγχοι ενημερώσεων είναι απενεργοποιημένοι. Ορίστε ORRERY_ENABLE_UPDATE_CHECK=true για να βλέπετε εδώ νέες κυκλοφορίες.",
     "notCheckedHint": "Δεν υπάρχουν ακόμη πληροφορίες κυκλοφορίας. Εκτελέστε έναν έλεγχο για σύγκριση με την πιο πρόσφατη δημοσιευμένη κυκλοφορία.",
     "releaseNotes": "Σημειώσεις κυκλοφορίας",
     "viewRelease": "Προβολή κυκλοφορίας στο GitHub",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Αφαίρεση σημαίας",
     "copyMarkdown": "Αντιγραφή ως Markdown",
     "copied": "Αντιγράφηκε στο πρόχειρο",
-    "comingSoon": "Έρχεται σύντομα",
-    "flagFailed": "Αποτυχία ενημέρωσης σημαίας"
+    "comingSoon": "Έρχεται σύντομα"
   },
   "issueHeaderExtra": {
     "flagged": "Με σημαία",
@@ -713,7 +718,10 @@
         "voiceRoom": "Δωμάτιο φωνής"
       },
       "live": "σε σύνδεση",
-      "offline": "εκτός σύνδεσης"
+      "offline": "εκτός σύνδεσης",
+      "callControls": "Χειριστήρια κλήσης",
+      "openCall": "Άνοιγμα {room}",
+      "muteShortcut": "{shortcut} για σίγαση ή κατάργηση σίγασης"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "Δεν υπάρχουν ακόμη αναφορές",
           "hint": "Όταν συνεργάτες σας αναφέρουν με @ ή σας σχολιάζουν, θα εμφανίζονται εδώ."
         }
-      }
+      },
+      "mute_sounds": "Σίγαση ήχων ειδοποιήσεων",
+      "unmute_sounds": "Ενεργοποίηση ήχων ειδοποιήσεων"
     },
     "filter": {
       "search_placeholder": "Αναζήτηση ειδοποιήσεων…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "Σε αναβολή",
         "snooze_description": "Αναβολή έως αύριο (stub backend)."
       }
+    },
+    "realtime": {
+      "someone": "Κάποιος",
+      "mentionTitle": "Ο/Η {name} σας ανέφερε",
+      "mentionTitleIn": "Ο/Η {name} σας ανέφερε στο {place}",
+      "mentionFallbackBody": "Ανοίξτε τη συζήτηση για να απαντήσετε.",
+      "open": "Άνοιγμα",
+      "callStartedTitle": "Ο/Η {name} ξεκίνησε κλήση στο {place}",
+      "callStartedBody": "{project} · Συμμετάσχετε για να μιλήσετε ζωντανά.",
+      "joinCall": "Συμμετοχή"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} επιλεγμένα",
+      "select_issue": "Επιλογή {key}",
+      "clear_selection": "Εκκαθάριση επιλογής",
       "update": "Ενημέρωση",
       "change_status": "Αλλαγή κατάστασης",
       "change_priority": "Αλλαγή προτεραιότητας",
@@ -1463,7 +1485,9 @@
     "log_work": "Καταγραφή εργασίας",
     "add_log_work": "+ Καταγραφή εργασίας",
     "no_work_logged": "Δεν έχει καταγραφεί ακόμη εργασία.",
-    "anon_user_name": "Εσείς"
+    "anon_user_name": "Εσείς",
+    "status_transition_not_allowed": "Η ροή εργασίας αυτού του έργου δεν επιτρέπει τη μετάβαση σε αυτή την κατάσταση από την τρέχουσα",
+    "status_transition_not_allowed_short": "Δεν επιτρέπεται"
   },
   "kanban": {
     "loadFailed": "Αποτυχία φόρτωσης ζητημάτων",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "Δεν υπάρχουν ακόμη ζητήματα εδώ",
       "emptyBody": "Αποθέστε εργασία στο <strong>{name}</strong> ή δημιουργήστε μία.",
       "newIssue": "Νέο ζήτημα",
-      "generateWithAi": "Δημιουργία με AI"
+      "generateWithAi": "Δημιουργία με AI",
+      "dropNotAllowed": "Δεν επιτρέπεται από τη ροή εργασίας"
     },
     "card": {
       "urgentPriority": "Επείγουσα προτεραιότητα",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Ο οργανισμός δημιουργήθηκε",
     "org_created_description": "Ο {name} δημιουργήθηκε με επιτυχία.",
     "org_create_error_title": "Αποτυχία δημιουργίας οργανισμού",
+    "org_create_error_description": "Κάτι πήγε στραβά. Δοκιμάστε ξανά.",
+    "org_slug_taken": "Αυτό το slug URL χρησιμοποιείται ήδη. Δοκιμάστε άλλο.",
+    "org_create_limit": "Φτάσατε τον μέγιστο αριθμό οργανισμών που μπορείτε να έχετε.",
+    "org_create_disabled": "Η δημιουργία οργανισμών είναι απενεργοποιημένη σε αυτόν τον διακομιστή. Ζητήστε πρόσκληση από έναν διαχειριστή.",
     "org_switch_aria": "Εναλλαγή οργανισμού",
     "org_select": "Επιλογή οργανισμού",
     "org_none": "Δεν υπάρχουν οργανισμοί",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Έρχεται σύντομα",
       "connect": "Σύνδεση",
       "connect_jira": "Σύνδεση Jira",
+      "connect_slack": "Σύνδεση Slack",
+      "slack_workspace": "Χώρος εργασίας: {label}",
+      "slack_disconnect_confirm": "Αποσύνδεση του Slack από αυτόν τον χώρο εργασίας;",
+      "slack_not_configured": "Δεν έχει ρυθμιστεί σε αυτόν τον διακομιστή. Ένας διαχειριστής πλατφόρμας μπορεί να προσθέσει διαπιστευτήρια Slack στο Διαχείριση → Ενσωματώσεις.",
+      "jira_not_configured": "Δεν έχει ρυθμιστεί σε αυτόν τον διακομιστή. Ένας διαχειριστής πλατφόρμας μπορεί να προσθέσει διαπιστευτήρια Jira στο Διαχείριση → Ενσωματώσεις.",
       "connect_github": "Σύνδεση GitHub",
       "connect_sentry": "Σύνδεση Sentry",
       "disconnect": "Αποσύνδεση",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Οι ρυθμίσεις του webhook αποθηκεύτηκαν με επιτυχία.",
       "created_toast_desc": "Το webhook δημιουργήθηκε με επιτυχία.",
       "save_failed_title": "Η αποθήκευση απέτυχε",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "Κατά τη διάρκεια αυτών των ωρών, δεν θα στέλνουμε email. Υποστηρίζει νυχτερινά εύρη όπως 22:00–08:00.",
       "working": "Σε εξέλιξη…",
       "save_changes": "Αποθήκευση αλλαγών",
-      "skeleton_loading": "Φόρτωση ρυθμίσεων ειδοποιήσεων..."
+      "skeleton_loading": "Φόρτωση ρυθμίσεων ειδοποιήσεων...",
+      "alerts_heading": "Ηχητικές ειδοποιήσεις και ειδοποιήσεις επιφάνειας εργασίας",
+      "alerts_desc": "Αυτές οι ρυθμίσεις ισχύουν μόνο για αυτό το πρόγραμμα περιήγησης και αποθηκεύονται αμέσως.",
+      "alerts_sound_title": "Ήχοι ειδοποιήσεων",
+      "alerts_sound_desc": "Αναπαραγωγή ήχου όταν κάποιος σας αναφέρει.",
+      "alerts_test_sound": "Δοκιμή ήχου",
+      "alerts_chat_title": "Ήχοι μηνυμάτων συνομιλίας",
+      "alerts_chat_desc": "Αναπαραγωγή απαλού ήχου για νέα μηνύματα στην ανοιχτή συνομιλία έργου.",
+      "alerts_volume_title": "Ένταση",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "Ειδοποιήσεις επιφάνειας εργασίας",
+      "alerts_desktop_desc": "Εμφάνιση ειδοποιήσεων συστήματος όσο το Orrery εκτελείται στο παρασκήνιο.",
+      "alerts_desktop_denied": "Οι ειδοποιήσεις είναι αποκλεισμένες για αυτόν τον ιστότοπο. Επιτρέψτε τες στις ρυθμίσεις ιστότοπου του προγράμματος περιήγησης και δοκιμάστε ξανά.",
+      "alerts_desktop_unsupported": "Αυτό το πρόγραμμα περιήγησης δεν υποστηρίζει ειδοποιήσεις επιφάνειας εργασίας.",
+      "alerts_desktop_test_title": "Οι ειδοποιήσεις επιφάνειας εργασίας είναι ενεργές",
+      "alerts_desktop_test_body": "Θα βλέπετε εδώ τις αναφορές σας όσο το Orrery εκτελείται στο παρασκήνιο.",
+      "alerts_call_title": "Ειδοποιήσεις εισερχόμενων κλήσεων",
+      "alerts_call_desc": "Κουδούνισμα και πρόσκληση συμμετοχής όταν ένας συνάδελφος ξεκινά κλήση σε δωμάτιο στο οποίο έχετε πρόσβαση.",
+      "alerts_call_sounds_title": "Ήχοι εισόδου και αποχώρησης από κλήση",
+      "alerts_call_sounds_desc": "Αναπαραγωγή απαλού ήχου όταν κάποιος μπαίνει ή φεύγει από την κλήση σας.",
+      "alerts_test_call_sound": "Δοκιμή ήχου κλήσης"
     },
     "appearance": {
       "load_failed": "Αποτυχία φόρτωσης ρυθμίσεων εμφάνισης",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Σκούρο",
       "mode_system": "Σύστημα",
       "palette_kicker": "Παλέτα",
-      "color_theme_heading": "Χρωματικό θέμα",
-      "color_theme_desc": "Κύρια απόχρωση που χρησιμοποιείται για διαδραστικές και επωνυμικές πινελιές.",
-      "accent_label": "Πινελιά",
-      "color_theme_sr": "Επιλογή χρωματικού θέματος",
       "appearance_kicker": "Εμφάνιση",
       "visual_style_heading": "Οπτικό στυλ",
       "visual_style_desc": "Συνολική επεξεργασία επιφανειών σε όλον τον χώρο εργασίας.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Συμπαγής γεωμετρική γραμματοσειρά από προηγούμενες εκδόσεις.",
       "font_sample": "Aa",
-      "theme_default": "Μπλε",
-      "theme_ocean": "Πετρόλ",
-      "theme_forest": "Πράσινο",
-      "theme_sunset": "Πορτοκαλί",
-      "theme_purple": "Μωβ",
-      "theme_rose": "Ροζ",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Προσαρμογή θέματος",
+      "themes_desc": "Επιλέξτε ένα θέμα για τη φωτεινή λειτουργία και ένα για τη σκοτεινή. Η λειτουργία χρωμάτων καθορίζει ποιο εμφανίζεται.",
+      "light_themes_heading": "Φωτεινά θέματα",
+      "dark_themes_heading": "Σκοτεινά θέματα",
+      "themes_on_screen": "Σε χρήση",
+      "switch_to_light": "Μετάβαση σε φωτεινή λειτουργία",
+      "switch_to_dark": "Μετάβαση σε σκοτεινή λειτουργία",
+      "style_modern_desc": "Αδιαφανείς, πολυεπίπεδες επιφάνειες με απαλό βάθος.",
+      "style_glass_desc": "Ημιδιαφανείς, θολές επιφάνειες πάνω από φως περιβάλλοντος.",
+      "style_minimal_desc": "Επίπεδες επιφάνειες με πιο σφιχτές γωνίες.",
+      "animations_desc": "Κίνηση της διεπαφής και ομαλές εναλλαγές θέματος.",
+      "gradients_desc": "Απαλό χρώμα περιβάλλοντος πίσω από τον χώρο εργασίας.",
+      "theme_name_orrery_light": "Orrery φωτεινό",
+      "theme_name_porcelain": "Πορσελάνη",
+      "theme_name_linen": "Λινό",
+      "theme_name_sage": "Φασκόμηλο",
+      "theme_name_lavender": "Λεβάντα",
+      "theme_name_blush": "Ρουζ",
+      "theme_name_glacier": "Παγετώνας",
+      "theme_name_dune": "Αμμόλοφος",
+      "theme_name_slate": "Σχιστόλιθος",
+      "theme_name_plum": "Δαμάσκηνο",
+      "theme_name_orrery_dark": "Orrery σκοτεινό",
+      "theme_name_midnight": "Μεσάνυχτα",
+      "theme_name_obsidian": "Οψιανός",
+      "theme_name_carbon": "Άνθρακας",
+      "theme_name_ember": "Θράκα",
+      "theme_name_fjord": "Φιόρδ",
+      "theme_name_evergreen": "Αειθαλές",
+      "theme_name_nebula": "Νεφέλωμα",
+      "theme_name_merlot": "Μερλό",
+      "theme_name_abyss": "Άβυσσος"
     },
     "orgComms": {
       "toggle_enabled_label": "Ενεργοποίηση ενότητας",
@@ -2218,6 +2294,8 @@
       "intro": "Επιλέξτε έναν πάροχο και θα συμπληρώσουμε αυτόματα ένα λογικό μοντέλο. Επικολλήστε το κλειδί API σας (ή αφήστε το κενό για χρήση της προεπιλογής πλατφόρμας). Ένα κλικ — έτοιμο. Μπορείτε να κάνετε λεπτομερείς ρυθμίσεις παρακάτω.",
       "provider_label": "Πάροχος",
       "provider_native": "Εγγενές Orrery (χωρίς LLM)",
+      "provider_gemini": "Google Gemini (δωρεάν)",
+      "gemini_catalog": "Μοντέλα Gemini",
       "model_label": "Μοντέλο",
       "manage_profiles": "Διαχείριση αποθηκευμένων προφίλ",
       "select_model": "Επιλέξτε μοντέλο",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Πάροχος",
       "provider_native": "Εγγενές Orrery",
+      "provider_gemini": "Google Gemini (δωρεάν)",
       "provider_custom": "Προσαρμοσμένος προσαρμογέας",
       "quick_picks": "Γρήγορες επιλογές τρέχοντος μοντέλου",
       "custom_model_id": "Προσαρμοσμένο ID μοντέλου",
@@ -2726,6 +2805,10 @@
         "selectPage": "Επιλέξτε μια σελίδα από την πλαϊνή μπάρα για να ξεκινήσετε.",
         "noPages": "Δεν υπάρχουν ακόμη σελίδες σε αυτόν τον χώρο.",
         "readOnly": "Χώρος μόνο για ανάγνωση"
+      },
+      "accessDenied": {
+        "title": "Δεν έχετε πρόσβαση στα έγγραφα αυτού του χώρου εργασίας",
+        "description": "Ζητήστε από έναν διαχειριστή του χώρου να σας προσθέσει ή μεταβείτε σε χώρο εργασίας στον οποίο ανήκετε."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Δεν υπάρχουν ακόμη πρότυπα",
+    "no_templates_yet_hint": "Δημιουργήστε ένα πρότυπο για να επαναχρησιμοποιείτε στοιχεία εργασίας, έργα και σελίδες.",
+    "no_templates_yet_hint_member": "Ζητήστε από έναν διαχειριστή του χώρου εργασίας να προσθέσει πρότυπα."
   },
   "projectConfig": {
     "loading": "Φόρτωση…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "Ενημερώθηκε {date}",
       "hint": {
         "openai": "Χρησιμοποιείται όταν ένας χώρος εργασίας δεν έχει εισαγάγει το δικό του κλειδί OpenAI. Ξεκινά με sk-…",
-        "anthropic": "Χρησιμοποιείται όταν ένας χώρος εργασίας δεν έχει εισαγάγει το δικό του κλειδί Anthropic. Ξεκινά με sk-ant-…"
+        "anthropic": "Χρησιμοποιείται όταν ένας χώρος εργασίας δεν έχει εισαγάγει το δικό του κλειδί Anthropic. Ξεκινά με sk-ant-…",
+        "gemini": "Δωρεάν κλειδί από το Google AI Studio, που χρησιμοποιείται από κάθε χώρο εργασίας χωρίς δικό του κλειδί. Ξεκινά με AIza…"
       },
       "saveFailedDescription": "Δεν ήταν δυνατή η αποθήκευση του διαπιστευτηρίου. Δοκιμάστε ξανά.",
       "removeFailedDescription": "Δεν ήταν δυνατή η αφαίρεση του διαπιστευτηρίου. Δοκιμάστε ξανά.",
@@ -3930,7 +4017,7 @@
         "testSent": "Το δοκιμαστικό email στάλθηκε",
         "testSentDescription": "Παραδόθηκε στον/στην {recipient} μέσω διαμόρφωσης {source}.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Host",
         "port": "Θύρα",
         "username": "Όνομα χρήστη",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "Μυστικό κλειδί S3",
         "s3SecretKeyStored": "Μυστικό κλειδί S3 (αποθηκευμένο: {preview})",
         "s3SecretPlaceholder": "Secret S3",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Προσαρμοσμένο τελικό σημείο S3",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Ανώνυμος",
     "initiative_detail_blockers_label": "Εμπόδια:",
     "initiative_detail_next_label": "Επόμενο:",
-    "initiative_detail_error_load": "Δεν ήταν δυνατή η φόρτωση της πρωτοβουλίας."
+    "initiative_detail_error_load": "Δεν ήταν δυνατή η φόρτωση της πρωτοβουλίας.",
+    "initiative_form_edit_title": "Επεξεργασία πρωτοβουλίας",
+    "initiative_form_dialog_description": "Ομαδοποιήστε σχετικά έργα σε μία ροή εργασιών. Η πρόοδος συγκεντρώνεται από κάθε συνδεδεμένο έργο.",
+    "initiative_form_target_date": "Ημερομηνία στόχου",
+    "initiative_form_parent": "Γονική πρωτοβουλία",
+    "initiative_form_parent_none": "Καμία (ανώτατο επίπεδο)",
+    "initiative_form_parent_hint": "Τοποθετήστε αυτή την πρωτοβουλία κάτω από μια άλλη, έως 5 επίπεδα βάθος.",
+    "initiative_form_projects": "Έργα",
+    "initiative_form_projects_hint": "Η πρόοδος υπολογίζεται από τα θέματα αυτών των έργων.",
+    "initiative_form_projects_empty": "Αυτός ο χώρος εργασίας δεν έχει ακόμη έργα.",
+    "initiative_form_projects_create": "Δημιουργία έργου",
+    "initiative_form_save": "Αποθήκευση αλλαγών",
+    "initiative_form_saving": "Αποθήκευση...",
+    "initiative_form_saved_title": "Η πρωτοβουλία ενημερώθηκε",
+    "initiative_form_saved_description": "Οι αλλαγές σας αποθηκεύτηκαν.",
+    "initiative_form_error_depth": "Οι πρωτοβουλίες μπορούν να ενθέτονται έως 5 επίπεδα.",
+    "initiative_form_error_name_taken": "Υπάρχει ήδη πρωτοβουλία με αυτό το όνομα σε αυτόν τον χώρο εργασίας.",
+    "initiative_form_error_cycle": "Μια πρωτοβουλία δεν μπορεί να μετακινηθεί κάτω από μία δική της υπο-πρωτοβουλία.",
+    "initiative_detail_edit": "Επεξεργασία",
+    "initiative_detail_delete": "Διαγραφή πρωτοβουλίας",
+    "initiative_detail_delete_title": "Διαγραφή αυτής της πρωτοβουλίας;",
+    "initiative_detail_delete_description": "Η «{name}» και οι ενημερώσεις κατάστασής της θα διαγραφούν οριστικά. Τα συνδεδεμένα έργα δεν επηρεάζονται.",
+    "initiative_detail_delete_has_children": "Μετακινήστε ή διαγράψτε πρώτα τις υπο-πρωτοβουλίες της.",
+    "initiative_detail_deleted_title": "Η πρωτοβουλία διαγράφηκε",
+    "initiative_detail_target": "Στόχος: {date}",
+    "initiative_detail_no_target": "Χωρίς ημερομηνία στόχου",
+    "initiative_detail_parent": "Μέρος της",
+    "initiative_detail_manage_projects": "Διαχείριση",
+    "initiative_detail_link_projects": "Σύνδεση έργων",
+    "initiative_detail_add_sub_initiative": "Προσθήκη υπο-πρωτοβουλίας",
+    "initiative_detail_no_sub_initiatives": "Δεν υπάρχουν ακόμη υπο-πρωτοβουλίες."
   },
   "pagesProjects": {
     "metaTitle": "Έργα | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {ζήτημα} other {ζητήματα}}",
     "sprintLabel": "{count, plural, one {sprint} other {sprint}}",
     "dialogDescription": "Τα έργα κληρονομούν τον τρέχοντα οργανισμό και προαιρετικά μπορούν να βρίσκονται σε έναν χώρο ομάδας.",
-    "closeDialog": "Κλείσιμο παραθύρου",
     "projectName": "Όνομα έργου",
     "projectNamePlaceholder": "Το υπέροχο έργο μου",
     "projectKey": "Κλειδί έργου",
@@ -5062,6 +5178,10 @@
       "body": "Σας στείλαμε έναν σύνδεσμο επαλήθευσης. Κάντε κλικ σε αυτόν για να επιβεβαιώσετε τη διεύθυνση email σας και να συνεχίσετε. Ο σύνδεσμος λήγει σε 24 ώρες.",
       "didntGet": "Δεν λάβατε το email; Ελέγξτε τον φάκελο ανεπιθύμητης αλληλογραφίας ή στείλτε το ξανά.",
       "backToSignIn": "Επιστροφή στη σύνδεση"
+    },
+    "signOut": {
+      "title": "Αποσύνδεση",
+      "description": "Σε λίγο θα μεταφερθείτε στη σελίδα σύνδεσης."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Sign in",
           "createWorkspace": "Create workspace"
         },
-        "copyright": "© {year} Orrery. Με την επιφύλαξη παντός δικαιώματος.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear, and Plane are trademarks of their respective owners."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Συνδεθείτε με ένα email Atlassian + διακριτικό API. Τα sprints και τα συνημμένα δεν υποστηρίζονται ακόμη."
+          "description": "Χρησιμοποιεί τον συνδεδεμένο ιστότοπο Jira ή email και διακριτικό API της Atlassian. Εισάγει τύπους ζητημάτων, σχόλια, sprint και συνημμένα."
         },
         "github": {
           "label": "Ζητήματα GitHub",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Επιλέξτε ένα έργο",
       "noProjectsAvailable": "Δημιουργήστε ένα έργο πριν εκτελέσετε μια εισαγωγή.",
       "noPreviewRows": "Δεν βρέθηκαν εισαγόμενες εγγραφές σε αυτήν την πηγή.",
-      "networkError": "Σφάλμα δικτύου. Δοκιμάστε ξανά."
+      "networkError": "Σφάλμα δικτύου. Δοκιμάστε ξανά.",
+      "jiraUseConnection": "Χρήση του συνδεδεμένου ιστότοπου Jira ({site})",
+      "jiraUseConnectionHint": "Εισάγει με τον λογαριασμό Jira που έχει συνδεθεί στις Ρυθμίσεις → Ενοποιήσεις. Δεν χρειάζεται διακριτικό API.",
+      "errors": {
+        "invalid_request": "Το αίτημα εισαγωγής ήταν ελλιπές. Φορτώστε ξανά τη σελίδα και δοκιμάστε πάλι.",
+        "forbidden": "Δεν έχετε δικαίωμα εισαγωγής σε αυτόν τον χώρο εργασίας ή το έργο.",
+        "project_not_found": "Το έργο προορισμού δεν υπάρχει πλέον.",
+        "unknown_source": "Αυτή η πηγή εισαγωγής δεν υποστηρίζεται.",
+        "jira_not_connected": "Το Jira δεν είναι συνδεδεμένο. Συνδέστε το από τις ρυθμίσεις ενσωματώσεων ή χρησιμοποιήστε διακριτικό API.",
+        "jira_connection_invalid": "Η σύνδεση με το Jira είναι ελλιπής. Συνδέστε ξανά το Jira από τις ρυθμίσεις ενσωματώσεων.",
+        "jira_session_expired": "Η συνεδρία Jira έληξε. Συνδέστε ξανά το Jira από τις ρυθμίσεις ενσωματώσεων.",
+        "jira_settings_permission": "Μόνο οι διαχειριστές του χώρου εργασίας μπορούν να κάνουν εισαγωγή μέσω του συνδεδεμένου ιστότοπου Jira.",
+        "jira_credentials_missing": "Εισαγάγετε τον ιστότοπο Atlassian, το email και το διακριτικό API.",
+        "jira_auth_failed": "Το Jira απέρριψε τα διαπιστευτήρια. Ελέγξτε το email και το διακριτικό API ή συνδέστε ξανά το Jira.",
+        "jira_forbidden": "Ο λογαριασμός Jira δεν μπορεί να δει αυτά τα έργα.",
+        "jira_site_not_found": "Ο ιστότοπος Jira δεν βρέθηκε. Ελέγξτε τη διεύθυνση.",
+        "jira_query_invalid": "Το Jira απέρριψε την αναζήτηση. Ελέγξτε το ερώτημα JQL.",
+        "jira_rate_limited": "Το Jira περιορίζει τα αιτήματα. Δοκιμάστε ξανά σε λίγα λεπτά.",
+        "jira_unavailable": "Το Jira δεν είναι διαθέσιμο αυτή τη στιγμή. Δοκιμάστε αργότερα.",
+        "jira_too_many_issues": "Ταιριάζουν περισσότερα από 20.000 ζητήματα. Περιορίστε το ερώτημα JQL.",
+        "source_request_failed": "Η πηγή απέρριψε το αίτημα. Ελέγξτε τα διαπιστευτήρια και δοκιμάστε ξανά."
+      }
     },
     "members": {
       "kicker": "Πρόσβαση",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "επεξεργάστηκε πριν {count}ω",
     "editedDaysAgo": "επεξεργάστηκε πριν {count}η",
     "keyboardShortcuts": "Συντομεύσεις πληκτρολογίου",
-    "keyboardShortcutsDescription": "Κινηθείτε ταχύτερα στο taskNebula με αυτές τις συντομεύσεις."
+    "keyboardShortcutsDescription": "Κινηθείτε ταχύτερα στο Orrery με αυτές τις συντομεύσεις."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Αποστολή…",
         "edited": "επεξεργάστηκε",
         "delete": "Διαγραφή",
-        "messageDeleted": "Το μήνυμα διαγράφηκε"
+        "messageDeleted": "Το μήνυμα διαγράφηκε",
+        "edit": "Επεξεργασία",
+        "editLabel": "Επεξεργασία μηνύματος",
+        "editHint": "Enter για αποθήκευση · Esc για ακύρωση",
+        "save": "Αποθήκευση",
+        "editFailed": "Δεν ήταν δυνατή η επεξεργασία του μηνύματος",
+        "actions": "Ενέργειες μηνύματος",
+        "react": "Αντίδραση με {emoji}"
       },
       "moderation": {
         "deletedCleared": "Τα διαγραμμένα μηνύματα εκκαθαρίστηκαν",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter για αποστολή · Shift+Enter για νέα γραμμή · @ για αναφορά",
+      "newMessages": "{count, plural, one {# νέο μήνυμα} other {# νέα μηνύματα}}",
+      "typing": {
+        "someone": "Κάποιος",
+        "one": "Ο/Η {name} πληκτρολογεί…",
+        "two": "Οι {first} και {second} πληκτρολογούν…",
+        "many": "Αρκετά άτομα πληκτρολογούν…"
+      },
+      "mentions": {
+        "listLabel": "Αναφέρετε έναν συνάδελφο",
+        "noMatches": "Δεν βρέθηκαν συνάδελφοι"
+      },
+      "day": {
+        "today": "Σήμερα",
+        "yesterday": "Χθες"
+      },
+      "notify": {
+        "newMessageIn": "Νέο μήνυμα στο {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {Έστειλε ένα συνημμένο} other {Έστειλε # συνημμένα}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Δεν ήταν δυνατή η ενημέρωση του ζητήματος"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Δημιουργήστε τον οργανισμό σας",
+    "description": "Ένας οργανισμός περιέχει τα έργα, τα ζητήματα και την ομάδα σας. Δημιουργήστε έναν για να ξεκινήσετε. Θα είστε ο κάτοχός του και μπορείτε να προσκαλέσετε συνεργάτες.",
+    "create_button": "Δημιουργία οργανισμού",
+    "invite_hint": "Συμμετέχετε σε υπάρχουσα ομάδα; Ζητήστε από τον διαχειριστή της να σας στείλει πρόσκληση."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Αυτό το ζήτημα δεν υπάρχει πλέον ή δεν έχετε πρόσβαση σε αυτό",
+    "workflowNotFound": "Αυτό το έργο δεν έχει ροή εργασίας για αλλαγές κατάστασης",
+    "statusInvalid": "Αυτή η κατάσταση δεν ανήκει στη ροή εργασίας του έργου",
+    "notAllowed": "Η ροή εργασίας του έργου δεν επιτρέπει αυτή την αλλαγή κατάστασης",
+    "actorForbidden": "Δεν έχετε δικαίωμα να κάνετε αυτή την αλλαγή κατάστασης",
+    "approvalRequired": "Αυτή η αλλαγή κατάστασης χρειάζεται έγκριση πριν εφαρμοστεί",
+    "policyInvalid": "Αυτή η μετάβαση της ροής εργασίας έχει λάθος ρύθμιση. Ζητήστε από έναν διαχειριστή να τη διορθώσει.",
+    "policyUnsupported": "Αυτή η μετάβαση χρησιμοποιεί κανόνες που δεν μπορούν ακόμη να εφαρμοστούν",
+    "relationshipInvalid": "Ο επιλεγμένος υπεύθυνος ή το sprint δεν ανήκει σε αυτό το έργο",
+    "conflict": "Το ζήτημα άλλαξε στο μεταξύ. Ανανεώστε και δοκιμάστε ξανά."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Ο βοηθός σας για τα έργα",
+    "openButton": "Ρωτήστε τον Orrey",
+    "openFullPage": "Άνοιγμα σε πλήρη σελίδα",
+    "emptyState": "Ζητήστε μια επισκόπηση των έργων σας ή πείτε μου ποιο θέμα να δημιουργήσω ή να αλλάξω.",
+    "placeholder": "Μήνυμα στον Orrey…",
+    "send": "Αποστολή",
+    "thinking": "Σκέφτομαι…",
+    "errorGeneric": "Κάτι πήγε στραβά. Δοκιμάστε ξανά.",
+    "rateLimited": "Στέλνετε μηνύματα πολύ γρήγορα. Περιμένετε λίγο και δοκιμάστε ξανά.",
+    "budgetExhausted": "Ο προϋπολογισμός AI αυτού του χώρου εργασίας εξαντλήθηκε προς το παρόν. Προσθέστε δικό σας κλειδί για να συνεχίσετε.",
+    "newChat": "Νέα συνομιλία",
+    "conversations": "Συνομιλίες",
+    "noConversations": "Δεν υπάρχουν ακόμη συνομιλίες.",
+    "untitledChat": "Συνομιλία χωρίς τίτλο",
+    "suggestionOverview": "Δώσε μου μια επισκόπηση όλων των έργων",
+    "suggestionMine": "Τι μου έχει ανατεθεί;",
+    "suggestionUnassigned": "Ποια θέματα δεν έχουν ανατεθεί;",
+    "freeRemaining": "Δωρεάν μηνύματα που απομένουν: {remaining}/{limit}",
+    "freeResets": "Μηδενίζεται {time}",
+    "freeLimitTitle": "Χρησιμοποιήσατε τα δωρεάν μηνύματά σας",
+    "freeLimitBody": "Προσθέστε δικό σας κλειδί AI για συνομιλίες χωρίς όριο ή περιμένετε να μηδενιστούν τα δωρεάν μηνύματα.",
+    "noKeyTitle": "Ο Orrey δεν έχει συνδεθεί ακόμη με πάροχο AI",
+    "noKeyBody": "Προσθέστε δικό σας κλειδί AI για να ξεκινήσετε.",
+    "addKey": "Προσθήκη κλειδιού",
+    "usingOwnKey": "Χρησιμοποιείται το κλειδί σας {provider}",
+    "usingWorkspaceKey": "Χρησιμοποιείται το κλειδί {provider} του χώρου εργασίας",
+    "providerError": "Δεν ήταν δυνατή η σύνδεση με τον πάροχο AI. Δοκιμάστε ξανά σε λίγο.",
+    "providerAuthError": "Ο πάροχος AI απέρριψε το κλειδί. Ελέγξτε το στο Μοντέλο και κλειδί.",
+    "providerBusy": "Ο πάροχος AI είναι απασχολημένος. Δοκιμάστε ξανά σε λίγο.",
+    "settingsButton": "Μοντέλο και κλειδί",
+    "settingsTitle": "Μοντέλο και κλειδί API",
+    "settingsDescription": "Με δικό σας κλειδί έχετε απεριόριστες συνομιλίες. Αποθηκεύεται κρυπτογραφημένο και δεν εμφανίζεται ποτέ ξανά μετά την αποθήκευση.",
+    "provider": "Πάροχος",
+    "model": "Μοντέλο",
+    "modelHint": "Επιλέξτε μια πρόταση ή πληκτρολογήστε οποιοδήποτε μοντέλο μπορεί να χρησιμοποιήσει το κλειδί σας.",
+    "apiKey": "Κλειδί API",
+    "apiKeyKeepHint": "Αφήστε κενό για να κρατήσετε το αποθηκευμένο κλειδί ({preview}).",
+    "getKey": "Λήψη κλειδιού",
+    "save": "Αποθήκευση",
+    "removeKey": "Αφαίρεση του κλειδιού μου",
+    "saved": "Οι ρυθμίσεις του Orrey αποθηκεύτηκαν",
+    "removed": "Το κλειδί σας αφαιρέθηκε",
+    "saveFailed": "Η αποθήκευση απέτυχε. Δοκιμάστε ξανά.",
+    "keyRequired": "Εισαγάγετε κλειδί API για αυτόν τον πάροχο.",
+    "actionCreate": "Δημιουργία θέματος",
+    "actionUpdate": "Ενημέρωση θέματος",
+    "actionAssign": "Ανάθεση θέματος",
+    "actionTransition": "Αλλαγή κατάστασης",
+    "actionComment": "Προσθήκη σχολίου",
+    "confirm": "Επιβεβαίωση",
+    "cancel": "Ακύρωση",
+    "actionDone": "Ολοκληρώθηκε",
+    "actionDoneKey": "Ολοκληρώθηκε · {key}",
+    "actionCancelled": "Ακυρώθηκε",
+    "actionFailed": "Δεν ήταν δυνατή η εκτέλεση της αλλαγής",
+    "fieldProject": "Έργο",
+    "fieldTitle": "Τίτλος",
+    "fieldPriority": "Προτεραιότητα",
+    "fieldAssignee": "Υπεύθυνος",
+    "fieldStatus": "Κατάσταση",
+    "fieldIssue": "Θέμα",
+    "fieldComment": "Σχόλιο",
+    "fieldDescription": "Περιγραφή",
+    "unassigned": "Χωρίς ανάθεση",
+    "notAllowedForRole": "Μέρος αυτού του αιτήματος δεν επιτρέπεται για τον ρόλο σας.",
+    "priority": {
+      "critical": "Κρίσιμη",
+      "high": "Υψηλή",
+      "medium": "Μέτρια",
+      "low": "Χαμηλή",
+      "none": "Καμία"
+    }
   }
 }

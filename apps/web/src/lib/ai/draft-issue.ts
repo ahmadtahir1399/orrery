@@ -17,6 +17,12 @@
  * user can edit the draft before accepting.
  */
 
+import {
+  chatCompletionsHeaders,
+  fetchChatCompletion,
+  resolveChatModel,
+  type OpenAiCompatibleProvider,
+} from '@/lib/ai/llm-providers';
 import { z } from 'zod';
 import { estimatePromptTokens, runWithBudget, type LlmFeature } from './budget';
 import { traceLlmCall } from './observability/langfuse';
@@ -35,7 +41,7 @@ export const issueDraftSchema = z.object({
 
 export type IssueDraft = z.infer<typeof issueDraftSchema>;
 
-export type DraftProvider = 'native' | 'openai' | 'anthropic';
+export type DraftProvider = 'native' | 'openai' | 'anthropic' | 'gemini';
 
 export interface BudgetContext {
   organizationId: string;
@@ -150,14 +156,16 @@ function buildSystemPrompt(projectName: string, projectKey: string, existingLabe
 
 async function draftIssueOpenAi(request: DraftRequest): Promise<IssueDraft> {
   const apiKey = request.apiKey;
+  const chatProvider: OpenAiCompatibleProvider =
+    request.provider === 'gemini' ? 'gemini' : 'openai';
   if (!apiKey) {
     throw new AiDraftError(
       'missing_credential',
-      'No OpenAI key available. Add one in Settings → AI & Agents → Quick setup, or ask a platform admin to set a default key in Admin → Agent control.'
+      'No AI key available. Add one in Settings → AI & Agents → Quick setup, or ask a platform admin to set a default key in Admin → Agent control.'
     );
   }
 
-  const model = request.model || 'gpt-4o-mini';
+  const model = resolveChatModel(chatProvider, request.model);
   const system = buildSystemPrompt(
     request.projectName,
     request.projectKey,
@@ -165,12 +173,9 @@ async function draftIssueOpenAi(request: DraftRequest): Promise<IssueDraft> {
   );
 
   const callOpenAi = async () => {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetchChatCompletion(chatProvider, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: chatCompletionsHeaders(apiKey),
       body: JSON.stringify({
         model,
         messages: [
@@ -209,7 +214,7 @@ async function draftIssueOpenAi(request: DraftRequest): Promise<IssueDraft> {
       {
         organizationId: request.budgetContext.organizationId,
         userId: request.budgetContext.userId,
-        provider: 'openai',
+        provider: chatProvider,
         model,
         feature: request.budgetContext.feature ?? 'draft',
         prompt: request.prompt,
@@ -325,7 +330,10 @@ export async function draftIssue(request: DraftRequest): Promise<IssueDraft> {
   }
 
   const provider = request.provider;
-  const model = request.model || (provider === 'anthropic' ? 'claude-sonnet-4-6' : 'gpt-4o-mini');
+  const model =
+    provider === 'anthropic'
+      ? request.model || 'claude-sonnet-4-6'
+      : resolveChatModel(provider === 'gemini' ? 'gemini' : 'openai', request.model);
   const startedAt = Date.now();
   const traceInput = {
     prompt: request.prompt,

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import { db, and, eq } from '@tasknebula/db';
-import { integrationConnections } from '@tasknebula/db/src/schema/integration-connections';
+import { db, and, eq } from '@orrery/db';
+import { integrationConnections } from '@orrery/db/src/schema/integration-connections';
 import { hasPermission } from '@/lib/auth/permissions';
+import { getClientCredentials } from '@/lib/integrations/client-credentials';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,12 +52,17 @@ export async function GET(request: NextRequest) {
     )
     .limit(1);
 
+  // Lets the settings card explain a missing Slack app instead of starting
+  // an install that can only fail.
+  const configured = (await getClientCredentials('slack')) !== null;
+
   if (!connection) {
-    return NextResponse.json({ connected: false });
+    return NextResponse.json({ connected: false, configured });
   }
 
   return NextResponse.json({
     connected: true,
+    configured,
     connection: {
       id: connection.id,
       externalAccountId: connection.externalAccountId,

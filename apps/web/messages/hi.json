@@ -44,7 +44,10 @@
     "audit_logs": "ऑडिट लॉग",
     "system": "सिस्टम",
     "updates": "अपडेट",
-    "ai_transparency": "AI पारदर्शिता"
+    "ai_transparency": "AI पारदर्शिता",
+    "all_projects": "सभी प्रोजेक्ट",
+    "initiatives": "पहलें",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "इश्यू बनाएं",
@@ -410,6 +413,9 @@
       "openInNewTab": "नए टैब में खोलें",
       "more": "और क्रियाएं",
       "duplicate": "डुप्लिकेट बनाएं",
+      "duplicateTitle": "{title} (प्रतिलिपि)",
+      "duplicated": "{key} बनाया गया",
+      "duplicateFailed": "इश्यू की प्रतिलिपि बनाने में विफल",
       "archive": "संग्रहित करें",
       "delete": "हटाएं",
       "deleteConfirm": "इस इश्यू को हटाएं? इसे पूर्ववत नहीं किया जा सकता।",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Docker टैग देखें",
     "published": "{date} को प्रकाशित",
     "lastChecked": "अंतिम बार {time} पर जांचा गया",
-    "checksDisabledHint": "अपडेट जांच बंद है। यहां नए रिलीज़ देखने के लिए TASKNEBULA_ENABLE_UPDATE_CHECK=true सेट करें।",
+    "checksDisabledHint": "अपडेट जांच बंद है। यहां नए रिलीज़ देखने के लिए ORRERY_ENABLE_UPDATE_CHECK=true सेट करें।",
     "notCheckedHint": "अभी तक कोई रिलीज़ जानकारी नहीं। नवीनतम प्रकाशित रिलीज़ से तुलना करने के लिए जांच चलाएं।",
     "releaseNotes": "रिलीज़ नोट्स",
     "viewRelease": "GitHub पर रिलीज़ देखें",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "फ़्लैग हटाएं",
     "copyMarkdown": "Markdown के रूप में कॉपी करें",
     "copied": "क्लिपबोर्ड पर कॉपी किया गया",
-    "comingSoon": "जल्द आ रहा है",
-    "flagFailed": "फ़्लैग अपडेट करने में विफल"
+    "comingSoon": "जल्द आ रहा है"
   },
   "issueHeaderExtra": {
     "flagged": "फ़्लैग किया गया",
@@ -713,7 +718,10 @@
         "voiceRoom": "वॉइस रूम"
       },
       "live": "लाइव",
-      "offline": "ऑफ़लाइन"
+      "offline": "ऑफ़लाइन",
+      "callControls": "कॉल नियंत्रण",
+      "openCall": "{room} खोलें",
+      "muteShortcut": "म्यूट या अनम्यूट करने के लिए {shortcut}"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "अभी कोई उल्लेख नहीं",
           "hint": "जब साथी आपको @उल्लेख करते हैं या टिप्पणी करते हैं, तो वे यहाँ दिखाई देते हैं।"
         }
-      }
+      },
+      "mute_sounds": "सूचना ध्वनियाँ म्यूट करें",
+      "unmute_sounds": "सूचना ध्वनियाँ चालू करें"
     },
     "filter": {
       "search_placeholder": "सूचनाएँ खोजें…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "स्नूज़ किया गया",
         "snooze_description": "कल तक स्नूज़ (बैकएंड स्टब)।"
       }
+    },
+    "realtime": {
+      "someone": "कोई",
+      "mentionTitle": "{name} ने आपका उल्लेख किया",
+      "mentionTitleIn": "{name} ने {place} में आपका उल्लेख किया",
+      "mentionFallbackBody": "जवाब देने के लिए बातचीत खोलें।",
+      "open": "खोलें",
+      "callStartedTitle": "{name} ने {place} में कॉल शुरू की",
+      "callStartedBody": "{project} · लाइव बात करने के लिए जुड़ें।",
+      "joinCall": "जुड़ें"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} चयनित",
+      "select_issue": "{key} चुनें",
+      "clear_selection": "चयन हटाएँ",
       "update": "अपडेट करें",
       "change_status": "स्थिति बदलें",
       "change_priority": "प्राथमिकता बदलें",
@@ -1463,7 +1485,9 @@
     "log_work": "कार्य लॉग करें",
     "add_log_work": "+ कार्य लॉग करें",
     "no_work_logged": "अभी तक कोई कार्य लॉग नहीं हुआ।",
-    "anon_user_name": "आप"
+    "anon_user_name": "आप",
+    "status_transition_not_allowed": "इस प्रोजेक्ट का वर्कफ़्लो वर्तमान स्थिति से इस स्थिति में जाने की अनुमति नहीं देता",
+    "status_transition_not_allowed_short": "अनुमति नहीं"
   },
   "kanban": {
     "loadFailed": "इश्यू लोड करने में विफल",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "यहाँ अभी कोई इश्यू नहीं",
       "emptyBody": "<strong>{name}</strong> में काम छोड़ें या एक बनाएँ।",
       "newIssue": "नया इश्यू",
-      "generateWithAi": "AI से जनरेट करें"
+      "generateWithAi": "AI से जनरेट करें",
+      "dropNotAllowed": "वर्कफ़्लो द्वारा अनुमति नहीं"
     },
     "card": {
       "urgentPriority": "अत्यावश्यक प्राथमिकता",
@@ -1550,6 +1575,10 @@
     "org_created_title": "संगठन बनाया गया",
     "org_created_description": "{name} सफलतापूर्वक बनाया गया है।",
     "org_create_error_title": "संगठन बनाने में विफल",
+    "org_create_error_description": "कुछ गलत हो गया। कृपया फिर से कोशिश करें।",
+    "org_slug_taken": "यह URL स्लग पहले से लिया जा चुका है। कोई दूसरा आज़माएँ।",
+    "org_create_limit": "आप अधिकतम संगठनों की सीमा तक पहुँच गए हैं जिनके आप मालिक हो सकते हैं।",
+    "org_create_disabled": "इस सर्वर पर संगठन बनाना बंद है। किसी एडमिन से आमंत्रण माँगें।",
     "org_switch_aria": "संगठन स्विच करें",
     "org_select": "संगठन चुनें",
     "org_none": "कोई संगठन नहीं",
@@ -1800,6 +1829,11 @@
       "coming_soon": "जल्द आ रहा है",
       "connect": "कनेक्ट करें",
       "connect_jira": "Jira कनेक्ट करें",
+      "connect_slack": "Slack कनेक्ट करें",
+      "slack_workspace": "वर्कस्पेस: {label}",
+      "slack_disconnect_confirm": "इस वर्कस्पेस से Slack डिस्कनेक्ट करें?",
+      "slack_not_configured": "इस सर्वर पर सेट अप नहीं है। प्लेटफ़ॉर्म एडमिन Admin → Integrations में Slack क्रेडेंशियल जोड़ सकते हैं।",
+      "jira_not_configured": "इस सर्वर पर सेट अप नहीं है। प्लेटफ़ॉर्म एडमिन Admin → Integrations में Jira क्रेडेंशियल जोड़ सकते हैं।",
       "connect_github": "GitHub कनेक्ट करें",
       "connect_sentry": "Sentry कनेक्ट करें",
       "disconnect": "डिस्कनेक्ट करें",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "वेबहुक सेटिंग्स सफलतापूर्वक सहेजी गईं।",
       "created_toast_desc": "वेबहुक सफलतापूर्वक बनाया गया।",
       "save_failed_title": "सहेजना विफल",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "इन घंटों के दौरान, हम ईमेल नहीं भेजेंगे। 22:00–08:00 जैसी रातभर की रेंज का समर्थन करता है।",
       "working": "काम कर रहा है…",
       "save_changes": "परिवर्तन सहेजें",
-      "skeleton_loading": "सूचना सेटिंग्स लोड हो रही हैं..."
+      "skeleton_loading": "सूचना सेटिंग्स लोड हो रही हैं...",
+      "alerts_heading": "ध्वनि और डेस्कटॉप अलर्ट",
+      "alerts_desc": "ये सेटिंग्स केवल इस ब्राउज़र पर लागू होती हैं और तुरंत सहेजी जाती हैं।",
+      "alerts_sound_title": "सूचना ध्वनियाँ",
+      "alerts_sound_desc": "जब कोई आपका उल्लेख करे तो ध्वनि बजाएँ।",
+      "alerts_test_sound": "ध्वनि जाँचें",
+      "alerts_chat_title": "चैट संदेश ध्वनियाँ",
+      "alerts_chat_desc": "खुली प्रोजेक्ट चैट में नए संदेशों के लिए हल्की ध्वनि बजाएँ।",
+      "alerts_volume_title": "वॉल्यूम",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "डेस्कटॉप सूचनाएँ",
+      "alerts_desktop_desc": "Orrery के बैकग्राउंड में होने पर सिस्टम सूचनाएँ दिखाएँ।",
+      "alerts_desktop_denied": "इस साइट के लिए सूचनाएँ अवरुद्ध हैं। ब्राउज़र की साइट सेटिंग्स में इन्हें अनुमति दें, फिर से प्रयास करें।",
+      "alerts_desktop_unsupported": "यह ब्राउज़र डेस्कटॉप सूचनाओं का समर्थन नहीं करता।",
+      "alerts_desktop_test_title": "डेस्कटॉप सूचनाएँ चालू हैं",
+      "alerts_desktop_test_body": "Orrery के बैकग्राउंड में होने पर आपके उल्लेख यहाँ दिखेंगे।",
+      "alerts_call_title": "आने वाली कॉल के अलर्ट",
+      "alerts_call_desc": "जब कोई साथी आपके पहुँच वाले कमरे में कॉल शुरू करे तो रिंग करें और जुड़ने का विकल्प दिखाएँ।",
+      "alerts_call_sounds_title": "कॉल में जुड़ने और छोड़ने की ध्वनियाँ",
+      "alerts_call_sounds_desc": "जब कोई आपकी कॉल में जुड़े या उसे छोड़े तो हल्की ध्वनि बजाएँ।",
+      "alerts_test_call_sound": "कॉल ध्वनि जाँचें"
     },
     "appearance": {
       "load_failed": "उपस्थिति सेटिंग्स लोड करने में विफल",
@@ -2110,10 +2164,6 @@
       "mode_dark": "डार्क",
       "mode_system": "सिस्टम",
       "palette_kicker": "पैलेट",
-      "color_theme_heading": "रंग थीम",
-      "color_theme_desc": "इंटरैक्टिव और ब्रांड एक्सेंट के लिए उपयोग किया गया प्राथमिक रंग।",
-      "accent_label": "एक्सेंट",
-      "color_theme_sr": "रंग थीम चयन",
       "appearance_kicker": "उपस्थिति",
       "visual_style_heading": "विज़ुअल शैली",
       "visual_style_desc": "वर्कस्पेस में समग्र सतह व्यवहार।",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "पिछले संस्करणों का कॉम्पैक्ट ज्यामितीय फ़ॉन्ट।",
       "font_sample": "Aa",
-      "theme_default": "नीला",
-      "theme_ocean": "टील",
-      "theme_forest": "हरा",
-      "theme_sunset": "नारंगी",
-      "theme_purple": "बैंगनी",
-      "theme_rose": "गुलाबी",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "थीम अनुकूलन",
+      "themes_desc": "लाइट मोड के लिए एक थीम और डार्क मोड के लिए एक थीम चुनें। आपका कलर मोड तय करता है कि स्क्रीन पर कौन-सी दिखेगी।",
+      "light_themes_heading": "लाइट थीम",
+      "dark_themes_heading": "डार्क थीम",
+      "themes_on_screen": "स्क्रीन पर",
+      "switch_to_light": "लाइट मोड पर जाएँ",
+      "switch_to_dark": "डार्क मोड पर जाएँ",
+      "style_modern_desc": "हल्की गहराई वाली अपारदर्शी, परतदार सतहें।",
+      "style_glass_desc": "परिवेशी रोशनी पर पारभासी, धुंधली सतहें।",
+      "style_minimal_desc": "कसे हुए कोनों वाली सपाट सतहें।",
+      "animations_desc": "इंटरफ़ेस की गति और सहज थीम बदलाव।",
+      "gradients_desc": "वर्कस्पेस के पीछे हल्का परिवेशी रंग।",
+      "theme_name_orrery_light": "Orrery लाइट",
+      "theme_name_porcelain": "पोर्सिलेन",
+      "theme_name_linen": "लिनन",
+      "theme_name_sage": "सेज",
+      "theme_name_lavender": "लैवेंडर",
+      "theme_name_blush": "गुलाबी आभा",
+      "theme_name_glacier": "ग्लेशियर",
+      "theme_name_dune": "टीला",
+      "theme_name_slate": "स्लेट",
+      "theme_name_plum": "आलूबुखारा",
+      "theme_name_orrery_dark": "Orrery डार्क",
+      "theme_name_midnight": "मध्यरात्रि",
+      "theme_name_obsidian": "ऑब्सीडियन",
+      "theme_name_carbon": "कार्बन",
+      "theme_name_ember": "अंगार",
+      "theme_name_fjord": "फ़्योर्ड",
+      "theme_name_evergreen": "सदाबहार",
+      "theme_name_nebula": "नीहारिका",
+      "theme_name_merlot": "मेरलो",
+      "theme_name_abyss": "अतल"
     },
     "orgComms": {
       "toggle_enabled_label": "मॉड्यूल सक्षम करें",
@@ -2218,6 +2294,8 @@
       "intro": "एक प्रोवाइडर चुनें, हम एक उपयुक्त मॉडल स्वतः भर देंगे। अपनी API कुंजी पेस्ट करें (या प्लेटफ़ॉर्म डिफ़ॉल्ट का उपयोग करने के लिए खाली छोड़ें)। एक क्लिक — हो गया। आप नीचे फ़ाइन-ट्यून कर सकते हैं।",
       "provider_label": "प्रोवाइडर",
       "provider_native": "Orrery नेटिव (कोई LLM नहीं)",
+      "provider_gemini": "Google Gemini (मुफ़्त)",
+      "gemini_catalog": "Gemini मॉडल",
       "model_label": "मॉडल",
       "manage_profiles": "सहेजे गए प्रोफ़ाइल प्रबंधित करें",
       "select_model": "एक मॉडल चुनें",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "प्रोवाइडर",
       "provider_native": "Orrery नेटिव",
+      "provider_gemini": "Google Gemini (मुफ़्त)",
       "provider_custom": "कस्टम एडाप्टर",
       "quick_picks": "वर्तमान मॉडल त्वरित चयन",
       "custom_model_id": "कस्टम मॉडल ID",
@@ -2726,6 +2805,10 @@
         "selectPage": "शुरुआत करने के लिए साइडबार से एक पृष्ठ चुनें।",
         "noPages": "इस स्पेस में अभी कोई पृष्ठ नहीं।",
         "readOnly": "रीड-ओनली स्पेस"
+      },
+      "accessDenied": {
+        "title": "आपके पास इस वर्कस्पेस के दस्तावेज़ों की पहुँच नहीं है",
+        "description": "वर्कस्पेस एडमिन से आपको जोड़ने के लिए कहें, या ऐसे वर्कस्पेस पर जाएँ जिसके आप सदस्य हैं।"
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "अभी तक कोई टेम्पलेट नहीं",
+    "no_templates_yet_hint": "वर्क आइटम, प्रोजेक्ट और पेज दोबारा इस्तेमाल करने के लिए एक टेम्पलेट बनाएँ।",
+    "no_templates_yet_hint_member": "टेम्पलेट जोड़ने के लिए वर्कस्पेस एडमिन से कहें।"
   },
   "projectConfig": {
     "loading": "लोड हो रहा है…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "{date} को अपडेट किया गया",
       "hint": {
         "openai": "तब उपयोग किया जाता है जब किसी वर्कस्पेस ने अपनी स्वयं की OpenAI कुंजी दर्ज नहीं की हो। sk-… से शुरू होती है",
-        "anthropic": "तब उपयोग किया जाता है जब किसी वर्कस्पेस ने अपनी स्वयं की Anthropic कुंजी दर्ज नहीं की हो। sk-ant-… से शुरू होती है"
+        "anthropic": "तब उपयोग किया जाता है जब किसी वर्कस्पेस ने अपनी स्वयं की Anthropic कुंजी दर्ज नहीं की हो। sk-ant-… से शुरू होती है",
+        "gemini": "Google AI Studio की मुफ़्त कुंजी, जिसका उपयोग हर वह वर्कस्पेस करता है जिसकी अपनी कुंजी नहीं है। AIza… से शुरू होती है"
       },
       "saveFailedDescription": "क्रेडेंशियल सहेजा नहीं जा सका। कृपया पुनः प्रयास करें।",
       "removeFailedDescription": "क्रेडेंशियल हटाया नहीं जा सका। कृपया पुनः प्रयास करें।",
@@ -3930,7 +4017,7 @@
         "testSent": "परीक्षण ईमेल भेजा गया",
         "testSentDescription": "{source} कॉन्फ़िग के माध्यम से {recipient} को वितरित।",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "होस्ट",
         "port": "पोर्ट",
         "username": "उपयोगकर्ता नाम",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3 सीक्रेट कुंजी",
         "s3SecretKeyStored": "S3 सीक्रेट कुंजी (संग्रहित: {preview})",
         "s3SecretPlaceholder": "S3 सीक्रेट",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "कस्टम S3 एंडपॉइंट",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "अनाम",
     "initiative_detail_blockers_label": "ब्लॉकर:",
     "initiative_detail_next_label": "अगला:",
-    "initiative_detail_error_load": "इनिशिएटिव लोड नहीं हो सका."
+    "initiative_detail_error_load": "इनिशिएटिव लोड नहीं हो सका.",
+    "initiative_form_edit_title": "पहल संपादित करें",
+    "initiative_form_dialog_description": "संबंधित प्रोजेक्ट को एक कार्यधारा में समूहित करें। हर लिंक किए गए प्रोजेक्ट से प्रगति जोड़ी जाती है।",
+    "initiative_form_target_date": "लक्ष्य तिथि",
+    "initiative_form_parent": "मूल पहल",
+    "initiative_form_parent_none": "कोई नहीं (शीर्ष स्तर)",
+    "initiative_form_parent_hint": "इस पहल को किसी दूसरी पहल के अंदर रखें, अधिकतम 5 स्तर तक।",
+    "initiative_form_projects": "प्रोजेक्ट",
+    "initiative_form_projects_hint": "प्रगति इन प्रोजेक्ट के इश्यू से गिनी जाती है।",
+    "initiative_form_projects_empty": "इस वर्कस्पेस में अभी कोई प्रोजेक्ट नहीं है।",
+    "initiative_form_projects_create": "प्रोजेक्ट बनाएं",
+    "initiative_form_save": "बदलाव सहेजें",
+    "initiative_form_saving": "सहेजा जा रहा है...",
+    "initiative_form_saved_title": "पहल अपडेट हुई",
+    "initiative_form_saved_description": "आपके बदलाव सहेज लिए गए हैं।",
+    "initiative_form_error_depth": "पहलों को अधिकतम 5 स्तर तक ही नेस्ट किया जा सकता है।",
+    "initiative_form_error_name_taken": "इस वर्कस्पेस में इस नाम की पहल पहले से मौजूद है।",
+    "initiative_form_error_cycle": "किसी पहल को उसकी अपनी उप-पहल के नीचे नहीं ले जाया जा सकता।",
+    "initiative_detail_edit": "संपादित करें",
+    "initiative_detail_delete": "पहल हटाएं",
+    "initiative_detail_delete_title": "यह पहल हटाएं?",
+    "initiative_detail_delete_description": "“{name}” और उसके स्थिति अपडेट स्थायी रूप से हटा दिए जाएंगे। लिंक किए गए प्रोजेक्ट पर कोई असर नहीं होगा।",
+    "initiative_detail_delete_has_children": "पहले इसकी उप-पहलों को हटाएं या कहीं और ले जाएं।",
+    "initiative_detail_deleted_title": "पहल हटा दी गई",
+    "initiative_detail_target": "लक्ष्य: {date}",
+    "initiative_detail_no_target": "कोई लक्ष्य तिथि नहीं",
+    "initiative_detail_parent": "इसका हिस्सा",
+    "initiative_detail_manage_projects": "प्रबंधित करें",
+    "initiative_detail_link_projects": "प्रोजेक्ट लिंक करें",
+    "initiative_detail_add_sub_initiative": "उप-पहल जोड़ें",
+    "initiative_detail_no_sub_initiatives": "अभी तक कोई उप-पहल नहीं।"
   },
   "pagesProjectTabs": {
     "modules": {
@@ -4685,7 +4802,6 @@
     "issueLabel": "{count, plural, one {इश्यू} other {इश्यू}}",
     "sprintLabel": "{count, plural, one {स्प्रिंट} other {स्प्रिंट}}",
     "dialogDescription": "प्रोजेक्ट वर्तमान संगठन इनहेरिट करते हैं और वैकल्पिक रूप से एक टीमस्पेस में रह सकते हैं।",
-    "closeDialog": "डायलॉग बंद करें",
     "projectName": "प्रोजेक्ट नाम",
     "projectNamePlaceholder": "मेरा शानदार प्रोजेक्ट",
     "projectKey": "प्रोजेक्ट कुंजी",
@@ -5062,6 +5178,10 @@
       "body": "हमने आपको एक सत्यापन लिंक भेजा है। अपना ईमेल पता पुष्टि करने और जारी रखने के लिए इस पर क्लिक करें। लिंक 24 घंटों में समाप्त हो जाता है।",
       "didntGet": "ईमेल नहीं मिला? अपना स्पैम फ़ोल्डर जांचें या पुनः भेजें।",
       "backToSignIn": "साइन इन पर वापस जाएं"
+    },
+    "signOut": {
+      "title": "आपको साइन आउट किया जा रहा है",
+      "description": "कुछ ही पल में आपको साइन-इन पेज पर ले जाया जाएगा।"
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Sign in",
           "createWorkspace": "Create workspace"
         },
-        "copyright": "© {year} Orrery. सर्वाधिकार सुरक्षित।",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear, and Plane are trademarks of their respective owners."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Atlassian ईमेल + API टोकन से कनेक्ट करें। स्प्रिंट और अटैचमेंट अभी समर्थित नहीं हैं।"
+          "description": "आपकी कनेक्ट की गई Jira साइट, या Atlassian ईमेल + API टोकन का उपयोग करता है। इश्यू प्रकार, टिप्पणियाँ, स्प्रिंट और अटैचमेंट आयात करता है।"
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "एक प्रोजेक्ट चुनें",
       "noProjectsAvailable": "आयात चलाने से पहले एक प्रोजेक्ट बनाएं.",
       "noPreviewRows": "इस स्रोत में कोई महत्वपूर्ण रिकॉर्ड नहीं मिला.",
-      "networkError": "नेटवर्क त्रुटि। कृपया पुन: प्रयास करें।"
+      "networkError": "नेटवर्क त्रुटि। कृपया पुन: प्रयास करें।",
+      "jiraUseConnection": "कनेक्ट की गई Jira साइट का उपयोग करें ({site})",
+      "jiraUseConnectionHint": "सेटिंग्स → इंटीग्रेशन में कनेक्ट किए गए Jira खाते से इम्पोर्ट करता है। API टोकन की ज़रूरत नहीं।",
+      "errors": {
+        "invalid_request": "आयात अनुरोध अधूरा था। पेज फिर से लोड करें और दोबारा प्रयास करें।",
+        "forbidden": "आपको इस वर्कस्पेस या प्रोजेक्ट में आयात करने की अनुमति नहीं है।",
+        "project_not_found": "लक्ष्य प्रोजेक्ट अब मौजूद नहीं है।",
+        "unknown_source": "यह आयात स्रोत समर्थित नहीं है।",
+        "jira_not_connected": "Jira कनेक्ट नहीं है। इंटीग्रेशन सेटिंग्स में इसे कनेक्ट करें, या API टोकन का उपयोग करें।",
+        "jira_connection_invalid": "Jira कनेक्शन अधूरा है। इंटीग्रेशन सेटिंग्स में Jira को फिर से कनेक्ट करें।",
+        "jira_session_expired": "Jira सत्र समाप्त हो गया। इंटीग्रेशन सेटिंग्स में Jira को फिर से कनेक्ट करें।",
+        "jira_settings_permission": "केवल वर्कस्पेस एडमिन ही कनेक्ट की गई Jira साइट से आयात कर सकते हैं।",
+        "jira_credentials_missing": "Atlassian साइट, ईमेल और API टोकन दर्ज करें।",
+        "jira_auth_failed": "Jira ने क्रेडेंशियल अस्वीकार कर दिए। ईमेल और API टोकन जाँचें, या Jira को फिर से कनेक्ट करें।",
+        "jira_forbidden": "Jira खाता इन प्रोजेक्ट को नहीं देख सकता।",
+        "jira_site_not_found": "वह Jira साइट नहीं मिली। साइट का पता जाँचें।",
+        "jira_query_invalid": "Jira ने खोज अस्वीकार कर दी। JQL क्वेरी जाँचें।",
+        "jira_rate_limited": "Jira अनुरोध सीमित कर रहा है। कुछ मिनट बाद फिर प्रयास करें।",
+        "jira_unavailable": "Jira अभी उपलब्ध नहीं है। बाद में फिर प्रयास करें।",
+        "jira_too_many_issues": "20,000 से अधिक इश्यू मेल खाते हैं। JQL क्वेरी को सीमित करें।",
+        "source_request_failed": "स्रोत ने अनुरोध अस्वीकार कर दिया। क्रेडेंशियल जाँचें और फिर प्रयास करें।"
+      }
     },
     "members": {
       "kicker": "एक्सेस",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "{count} घंटे पहले संपादित",
     "editedDaysAgo": "{count} दिन पहले संपादित",
     "keyboardShortcuts": "कीबोर्ड शॉर्टकट",
-    "keyboardShortcutsDescription": "इन शॉर्टकट के साथ taskNebula में तेज़ी से आगे बढ़ें।"
+    "keyboardShortcutsDescription": "इन शॉर्टकट के साथ Orrery में तेज़ी से आगे बढ़ें।"
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "भेजा जा रहा है…",
         "edited": "संपादित",
         "delete": "हटाएं",
-        "messageDeleted": "संदेश हटाया गया"
+        "messageDeleted": "संदेश हटाया गया",
+        "edit": "संपादित करें",
+        "editLabel": "संदेश संपादित करें",
+        "editHint": "सहेजने के लिए Enter · रद्द करने के लिए Esc",
+        "save": "सहेजें",
+        "editFailed": "संदेश संपादित नहीं हो सका",
+        "actions": "संदेश क्रियाएँ",
+        "react": "{emoji} से प्रतिक्रिया दें"
       },
       "moderation": {
         "deletedCleared": "हटाए गए संदेश साफ़ किए गए",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "भेजने के लिए Enter · नई पंक्ति के लिए Shift+Enter · उल्लेख के लिए @",
+      "newMessages": "{count, plural, one {# नया संदेश} other {# नए संदेश}}",
+      "typing": {
+        "someone": "कोई",
+        "one": "{name} टाइप कर रहे हैं…",
+        "two": "{first} और {second} टाइप कर रहे हैं…",
+        "many": "कई लोग टाइप कर रहे हैं…"
+      },
+      "mentions": {
+        "listLabel": "किसी साथी का उल्लेख करें",
+        "noMatches": "कोई मिलता-जुलता साथी नहीं"
+      },
+      "day": {
+        "today": "आज",
+        "yesterday": "कल"
+      },
+      "notify": {
+        "newMessageIn": "{place} में नया संदेश",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {एक अटैचमेंट भेजा} other {# अटैचमेंट भेजे}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "इश्यू अपडेट नहीं हो सका"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "अपना संगठन बनाएँ",
+    "description": "संगठन में आपके प्रोजेक्ट, इश्यू और टीम रहते हैं। शुरू करने के लिए एक बनाएँ। आप इसके मालिक होंगे और अपनी टीम को आमंत्रित कर सकेंगे।",
+    "create_button": "संगठन बनाएँ",
+    "invite_hint": "किसी मौजूदा टीम से जुड़ रहे हैं? उसके एडमिन से आमंत्रण भेजने को कहें।"
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "यह इश्यू अब मौजूद नहीं है या आपके पास इसकी पहुँच नहीं है",
+    "workflowNotFound": "इस प्रोजेक्ट में स्थिति बदलने के लिए कोई वर्कफ़्लो नहीं है",
+    "statusInvalid": "यह स्थिति इस प्रोजेक्ट के वर्कफ़्लो का हिस्सा नहीं है",
+    "notAllowed": "प्रोजेक्ट का वर्कफ़्लो इस स्थिति परिवर्तन की अनुमति नहीं देता",
+    "actorForbidden": "आपको यह स्थिति परिवर्तन करने की अनुमति नहीं है",
+    "approvalRequired": "इस स्थिति परिवर्तन को लागू करने से पहले स्वीकृति चाहिए",
+    "policyInvalid": "यह वर्कफ़्लो ट्रांज़िशन गलत कॉन्फ़िगर है। किसी एडमिन से इसे ठीक करने को कहें।",
+    "policyUnsupported": "यह ट्रांज़िशन ऐसे नियमों का उपयोग करता है जिन्हें अभी लागू नहीं किया जा सकता",
+    "relationshipInvalid": "चुना गया असाइनी या स्प्रिंट इस प्रोजेक्ट का हिस्सा नहीं है",
+    "conflict": "इस बीच इश्यू बदल गया। रीफ़्रेश करके फिर से कोशिश करें।"
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "आपका प्रोजेक्ट सहायक",
+    "openButton": "Orrey से पूछें",
+    "openFullPage": "पूरे पेज में खोलें",
+    "emptyState": "अपने प्रोजेक्ट्स का सार माँगें, या बताएँ कि कौन-सा इश्यू बनाना या बदलना है।",
+    "placeholder": "Orrey को संदेश लिखें…",
+    "send": "भेजें",
+    "thinking": "सोच रहा है…",
+    "errorGeneric": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
+    "rateLimited": "आप बहुत जल्दी-जल्दी संदेश भेज रहे हैं। थोड़ा रुककर फिर कोशिश करें।",
+    "budgetExhausted": "इस वर्कस्पेस का AI बजट फ़िलहाल खत्म हो गया है। चैट जारी रखने के लिए अपनी कुंजी जोड़ें।",
+    "newChat": "नई चैट",
+    "conversations": "चैट",
+    "noConversations": "अभी कोई चैट नहीं है।",
+    "untitledChat": "बिना शीर्षक की चैट",
+    "suggestionOverview": "सभी प्रोजेक्ट्स का सार दो",
+    "suggestionMine": "मुझे क्या असाइन है?",
+    "suggestionUnassigned": "कौन-से इश्यू असाइन नहीं हैं?",
+    "freeRemaining": "बचे हुए मुफ़्त संदेश: {remaining}/{limit}",
+    "freeResets": "रीसेट {time}",
+    "freeLimitTitle": "आपने अपने मुफ़्त संदेश इस्तेमाल कर लिए हैं",
+    "freeLimitBody": "बिना सीमा चैट करने के लिए अपनी AI कुंजी जोड़ें, या मुफ़्त संदेश रीसेट होने तक प्रतीक्षा करें।",
+    "noKeyTitle": "Orrey अभी किसी AI प्रदाता से जुड़ा नहीं है",
+    "noKeyBody": "चैट शुरू करने के लिए अपनी AI कुंजी जोड़ें।",
+    "addKey": "अपनी कुंजी जोड़ें",
+    "usingOwnKey": "आपकी {provider} कुंजी इस्तेमाल हो रही है",
+    "usingWorkspaceKey": "वर्कस्पेस की {provider} कुंजी इस्तेमाल हो रही है",
+    "providerError": "AI प्रदाता तक नहीं पहुँच सके। थोड़ी देर में फिर कोशिश करें।",
+    "providerAuthError": "AI प्रदाता ने कुंजी अस्वीकार कर दी। मॉडल और कुंजी में इसे जाँचें।",
+    "providerBusy": "AI प्रदाता अभी व्यस्त है। थोड़ी देर में फिर कोशिश करें।",
+    "settingsButton": "मॉडल और कुंजी",
+    "settingsTitle": "मॉडल और API कुंजी",
+    "settingsDescription": "असीमित चैट के लिए अपनी कुंजी इस्तेमाल करें। यह एन्क्रिप्ट करके रखी जाती है और सेव करने के बाद फिर कभी नहीं दिखाई जाती।",
+    "provider": "प्रदाता",
+    "model": "मॉडल",
+    "modelHint": "कोई सुझाव चुनें या कोई भी मॉडल लिखें जिसे आपकी कुंजी इस्तेमाल कर सकती है।",
+    "apiKey": "API कुंजी",
+    "apiKeyKeepHint": "अपनी सेव की हुई कुंजी ({preview}) रखने के लिए खाली छोड़ दें।",
+    "getKey": "कुंजी पाएँ",
+    "save": "सेव करें",
+    "removeKey": "मेरी कुंजी हटाएँ",
+    "saved": "Orrey सेटिंग्स सेव हो गईं",
+    "removed": "आपकी कुंजी हटा दी गई",
+    "saveFailed": "सेव नहीं हो सका। कृपया फिर से कोशिश करें।",
+    "keyRequired": "इस प्रदाता के लिए API कुंजी डालें।",
+    "actionCreate": "इश्यू बनाएँ",
+    "actionUpdate": "इश्यू अपडेट करें",
+    "actionAssign": "इश्यू असाइन करें",
+    "actionTransition": "स्थिति बदलें",
+    "actionComment": "टिप्पणी जोड़ें",
+    "confirm": "पुष्टि करें",
+    "cancel": "रद्द करें",
+    "actionDone": "हो गया",
+    "actionDoneKey": "हो गया · {key}",
+    "actionCancelled": "रद्द किया गया",
+    "actionFailed": "यह बदलाव पूरा नहीं हो सका",
+    "fieldProject": "प्रोजेक्ट",
+    "fieldTitle": "शीर्षक",
+    "fieldPriority": "प्राथमिकता",
+    "fieldAssignee": "असाइनी",
+    "fieldStatus": "स्थिति",
+    "fieldIssue": "इश्यू",
+    "fieldComment": "टिप्पणी",
+    "fieldDescription": "विवरण",
+    "unassigned": "असाइन नहीं",
+    "notAllowedForRole": "इस अनुरोध का कुछ हिस्सा आपकी भूमिका के लिए अनुमत नहीं है।",
+    "priority": {
+      "critical": "गंभीर",
+      "high": "उच्च",
+      "medium": "मध्यम",
+      "low": "निम्न",
+      "none": "कोई नहीं"
+    }
   }
 }

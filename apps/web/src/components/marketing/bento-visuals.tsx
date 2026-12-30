@@ -269,8 +269,8 @@ export function FieldsVisual() {
 }
 
 const PRESENCE = [
-  { initials: 'ML', tone: 'bg-[#3ecf8e] text-[#171717]' },
-  { initials: 'TF', tone: 'bg-[#2162ca] text-white' },
+  { initials: 'ML', tone: 'bg-[var(--landing-accent-fill)] text-[var(--landing-accent-ink)]' },
+  { initials: 'TF', tone: 'bg-[var(--lpa-blue)] text-[hsl(var(--info-foreground))]' },
   { initials: 'AT', tone: 'bg-[var(--landing-text-dark)] text-[var(--landing-bg)]' },
 ];
 

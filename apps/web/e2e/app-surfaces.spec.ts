@@ -217,7 +217,7 @@ async function auditSurface({
     reducedMotion: 'reduce',
   });
   await surfacePage.addInitScript((theme) => {
-    window.localStorage.setItem('tasknebula-color-mode', theme);
+    window.localStorage.setItem('orrery-color-mode', theme);
     document.documentElement?.classList.toggle('dark', theme === 'dark');
   }, view.colorScheme);
 
@@ -331,7 +331,7 @@ async function auditSurface({
 async function setTestLocale(page: Page, locale: SurfaceView['locale']) {
   await page.context().addCookies([
     {
-      name: 'tasknebula-locale',
+      name: 'orrery-locale',
       value: locale,
       url: APP_ORIGIN,
     },

@@ -35,6 +35,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { NotificationAlertSettings } from '@/components/notifications/notification-alert-settings';
 
 type Preferences = {
   userId?: string;
@@ -465,6 +466,9 @@ export function NotificationPreferences() {
           />
         </div>
       </section>
+
+      {/* Per-device sound + desktop alerts */}
+      <NotificationAlertSettings />
 
       {/* Per-event delivery matrix */}
       <section aria-labelledby="events-heading" className="">

@@ -33,6 +33,8 @@ describe('jiraImporter', () => {
   it('uses enhanced JQL search and follows nextPageToken pagination', async () => {
     const fetchMock = global.fetch as jest.MockedFunction<typeof fetch>;
     fetchMock
+      // The adapter first looks up the site's sprint field.
+      .mockResolvedValueOnce(jsonResponse([]))
       .mockResolvedValueOnce(
         jsonResponse({
           isLast: false,
@@ -67,8 +69,12 @@ describe('jiraImporter', () => {
     });
 
     expect(records.map((record) => record.key)).toEqual(['ENG-1', 'ENG-2']);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    const [firstUrl, firstInit] = fetchMock.mock.calls[0];
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+      'https://acme.atlassian.net/rest/api/3/field'
+    );
+    const searchCalls = fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/search/jql'));
+    expect(searchCalls).toHaveLength(2);
+    const [firstUrl, firstInit] = searchCalls[0]!;
     expect(String(firstUrl)).toBe('https://acme.atlassian.net/rest/api/3/search/jql');
     expect(firstInit?.method).toBe('POST');
     expect(JSON.parse(String(firstInit?.body))).toMatchObject({
@@ -77,7 +83,7 @@ describe('jiraImporter', () => {
       maxResults: 50,
     });
 
-    const [, secondInit] = fetchMock.mock.calls[1];
+    const [, secondInit] = searchCalls[1]!;
     expect(JSON.parse(String(secondInit?.body))).toMatchObject({
       nextPageToken: 'next-token',
     });

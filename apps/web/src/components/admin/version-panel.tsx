@@ -346,9 +346,9 @@ function manualUpdateCommands(info: VersionInfo) {
     ? `${repository}@${info.image.latestDigest}`
     : `${repository}:${tag}`;
   return [
-    `BACKUP_DIR=/var/backups/tasknebula ./scripts/tasknebula-backup.sh`,
-    `TASKNEBULA_IMAGE=${imageRef} docker compose pull web`,
-    `TASKNEBULA_IMAGE=${imageRef} docker compose up -d web`,
+    `BACKUP_DIR=/var/backups/orrery ./scripts/orrery-backup.sh`,
+    `ORRERY_IMAGE=${imageRef} docker compose pull web`,
+    `ORRERY_IMAGE=${imageRef} docker compose up -d web`,
     'docker compose ps web',
   ].join('\n');
 }
@@ -489,7 +489,7 @@ function SelfUpdateCard({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             {selfUpdate?.available ? (
-              <ShieldCheck className="h-4 w-4 text-emerald-500" />
+              <ShieldCheck className="text-success h-4 w-4" />
             ) : (
               <AlertTriangle className="text-muted-foreground h-4 w-4" />
             )}
@@ -607,9 +607,7 @@ function BackupPreflight({ preflight }: { preflight: SelfUpdateBackupPreflight }
           return (
             <div key={item.key} className="flex min-w-0 items-center gap-2">
               <Icon
-                className={
-                  item.ok ? 'h-3.5 w-3.5 text-emerald-500' : 'text-accent-amber h-3.5 w-3.5'
-                }
+                className={item.ok ? 'text-success h-3.5 w-3.5' : 'text-accent-amber h-3.5 w-3.5'}
               />
               <span className="truncate">{item.label}</span>
             </div>

@@ -34,13 +34,21 @@ export type AgentExecutionMode = (typeof AGENT_EXECUTION_MODES)[number];
 export const AI_OVERSIGHT_MODES = ['auto', 'review_required'] as const;
 export type AiOversightMode = (typeof AI_OVERSIGHT_MODES)[number];
 
-export const AGENT_PROVIDERS = ['native', 'openai', 'anthropic', 'azure', 'custom'] as const;
+export const AGENT_PROVIDERS = [
+  'native',
+  'openai',
+  'anthropic',
+  'gemini',
+  'azure',
+  'custom',
+] as const;
 export type AgentProvider = (typeof AGENT_PROVIDERS)[number];
 
 export const AGENT_PROVIDER_DEFAULT_MODELS: Record<AgentProvider, string> = {
-  native: 'tasknebula-planner-v1',
+  native: 'orrery-planner-v1',
   openai: 'gpt-4o-mini',
   anthropic: 'claude-sonnet-4-6',
+  gemini: 'gemini-flash-lite-latest',
   azure: 'gpt-4o',
   custom: '',
 };
@@ -98,23 +106,19 @@ export type EffectiveProjectAgentSettings = ProjectAgentSettings & {
   dailyRunLimit: number;
 };
 
+type PlatformProviderCredentialEnvelope = {
+  iv: string;
+  authTag: string;
+  ciphertext: string;
+  preview: string;
+  updatedAt: string;
+  updatedBy: string;
+};
+
 export type PlatformProviderCredentialStore = {
-  openai?: {
-    iv: string;
-    authTag: string;
-    ciphertext: string;
-    preview: string;
-    updatedAt: string;
-    updatedBy: string;
-  };
-  anthropic?: {
-    iv: string;
-    authTag: string;
-    ciphertext: string;
-    preview: string;
-    updatedAt: string;
-    updatedBy: string;
-  };
+  openai?: PlatformProviderCredentialEnvelope;
+  anthropic?: PlatformProviderCredentialEnvelope;
+  gemini?: PlatformProviderCredentialEnvelope;
 };
 
 export type SystemAgentControlSettings = {
@@ -272,13 +276,21 @@ function normalizeCapabilities(input: unknown, fallback: AgentCapabilityMap): Ag
 
 export function normalizeWorkspaceAgentSettings(input: unknown): WorkspaceAgentSettings {
   const source = isObject(input) ? input : {};
+  const provider = (
+    AGENT_PROVIDERS.includes(source.provider as AgentProvider)
+      ? source.provider
+      : DEFAULT_WORKSPACE_AGENT_SETTINGS.provider
+  ) as AgentProvider;
 
   return {
     // LLM Provider (shared)
-    provider: (AGENT_PROVIDERS.includes(source.provider as AgentProvider)
-      ? source.provider
-      : DEFAULT_WORKSPACE_AGENT_SETTINGS.provider) as AgentProvider,
-    model: asString(source.model, DEFAULT_WORKSPACE_AGENT_SETTINGS.model),
+    provider,
+    // The native planner has exactly one model, so a stored id from an older
+    // release is replaced by the current one.
+    model:
+      provider === 'native'
+        ? AGENT_PROVIDER_DEFAULT_MODELS.native
+        : asString(source.model, DEFAULT_WORKSPACE_AGENT_SETTINGS.model),
     modelConfigId:
       typeof source.modelConfigId === 'string' && source.modelConfigId.trim()
         ? source.modelConfigId.trim()
@@ -374,7 +386,7 @@ function normalizePlatformProviderCredentials(
 ): PlatformProviderCredentialStore | undefined {
   if (!isObject(input)) return undefined;
   const store: PlatformProviderCredentialStore = {};
-  for (const key of ['openai', 'anthropic'] as const) {
+  for (const key of ['openai', 'anthropic', 'gemini'] as const) {
     const envelope = (input as Record<string, unknown>)[key];
     if (!isObject(envelope)) continue;
     if (
@@ -480,6 +492,7 @@ export function getAgentProviderReadiness(
   const envMap: Record<Exclude<AgentProvider, 'native' | 'custom'>, string> = {
     openai: 'OPENAI_API_KEY',
     anthropic: 'ANTHROPIC_API_KEY',
+    gemini: 'GEMINI_API_KEY',
     azure: 'AZURE_OPENAI_API_KEY',
   };
 
@@ -516,7 +529,10 @@ export function getAgentProviderReadiness(
     };
   }
 
-  if ((provider === 'openai' || provider === 'anthropic') && isNativePlaceholderModel(model)) {
+  if (
+    (provider === 'openai' || provider === 'anthropic' || provider === 'gemini') &&
+    isNativePlaceholderModel(model)
+  ) {
     return {
       ready: false,
       summary: `${provider} is selected, but the configured model is still a native placeholder. Choose a model for the selected provider.`,
@@ -556,7 +572,7 @@ export function getAgentProviderReadiness(
 }
 
 function isNativePlaceholderModel(model?: string) {
-  return !model?.trim() || model.startsWith('tasknebula-');
+  return !model?.trim() || model.startsWith('orrery-');
 }
 
 function getProviderConfigIssue(
@@ -568,7 +584,10 @@ function getProviderConfigIssue(
     return null;
   }
 
-  if ((provider === 'openai' || provider === 'anthropic') && isNativePlaceholderModel(model)) {
+  if (
+    (provider === 'openai' || provider === 'anthropic' || provider === 'gemini') &&
+    isNativePlaceholderModel(model)
+  ) {
     return {
       code: 'provider_model_invalid',
       scope: 'provider',
@@ -580,7 +599,10 @@ function getProviderConfigIssue(
     };
   }
 
-  if ((provider === 'openai' || provider === 'anthropic') && !providerStatus.configured) {
+  if (
+    (provider === 'openai' || provider === 'anthropic' || provider === 'gemini') &&
+    !providerStatus.configured
+  ) {
     return {
       code: 'provider_missing_credential',
       scope: 'provider',

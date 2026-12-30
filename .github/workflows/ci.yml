@@ -19,6 +19,9 @@ jobs:
       # Dummy value: no test touches a live DB, but turbo.json lists
       # DATABASE_URL in globalEnv — pin it so the turbo cache key is stable.
       DATABASE_URL: postgresql://test:test@localhost:5432/test
+      # Same build contract as the Docker image: standalone output is opt-in
+      # (it cannot be produced on Windows checkouts).
+      NEXT_OUTPUT_STANDALONE: '1'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,10 +41,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # apps/web imports @tasknebula/mcp-server via its exports map, which
+      # apps/web imports @orrery/mcp-server via its exports map, which
       # points at dist/ — build it first or type-check fails on a fresh clone.
       - name: Build workspace packages consumed via dist
-        run: pnpm --filter @tasknebula/mcp-server build
+        run: pnpm --filter @orrery/mcp-server build
 
       - name: Verify web i18n contracts and catalog parity
         run: pnpm i18n:check
@@ -56,7 +59,7 @@ jobs:
         run: pnpm docs:check
 
       - name: Verify generated OpenAPI is current
-        run: pnpm --filter @tasknebula/web openapi:check
+        run: pnpm --filter @orrery/web openapi:check
 
       - name: Type-check
         run: pnpm type-check

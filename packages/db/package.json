@@ -1,5 +1,5 @@
 {
-  "name": "@tasknebula/db",
+  "name": "@orrery/db",
   "version": "0.1.0",
   "private": true,
   "main": "./src/index.ts",
@@ -15,12 +15,14 @@
     "db:setup:prod": "pnpm db:migrate:prod && pnpm db:seed:prod",
     "test:integration:agent-execution-receipts": "tsx scripts/agent-execution-receipts.integration.ts",
     "test:integration:durable-project-agent-runs": "tsx scripts/durable-project-agent-runs.integration.ts",
+    "test": "tsx --test src/utils/connection-string.test.ts",
+    "test:integration:no-pipelining": "tsx scripts/no-pipelining.integration.ts",
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {
     "@paralleldrive/cuid2": "^2.2.2",
-    "@tasknebula/types": "workspace:*",
+    "@orrery/types": "workspace:*",
     "bcryptjs": "^2.4.3",
     "dotenv": "^16.4.7",
     "drizzle-orm": "^0.45.2",
@@ -28,7 +30,7 @@
     "web-push": "^3.6.7"
   },
   "devDependencies": {
-    "@tasknebula/config": "workspace:*",
+    "@orrery/config": "workspace:*",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.10.2",
     "@types/web-push": "^3.6.4",

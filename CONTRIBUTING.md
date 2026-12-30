@@ -1,6 +1,6 @@
-# Contributing to TaskNebula
+# Contributing to Orrery
 
-Thank you for your interest in contributing to TaskNebula! This document provides guidelines and instructions for contributing.
+Thank you for your interest in contributing to Orrery! This document provides guidelines and instructions for contributing.
 
 ## 🚀 Getting Started
 
@@ -16,8 +16,8 @@ Thank you for your interest in contributing to TaskNebula! This document provide
 1. **Fork and clone the repository**
 
    ```bash
-   git clone https://github.com/neuraparse/taskNebula.git
-   cd tasknebula
+   git clone https://github.com/ahmadtahir1399/orrery.git
+   cd orrery
    ```
 
 2. **Install dependencies**
@@ -57,7 +57,7 @@ Thank you for your interest in contributing to TaskNebula! This document provide
 6. **Start the web development server**
 
    ```bash
-   pnpm --filter @tasknebula/web dev
+   pnpm --filter @orrery/web dev
    ```
 
    Root `pnpm dev` also starts the optional Hocuspocus workspace and therefore
@@ -66,7 +66,7 @@ Thank you for your interest in contributing to TaskNebula! This document provide
 ## 📁 Project Structure
 
 ```
-taskNebula/
+Orrery/
 ├── apps/
 │   └── web/              # Next.js application
 ├── packages/
@@ -163,7 +163,7 @@ pnpm test
 pnpm test:watch
 
 # Run tests with coverage
-pnpm --filter @tasknebula/web test:coverage
+pnpm --filter @orrery/web test:coverage
 ```
 
 ## 📝 Pull Request Process
@@ -224,7 +224,7 @@ We welcome feature requests! Please:
 
 - Check if the feature has already been requested
 - Provide a clear use case
-- Explain how it aligns with TaskNebula's vision
+- Explain how it aligns with Orrery's vision
 - Consider contributing the feature yourself!
 
 ## 📚 Documentation
@@ -250,8 +250,8 @@ We welcome feature requests! Please:
 
 ## 📄 License
 
-By contributing to TaskNebula, you agree that your contributions will be licensed under the MIT License.
+By contributing to Orrery, you agree that your contributions will be licensed under the MIT License.
 
 ---
 
-Thank you for contributing to TaskNebula! 🌌
+Thank you for contributing to Orrery! 🌌

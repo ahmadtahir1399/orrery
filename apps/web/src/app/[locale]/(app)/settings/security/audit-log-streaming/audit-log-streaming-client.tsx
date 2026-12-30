@@ -55,7 +55,7 @@ const DEFAULT_CONFIG_FOR_TYPE: Record<SinkType, string> = {
     2
   ),
   datadog: JSON.stringify({ apiKey: 'YOUR_DATADOG_API_KEY', site: 'datadoghq.com' }, null, 2),
-  s3: JSON.stringify({ bucket: 'tasknebula-audit', region: 'us-east-1', prefix: 'audit' }, null, 2),
+  s3: JSON.stringify({ bucket: 'orrery-audit', region: 'us-east-1', prefix: 'audit' }, null, 2),
 };
 
 const SINK_TYPES: SinkType[] = ['webhook', 'splunk_hec', 'datadog', 's3'];
@@ -250,7 +250,7 @@ export function AuditLogStreamingClient({ organizationId }: { organizationId: st
       ) : null}
 
       {revealedSecret ? (
-        <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-4">
+        <div className="border-warning/40 bg-warning-soft rounded-md border p-4">
           <p className="text-sm font-medium">{t('audit.signingSecret')}</p>
           <code className="bg-background mt-2 block break-all rounded px-3 py-2 font-mono text-xs">
             {revealedSecret.signingSecret}
@@ -419,11 +419,7 @@ export function AuditLogStreamingClient({ organizationId }: { organizationId: st
               const tr = testResults[sink.id];
               if (!tr) return null;
               return (
-                <p
-                  className={`mt-3 text-xs ${
-                    tr.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive'
-                  }`}
-                >
+                <p className={`mt-3 text-xs ${tr.ok ? 'text-success' : 'text-destructive'}`}>
                   {t('audit.testResult', { message: tr.message })}
                 </p>
               );

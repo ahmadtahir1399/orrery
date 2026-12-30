@@ -7,7 +7,8 @@
  * `standups` table with an upsert keyed on (user, org, date).
  */
 
-import { db, standups, users, eq, sql } from '@tasknebula/db';
+import { getSystemAgentControlSettingsFromDb } from './system';
+import { db, standups, users, eq, sql } from '@orrery/db';
 
 import { buildStandupDigest, StandupEvent } from './standup';
 import { collectStandupEvents } from './standup-events';
@@ -50,6 +51,9 @@ export async function runStandupForUser(options: RunStandupOptions): Promise<Run
 
   const settings = await getOrganizationSettingsForAgentCredentials(options.organizationId);
   const apiKey = resolveProviderApiKeyFromSettings(settings, 'anthropic');
+  const platformStore =
+    (await getSystemAgentControlSettingsFromDb().catch(() => null))?.providerCredentials ?? null;
+  const geminiApiKey = resolveProviderApiKeyFromSettings(settings, 'gemini', platformStore);
 
   const [user] = await db
     .select({ id: users.id, name: users.name })
@@ -77,6 +81,7 @@ export async function runStandupForUser(options: RunStandupOptions): Promise<Run
     windowStart,
     windowEnd,
     anthropicApiKey: apiKey,
+    geminiApiKey,
     organizationId: options.organizationId,
   });
 

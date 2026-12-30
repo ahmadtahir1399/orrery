@@ -77,6 +77,9 @@ function adminServiceStateKey(state: 'ready' | 'blocked' | 'disabled' | 'preview
   return 'agentOps.serviceStatus.states.preview';
 }
 
+/** Paid, self-hosted coding-agent runners are hidden on free installations. */
+const SHOW_LOCAL_CODING_RUNNERS = false;
+
 export function AgentOpsPanel() {
   const t = useTranslations('adminPanels');
   const tSettings = useTranslations('settingsConfig');
@@ -307,7 +310,9 @@ export function AgentOpsPanel() {
         <PlatformAiCredentials />
       </section>
 
-      {currentOrganizationId ? (
+      {/* Local Claude Code / Codex runners need paid subscriptions and a
+          long-running host (not Vercel), so they are not offered here. */}
+      {SHOW_LOCAL_CODING_RUNNERS && currentOrganizationId ? (
         <section className="space-y-3">
           <SectionHeader
             title={t('agentOps.localRunners.title')}

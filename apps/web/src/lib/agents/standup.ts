@@ -16,6 +16,7 @@
  * smarter summaries" hint).
  */
 
+import { callChatCompletion, resolveChatModel, stripJsonFences } from '@/lib/ai/llm-providers';
 import { z } from 'zod';
 import { commitUsage } from '@/lib/ai/budget';
 
@@ -56,6 +57,8 @@ export interface BuildStandupInput {
   windowEnd: Date;
   /** Anthropic API key. When omitted, the deterministic fallback is used. */
   anthropicApiKey?: string | null;
+  /** Google Gemini API key (free tier); preferred over Anthropic when set. */
+  geminiApiKey?: string | null;
   /** Override the default Haiku model (e.g. for tests). */
   model?: string;
   /** Required to attribute the LLM call in `llm_call_audit`. */
@@ -267,21 +270,43 @@ export async function buildStandupDigest(input: BuildStandupInput): Promise<Stan
     return buildStandupFallback(input);
   }
 
-  if (!input.anthropicApiKey) {
+  const geminiApiKey = input.geminiApiKey;
+  const anthropicApiKey = input.anthropicApiKey;
+  if (!geminiApiKey && !anthropicApiKey) {
     return buildStandupFallback(input);
   }
 
   const window = dateRangeLabel(input.windowStart, input.windowEnd);
   const name = input.userName ?? 'this engineer';
-  const model = input.model ?? DEFAULT_HAIKU_MODEL;
+  const provider = geminiApiKey ? 'gemini' : 'anthropic';
+  const model = geminiApiKey
+    ? resolveChatModel('gemini', input.model)
+    : (input.model ?? DEFAULT_HAIKU_MODEL);
   const startedAt = Date.now();
   const userMessage = JSON.stringify({ events: input.events, userName: name, window });
   try {
-    const summary = await callHaiku(input.anthropicApiKey, model, {
-      events: input.events,
-      userName: name,
-      window,
-    });
+    const summary = geminiApiKey
+      ? parseSummary(
+          stripJsonFences(
+            (
+              await callChatCompletion({
+                provider: 'gemini',
+                apiKey: geminiApiKey,
+                model,
+                system: STANDUP_SYSTEM_PROMPT,
+                user: userMessage,
+                json: true,
+                temperature: 0.2,
+                maxTokens: 1024,
+              })
+            ).text || '{}'
+          )
+        )
+      : await callHaiku(anthropicApiKey as string, model, {
+          events: input.events,
+          userName: name,
+          window,
+        });
     // Best-effort audit. We don't have the provider's exact token counts
     // from this minimal callHaiku() — estimate from message length so the
     // admin spend dashboard reflects standup activity. A future revision
@@ -290,7 +315,7 @@ export async function buildStandupDigest(input: BuildStandupInput): Promise<Stan
       await commitUsage({
         organizationId: input.organizationId,
         userId: input.userId,
-        provider: 'anthropic',
+        provider,
         model,
         prompt: userMessage,
         inputTokens: Math.ceil(userMessage.length / 4),
@@ -316,7 +341,7 @@ export async function buildStandupDigest(input: BuildStandupInput): Promise<Stan
       await commitUsage({
         organizationId: input.organizationId,
         userId: input.userId,
-        provider: 'anthropic',
+        provider,
         model,
         prompt: userMessage,
         inputTokens: Math.ceil(userMessage.length / 4),

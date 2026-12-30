@@ -1,5 +1,5 @@
 /**
- * POST /api/ask — Ask TaskNebula RAG Q&A.
+ * POST /api/ask — Ask Orrery RAG Q&A.
  *
  * Body: { query: string; organizationId: string; projectId?: string; scope?: 'all' | 'issues' | 'docs' }
  *
@@ -15,10 +15,15 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { db, llmCallAudit } from '@tasknebula/db';
+import { db, llmCallAudit } from '@orrery/db';
 import { auth } from '@/auth';
 import { aiDisabledResponse, isAiFeatureEnabled } from '@/lib/ai/feature-gate';
 import { runAsk, AskError, type AskUsage } from '@/lib/agents/ask';
+import {
+  getOrganizationSettingsForAgentCredentials,
+  resolveProviderApiKeyFromSettings,
+} from '@/lib/agents/credentials';
+import { getSystemAgentControlSettingsFromDb } from '@/lib/agents/system';
 import { consumeRateLimit } from '@/lib/server/rate-limit';
 import { resolveOrganizationAccess } from '@/lib/auth/access-control';
 import { resolveProjectAccess } from '@/lib/auth/project-access';
@@ -110,9 +115,22 @@ export async function POST(request: NextRequest) {
   }
 
   // --- spin up the Ask agent ------------------------------------------------
+  // Prefer the free Gemini key (workspace, platform default or GEMINI_API_KEY);
+  // without one Ask uses Anthropic as before.
+  const [orgSettings, systemControl] = await Promise.all([
+    getOrganizationSettingsForAgentCredentials(organizationId).catch(() => null),
+    getSystemAgentControlSettingsFromDb().catch(() => null),
+  ]);
+  const geminiApiKey = resolveProviderApiKeyFromSettings(
+    orgSettings,
+    'gemini',
+    systemControl?.providerCredentials ?? null
+  );
+
   let bundle: Awaited<ReturnType<typeof runAsk>>;
   try {
     bundle = await runAsk({
+      geminiApiKey,
       query: payload.query,
       organizationId,
       projectId: payload.projectId ?? null,
@@ -201,7 +219,7 @@ export async function POST(request: NextRequest) {
             organizationId,
             userId,
             feature: 'ask',
-            provider: 'anthropic',
+            provider: geminiApiKey ? 'gemini' : 'anthropic',
             model: lastUsage.model || (process.env.CLAUDE_ASK_MODEL ?? 'claude-sonnet-4-6'),
             promptHash: lastUsage.promptHash || '',
             inputTokens: lastUsage.inputTokens || 0,

@@ -1,72 +1,25 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { invalidateIssueCaches } from '@/lib/realtime/issue-cache';
-
-interface RealtimeEvent {
-  type: string;
-  projectId?: string;
-  sprintId?: string;
-  issueId?: string;
-  organizationId?: string;
-  targetUserId?: string;
-  userId: string;
-  timestamp: number;
-}
+import { subscribeToRealtimeEvents, type RealtimeEvent } from '@/lib/realtime/event-stream-client';
 
 /**
- * Hook that connects to SSE event stream and invalidates
- * relevant React Query caches when other users make changes.
- * Falls back to periodic polling when SSE is unavailable.
+ * Keep React Query caches live from the tab's shared SSE stream.
+ *
+ * The EventSource itself lives in `event-stream-client` (one per tab,
+ * reference-counted, closed only after a grace period), so remounting this
+ * hook on navigation never reopens the stream.
  */
 export function useRealtimeSync() {
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const userId = session?.user?.id;
-  const eventSourceRef = useRef<EventSource | null>(null);
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const retryCountRef = useRef(0);
 
   useEffect(() => {
     if (!userId) return;
-
-    function connect() {
-      // Clean up existing connection
-      if (eventSourceRef.current) {
-        eventSourceRef.current.close();
-      }
-
-      const es = new EventSource('/api/events/stream');
-      eventSourceRef.current = es;
-
-      es.onopen = () => {
-        retryCountRef.current = 0;
-      };
-
-      es.onmessage = (e) => {
-        let event: RealtimeEvent;
-        try {
-          event = JSON.parse(e.data) as RealtimeEvent;
-        } catch (err) {
-          console.warn('Failed to parse SSE event payload', err);
-          return;
-        }
-        handleEvent(event);
-      };
-
-      es.onerror = () => {
-        es.close();
-        eventSourceRef.current = null;
-
-        // Exponential backoff: 1s, 2s, 4s, 8s, max 30s
-        const delay = Math.min(1000 * Math.pow(2, retryCountRef.current), 30000);
-        retryCountRef.current++;
-
-        reconnectTimeoutRef.current = setTimeout(connect, delay);
-      };
-    }
 
     function handleEvent(event: RealtimeEvent) {
       const { type, projectId, sprintId, issueId } = event;
@@ -129,37 +82,6 @@ export function useRealtimeSync() {
       }
     }
 
-    // Only connect when tab is visible
-    if (document.visibilityState === 'visible') {
-      connect();
-    }
-
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        // Reconnect; SSE covers cross-client sync, no blanket invalidation.
-        connect();
-      } else {
-        // Disconnect when tab is hidden to save resources
-        if (eventSourceRef.current) {
-          eventSourceRef.current.close();
-          eventSourceRef.current = null;
-        }
-        if (reconnectTimeoutRef.current) {
-          clearTimeout(reconnectTimeoutRef.current);
-        }
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibility);
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibility);
-      if (eventSourceRef.current) {
-        eventSourceRef.current.close();
-      }
-      if (reconnectTimeoutRef.current) {
-        clearTimeout(reconnectTimeoutRef.current);
-      }
-    };
+    return subscribeToRealtimeEvents(userId, handleEvent);
   }, [userId, queryClient]);
 }

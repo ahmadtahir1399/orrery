@@ -64,7 +64,7 @@ jest.mock('@/lib/agents/config', () => ({
   }),
 }));
 
-jest.mock('@tasknebula/db', () => ({
+jest.mock('@orrery/db', () => ({
   db: {
     select: (...args: unknown[]) => dbSelectMock(...args),
   },

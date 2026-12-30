@@ -1,5 +1,5 @@
 /**
- * Ask TaskNebula — retrieval-augmented Q&A.
+ * Ask Orrery — retrieval-augmented Q&A.
  *
  * The endpoint hands a free-form question to this module which:
  *   1. Runs organization-scoped lexical retrieval in parallel against issues
@@ -19,9 +19,14 @@
  * deliberately does *not* know about Next.js or NextResponse so it can be
  * unit-tested with a plain fake fetch.
  */
+import {
+  chatCompletionsHeaders,
+  fetchChatCompletion,
+  resolveChatModel,
+} from '@/lib/ai/llm-providers';
 import crypto from 'node:crypto';
 import { sql } from 'drizzle-orm';
-import { db } from '@tasknebula/db';
+import { db } from '@orrery/db';
 import {
   findUnresolvedCitations,
   parseCitations,
@@ -43,6 +48,8 @@ export interface AskOptions {
   model?: string;
   /** Inject the Anthropic API key (test/admin). Defaults to ANTHROPIC_API_KEY. */
   anthropicApiKey?: string | null;
+  /** Google Gemini API key (free tier). When set it is used instead of Anthropic. */
+  geminiApiKey?: string | null;
   /** Skip the LLM call and just return the retrieval bundle. Used by tests. */
   retrievalOnly?: boolean;
   /** Hook for tests to mock the streaming fetch call. */
@@ -98,6 +105,7 @@ const CLAUDE_PRICING: Record<string, { in: number; out: number }> = {
 };
 
 function estimateCost(model: string, inTok: number, outTok: number): number {
+  if (model.startsWith('gemini')) return 0; // free tier
   const price = CLAUDE_PRICING[model] ?? { in: 3, out: 15 };
   return (inTok * price.in + outTok * price.out) / 1_000_000;
 }
@@ -550,6 +558,117 @@ async function* streamClaude(
   yield { kind: 'usage', inputTokens, outputTokens };
 }
 
+// --- Gemini (OpenAI-compatible) SSE streaming -------------------------------
+
+async function* streamGemini(
+  systemPrompt: string,
+  userMessage: string,
+  model: string,
+  apiKey: string,
+  fetchImpl: typeof fetch,
+  signal?: AbortSignal,
+  timeoutMs?: number
+): AsyncGenerator<{
+  kind: 'token' | 'usage';
+  text?: string;
+  inputTokens?: number;
+  outputTokens?: number;
+}> {
+  const deadline = createProviderDeadline({ signal, timeoutMs });
+  let response: Response;
+  try {
+    response = await fetchChatCompletion(
+      'gemini',
+      {
+        method: 'POST',
+        signal: deadline.signal,
+        headers: chatCompletionsHeaders(apiKey),
+        body: JSON.stringify({
+          model,
+          max_tokens: 1024,
+          stream: true,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userMessage },
+          ],
+        }),
+      },
+      fetchImpl
+    );
+  } catch (error) {
+    const abortKind = deadline.abortKind();
+    deadline.dispose();
+    throw createAskTransportError(abortKind, error);
+  }
+
+  if (!response.ok || !response.body) {
+    let detail = '';
+    try {
+      detail = await response.text();
+    } catch {
+      // ignore
+    }
+    deadline.dispose();
+    throw new AskError(
+      response.status === 401 || response.status === 403
+        ? 'provider_auth_failed'
+        : 'provider_error',
+      `Gemini request failed (${response.status}): ${detail.slice(0, 240)}`
+    );
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let produced = '';
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      let newlineIndex: number;
+      while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
+        const line = buffer.slice(0, newlineIndex).trim();
+        buffer = buffer.slice(newlineIndex + 1);
+        if (!line.startsWith('data:')) continue;
+        const data = line.slice(5).trim();
+        if (!data || data === '[DONE]') continue;
+        try {
+          const parsed = JSON.parse(data) as {
+            choices?: Array<{ delta?: { content?: string | null } }>;
+            usage?: { prompt_tokens?: number; completion_tokens?: number } | null;
+          };
+          const text = parsed.choices?.[0]?.delta?.content;
+          if (typeof text === 'string' && text) {
+            produced += text;
+            yield { kind: 'token', text };
+          }
+          if (parsed.usage) {
+            inputTokens = parsed.usage.prompt_tokens ?? inputTokens;
+            outputTokens = parsed.usage.completion_tokens ?? outputTokens;
+          }
+        } catch {
+          // Ignore unparseable lines so a single bad chunk doesn't abort the stream.
+        }
+      }
+    }
+  } catch (error) {
+    throw createAskTransportError(deadline.abortKind(), error);
+  } finally {
+    deadline.dispose();
+  }
+
+  yield {
+    kind: 'usage',
+    inputTokens: inputTokens || Math.ceil((systemPrompt.length + userMessage.length) / 4),
+    outputTokens: outputTokens || Math.ceil(produced.length / 4),
+  };
+}
+
 function createAskTransportError(abortKind: ProviderAbortKind, cause: unknown): AskError {
   if (abortKind === 'caller') {
     return new AskError('provider_cancelled', 'Anthropic request was cancelled.');
@@ -576,7 +695,10 @@ export async function runAsk(options: AskOptions): Promise<AskBundle> {
   const start = Date.now();
   const fetchImpl = options.fetchImpl ?? fetch;
   const scope: AskScope = options.scope ?? 'all';
-  const model = options.model || process.env.CLAUDE_ASK_MODEL || 'claude-sonnet-4-6';
+  const geminiApiKey = options.geminiApiKey ?? null;
+  const model = geminiApiKey
+    ? resolveChatModel('gemini', options.model)
+    : options.model || process.env.CLAUDE_ASK_MODEL || 'claude-sonnet-4-6';
 
   if (!options.query || options.query.trim().length === 0) {
     throw new AskError('invalid_query', 'Query is required.');
@@ -658,13 +780,14 @@ export async function runAsk(options: AskOptions): Promise<AskBundle> {
     return { events: retrievalEvents(), sources };
   }
 
-  const apiKey = options.anthropicApiKey ?? process.env.ANTHROPIC_API_KEY ?? '';
+  const apiKey = geminiApiKey || options.anthropicApiKey || process.env.ANTHROPIC_API_KEY || '';
   if (!apiKey) {
     throw new AskError(
       'missing_credential',
-      'Anthropic API key is not configured. Set ANTHROPIC_API_KEY or provide a workspace credential.'
+      'No AI key is configured. Add a Gemini key (free) in Admin → Agent control or set GEMINI_API_KEY.'
     );
   }
+  const stream = geminiApiKey ? streamGemini : streamClaude;
 
   // --- streaming generator -------------------------------------------------
   async function* events(): AsyncGenerator<AskEvent> {
@@ -674,7 +797,7 @@ export async function runAsk(options: AskOptions): Promise<AskBundle> {
     let outputTokens = 0;
     let answer = '';
     try {
-      for await (const event of streamClaude(
+      for await (const event of stream(
         SYSTEM_PROMPT,
         userMessage,
         model,

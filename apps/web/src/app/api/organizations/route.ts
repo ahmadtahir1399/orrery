@@ -1,16 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import {
-  db,
-  organizations,
-  organizationMembers,
-  workflows,
-  workflowStatuses,
-  users,
-} from '@tasknebula/db';
+import { db, organizations, organizationMembers } from '@orrery/db';
 import { auth } from '@/auth';
+import { getOrganizationCreationDecision } from '@/lib/auth/organization-creation';
+import { createOrganizationWithOwner } from '@/lib/organizations/create-organization';
 import { and, eq, ne } from 'drizzle-orm';
-import { createId } from '@paralleldrive/cuid2';
 
 // GET /api/organizations - Get user's organizations
 export async function GET() {
@@ -20,11 +14,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const [actor] = await db
-      .select({ isSuperAdmin: users.isSuperAdmin })
-      .from(users)
-      .where(eq(users.id, session.user.id))
-      .limit(1);
+    const creation = await getOrganizationCreationDecision(session.user.id);
 
     // Get organizations where user is an active member.
     const userOrgs = await db
@@ -43,7 +33,7 @@ export async function GET() {
       );
 
     return NextResponse.json({
-      canCreateOrganizations: actor?.isSuperAdmin || false,
+      canCreateOrganizations: creation.allowed,
       organizations: userOrgs.map((org) => ({
         ...org.organization,
         role: org.role,
@@ -71,18 +61,24 @@ export async function POST(request: NextRequest) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    const userId = session.user.id;
 
-    const [actor] = await db
-      .select({ isSuperAdmin: users.isSuperAdmin })
-      .from(users)
-      .where(eq(users.id, session.user.id))
-      .limit(1);
-
-    if (!actor?.isSuperAdmin) {
+    const decision = await getOrganizationCreationDecision(userId);
+    if (!decision.allowed) {
+      if (decision.reason === 'limit') {
+        return NextResponse.json(
+          {
+            error: 'You have reached the maximum number of organizations you can own.',
+            code: 'ORG_LIMIT_REACHED',
+          },
+          { status: 403 }
+        );
+      }
       return NextResponse.json(
         {
           error:
-            'Organization creation requires platform administration permission. Ask a platform administrator for an invite.',
+            'Organization creation is restricted on this installation. Ask a platform administrator for an invite.',
+          code: 'ORG_CREATION_DISABLED',
         },
         { status: 403 }
       );
@@ -91,80 +87,23 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const data = createOrgSchema.parse(body);
 
-    // Check if slug already exists
     const [existingOrg] = await db
-      .select()
+      .select({ id: organizations.id })
       .from(organizations)
       .where(eq(organizations.slug, data.slug))
       .limit(1);
 
     if (existingOrg) {
-      return NextResponse.json({ error: 'Organization slug already exists' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Organization slug already exists', code: 'SLUG_TAKEN' },
+        { status: 409 }
+      );
     }
 
-    // Create organization
-    const [newOrg] = await db
-      .insert(organizations)
-      .values({
-        id: createId(),
-        name: data.name,
-        slug: data.slug,
-        plan: 'free',
-        status: 'trial',
-        settings: {},
-      })
-      .returning();
-
-    if (!newOrg) {
-      throw new Error('Failed to create organization');
-    }
-
-    // Add creator as owner
-    await db.insert(organizationMembers).values({
-      id: createId(),
-      organizationId: newOrg.id,
-      userId: session.user.id,
-      role: 'owner',
-      status: 'active',
-    });
-
-    // Create default workflow
-    const [defaultWorkflow] = await db
-      .insert(workflows)
-      .values({
-        id: createId(),
-        organizationId: newOrg.id,
-        name: 'Default Workflow',
-        description: 'Default workflow for new projects',
-        isDefault: true,
-        createdBy: session.user.id,
-        updatedBy: session.user.id,
-      })
-      .returning();
-
-    if (!defaultWorkflow) {
-      throw new Error('Failed to create default workflow');
-    }
-
-    // Create default workflow statuses
-    const defaultStatuses = [
-      { name: 'Backlog', category: 'backlog', position: 0, color: '#94a3b8' },
-      { name: 'To Do', category: 'backlog', position: 1, color: '#64748b' },
-      { name: 'In Progress', category: 'in_progress', position: 2, color: '#3b82f6' },
-      { name: 'In Review', category: 'in_review', position: 3, color: '#8b5cf6' },
-      { name: 'Done', category: 'done', position: 4, color: '#10b981' },
-      { name: 'Blocked', category: 'blocked', position: 5, color: '#ef4444' },
-    ];
-
-    await db.insert(workflowStatuses).values(
-      defaultStatuses.map((status) => ({
-        id: createId(),
-        workflowId: defaultWorkflow.id,
-        name: status.name,
-        category: status.category as any,
-        position: status.position,
-        color: status.color,
-      }))
+    // Organization, owner membership and default workflow are created together
+    // so a failure never leaves an ownerless organization behind.
+    const newOrg = await db.transaction((tx) =>
+      createOrganizationWithOwner(tx, { name: data.name, slug: data.slug, ownerId: userId })
     );
 
     return NextResponse.json(newOrg, { status: 201 });
@@ -173,6 +112,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Validation failed', details: error.errors },
         { status: 400 }
+      );
+    }
+
+    // A concurrent request may have claimed the slug between check and insert.
+    if ((error as { code?: string })?.code === '23505') {
+      return NextResponse.json(
+        { error: 'Organization slug already exists', code: 'SLUG_TAKEN' },
+        { status: 409 }
       );
     }
 

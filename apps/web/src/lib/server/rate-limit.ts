@@ -1,6 +1,6 @@
 /**
  * Token-bucket rate limiter with Redis (ioredis) backing and an in-memory
- * fallback. Used by user-facing AI endpoints (Ask TaskNebula RAG, future
+ * fallback. Used by user-facing AI endpoints (Ask Orrery RAG, future
  * /api/ai/* surfaces).
  *
  * Algorithm: classic fixed-window token bucket per { bucket, key }. The
@@ -40,11 +40,7 @@ export interface RateLimitOptions {
 type MemoryBucket = { count: number; resetAt: number };
 const memoryStore = new Map<string, MemoryBucket>();
 
-function memoryConsume(
-  fullKey: string,
-  limit: number,
-  windowSec: number
-): RateLimitResult {
+function memoryConsume(fullKey: string, limit: number, windowSec: number): RateLimitResult {
   const nowSec = Math.floor(Date.now() / 1000);
   const existing = memoryStore.get(fullKey);
 
@@ -151,9 +147,7 @@ async function redisConsume(
  * Consume one token from the bucket. Returns `allowed: false` when the
  * limit has been exceeded; the caller should reply 429.
  */
-export async function consumeRateLimit(
-  options: RateLimitOptions
-): Promise<RateLimitResult> {
+export async function consumeRateLimit(options: RateLimitOptions): Promise<RateLimitResult> {
   const limit = options.limit ?? 10;
   const windowSec = options.windowSec ?? 60;
   const fullKey = `tn:rl:${options.bucket}:${options.key}`;

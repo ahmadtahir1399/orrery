@@ -49,6 +49,13 @@ export function resolveStackKey(notification: Notification): string | null {
 }
 
 export function resolveHref(notification: Notification): string | null {
+  if (
+    notification.link &&
+    notification.link.startsWith('/') &&
+    !notification.link.startsWith('//')
+  ) {
+    return notification.link;
+  }
   if (notification.issueId) return `/issues/${notification.issueId}`;
   if (
     (notification.type === 'ai_draft_failed' || notification.type === 'agent_run_failed') &&

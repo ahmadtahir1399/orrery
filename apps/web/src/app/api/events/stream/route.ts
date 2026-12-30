@@ -1,8 +1,14 @@
 import { auth } from '@/auth';
-import { db, users } from '@tasknebula/db';
+import { db, users } from '@orrery/db';
 import { eq } from 'drizzle-orm';
 import { eventBus, ensureRealtimeBridge, type RealtimeEvent } from '@/lib/realtime/events';
 import { listActiveOrganizationMemberships } from '@/lib/auth/access-control';
+import {
+  STREAM_HANDOVER_GRACE_MS,
+  STREAM_RECONNECT_EVENT,
+  jitterStreamLifetimeMs,
+  resolveStreamLifetimeMs,
+} from '@/lib/realtime/stream-lifetime';
 
 export const dynamic = 'force-dynamic';
 // SSE stream: one membership snapshot query at connect, then pure async
@@ -65,10 +71,25 @@ export async function GET(request: Request) {
         send(': ping\n\n');
       }, 25000);
 
+      // End the stream before the platform's function duration limit: ask
+      // the client to open its replacement, keep delivering while it does,
+      // then close cleanly instead of being killed mid-stream.
+      let closeTimer: ReturnType<typeof setTimeout> | null = null;
+      const handoverTimer = setTimeout(
+        () => {
+          send(`event: ${STREAM_RECONNECT_EVENT}\ndata: {}\n\n`);
+          closeTimer = setTimeout(() => cleanup(), STREAM_HANDOVER_GRACE_MS);
+        },
+        jitterStreamLifetimeMs(resolveStreamLifetimeMs(process.env.SSE_STREAM_MAX_LIFETIME_MS))
+      );
+
       // Subscribe to events
       const unsubscribe = eventBus.subscribe((event: RealtimeEvent) => {
         // Don't send events back to the user who triggered them
         if (event.userId === userId) return;
+        // Personal notifications carry content (message previews) and go to
+        // their recipient only — never to the rest of the organization.
+        if (event.type === 'notification.created' && event.targetUserId !== userId) return;
         // Tenant isolation: only forward events that provably belong to one
         // of the subscriber's organizations. Events without an
         // organizationId are dropped (fail closed) — publishers must attach
@@ -87,6 +108,8 @@ export async function GET(request: Request) {
         if (closed) return;
         closed = true;
         clearInterval(keepalive);
+        clearTimeout(handoverTimer);
+        if (closeTimer) clearTimeout(closeTimer);
         unsubscribe();
         request.signal.removeEventListener('abort', onAbort);
         try {

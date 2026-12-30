@@ -1,5 +1,5 @@
 {
-  "name": "@tasknebula/web",
+  "name": "@orrery/web",
   "version": "0.17.2",
   "private": true,
   "scripts": {
@@ -19,6 +19,7 @@
     "test:integration:durable-project-agent-runtime": "tsx scripts/durable-project-agent-runtime.integration.ts",
     "test:integration:scim-runtime": "tsx scripts/scim-runtime.integration.ts",
     "tests:e2e:ui": "playwright test --ui",
+    "themes:gen": "tsx scripts/generate-theme-css.ts",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
@@ -58,9 +59,9 @@
     "@radix-ui/react-tooltip": "^1.2.8",
     "@sentry/nextjs": "^10.70.0",
     "@tanstack/react-query": "^5.62.11",
-    "@tasknebula/db": "workspace:*",
-    "@tasknebula/mcp-server": "workspace:*",
-    "@tasknebula/types": "workspace:*",
+    "@orrery/db": "workspace:*",
+    "@orrery/mcp-server": "workspace:*",
+    "@orrery/types": "workspace:*",
     "@tiptap/extension-code-block-lowlight": "^2.27.2",
     "@tiptap/extension-collaboration": "^2.27.2",
     "@tiptap/extension-collaboration-cursor": "^2.27.2",
@@ -119,7 +120,7 @@
     "@apidevtools/swagger-parser": "^12.1.0",
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.49.1",
-    "@tasknebula/config": "workspace:*",
+    "@orrery/config": "workspace:*",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",

@@ -1,3 +1,8 @@
+'use client';
+
+// Client component on purpose: its code already ships for the story section,
+// and as a client reference each demo view travels as a tiny element reference
+// instead of a fully expanded React tree in the page payload (~100 KB).
 import {
   Activity,
   ArrowRightLeft,
@@ -15,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { CSSProperties, ReactNode } from 'react';
-import { TaskNebulaLogo } from '@/components/branding/tasknebula-logo';
+import { OrreryLogo } from '@/components/branding/orrery-logo';
 import { ThreadCard, type ThreadMode } from './thread-card';
 
 type CssVars = CSSProperties & Record<`--${string}`, string>;
@@ -165,7 +170,7 @@ export function LiveBoard({
       <div className="lpa-body">
         <aside className="lpa-sidebar">
           <div className="lpa-brand">
-            <TaskNebulaLogo compact className="h-5 w-5" />
+            <OrreryLogo compact className="h-5 w-5" />
             <span>{'Orrery'}</span>
           </div>
           <span className="lpa-nav">

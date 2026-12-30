@@ -5,6 +5,10 @@ import { AddColumnDialog } from './add-column-dialog';
 import { DEFAULT_BOARD_FILTERS, type BoardFilters } from './board-filters';
 import { useIssues, useUpdateIssue } from '@/lib/hooks/use-issues';
 import { useWorkflowStatuses } from '@/lib/hooks/use-workflow-statuses';
+import {
+  useAllowedStatusTransitions,
+  workflowTransitionsQueryKey,
+} from '@/lib/hooks/use-allowed-transitions';
 import { IssueDetailModal } from '@/components/issues/issue-detail-modal';
 import { Plus, Kanban as LayoutKanban } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -42,9 +46,11 @@ export function KanbanBoard({ projectId, sprintId, filters, ariaLabel }: KanbanB
   const { data: issues, isLoading: issuesLoading, error } = useIssues({ projectId, sprintId });
   const { data: workflowStatuses = [], isLoading: statusesLoading } =
     useWorkflowStatuses(projectId);
+  const transitions = useAllowedStatusTransitions(projectId);
   const updateIssue = useUpdateIssue();
   const queryClient = useQueryClient();
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeStatusId, setActiveStatusId] = useState<string | null>(null);
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
   const [addColumnOpen, setAddColumnOpen] = useState(false);
   const activeFilters = filters ?? DEFAULT_BOARD_FILTERS;
@@ -119,11 +125,25 @@ export function KanbanBoard({ projectId, sprintId, filters, ariaLabel }: KanbanB
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
+    const data = event.active.data.current as { statusId?: string } | undefined;
+    setActiveStatusId(data?.statusId ?? null);
+  };
+
+  const handleDragCancel = () => {
+    setActiveId(null);
+    setActiveStatusId(null);
+  };
+
+  // A new column's edges are created with it, so refresh both caches.
+  const handleColumnAdded = () => {
+    void queryClient.invalidateQueries({ queryKey: ['workflow-statuses', projectId] });
+    void queryClient.invalidateQueries({ queryKey: workflowTransitionsQueryKey(projectId) });
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveId(null);
+    setActiveStatusId(null);
     if (!over) return;
 
     const activeData = active.data.current as
@@ -139,6 +159,9 @@ export function KanbanBoard({ projectId, sprintId, filters, ariaLabel }: KanbanB
     const issueId = activeData.issueId;
     if (!issueId || !targetStatusId) return;
     if (activeData.statusId === targetStatusId) return;
+    // Disabled columns reject drops, but cards inside them are still sortable
+    // targets; the workflow decides, and the server re-checks the move.
+    if (!transitions.isAllowed(activeData.statusId, targetStatusId)) return;
 
     updateIssue.mutate({ issueId, data: { statusId: targetStatusId } });
   };
@@ -197,9 +220,7 @@ export function KanbanBoard({ projectId, sprintId, filters, ariaLabel }: KanbanB
           open={addColumnOpen}
           onOpenChange={setAddColumnOpen}
           projectId={projectId}
-          onSuccess={() =>
-            queryClient.invalidateQueries({ queryKey: ['workflow-statuses', projectId] })
-          }
+          onSuccess={handleColumnAdded}
         />
       </div>
     );
@@ -215,6 +236,7 @@ export function KanbanBoard({ projectId, sprintId, filters, ariaLabel }: KanbanB
           sensors={sensors}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
           collisionDetection={collisionDetection}
           accessibility={{ announcements }}
           measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
@@ -247,6 +269,9 @@ export function KanbanBoard({ projectId, sprintId, filters, ariaLabel }: KanbanB
                   projectId={projectId}
                   statusId={status.id}
                   issueIds={columnIssues.map((i) => i.id)}
+                  dropDisabled={
+                    activeId !== null && !transitions.isAllowed(activeStatusId, status.id)
+                  }
                 >
                   {columnIssues.map((issue) => (
                     <KanbanCard
@@ -349,9 +374,7 @@ export function KanbanBoard({ projectId, sprintId, filters, ariaLabel }: KanbanB
         open={addColumnOpen}
         onOpenChange={setAddColumnOpen}
         projectId={projectId}
-        onSuccess={() =>
-          queryClient.invalidateQueries({ queryKey: ['workflow-statuses', projectId] })
-        }
+        onSuccess={handleColumnAdded}
       />
     </>
   );

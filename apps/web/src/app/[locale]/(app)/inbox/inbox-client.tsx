@@ -113,7 +113,12 @@ function InboxRow({
     actorTypeLabel(item.actorType) ||
     t('inbox_actor_fallback');
   const isSnoozed = !!item.snoozedUntil && new Date(item.snoozedUntil).getTime() > Date.now();
-  const issueHref = item.issue ? `/issues/${item.issue.id}` : null;
+  const issueHref =
+    item.link && item.link.startsWith('/') && !item.link.startsWith('//')
+      ? item.link
+      : item.issue
+        ? `/issues/${item.issue.id}`
+        : null;
 
   const handleSnoozeClick = (offsetMs: number) => {
     const until = new Date(Date.now() + offsetMs).toISOString();

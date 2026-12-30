@@ -9,7 +9,13 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, KeyRound, Trash2, Check } from 'lucide-react';
 
-type ProviderKey = 'openai' | 'anthropic';
+type ProviderKey = 'gemini' | 'openai' | 'anthropic';
+
+/**
+ * Only free providers are offered here. OpenAI and Anthropic keys stay
+ * readable for existing installs but are not shown, since they bill per use.
+ */
+const VISIBLE_PROVIDERS = ['gemini'] as const;
 
 type PlatformCredential = {
   preview: string;
@@ -18,10 +24,11 @@ type PlatformCredential = {
 } | null;
 
 type CredentialsResponse = {
-  credentials: Record<ProviderKey, PlatformCredential>;
+  credentials: Partial<Record<ProviderKey, PlatformCredential>>;
 };
 
 const PROVIDER_LABELS: Record<ProviderKey, { label: string }> = {
+  gemini: { label: 'Google Gemini' },
   openai: { label: 'OpenAI' },
   anthropic: { label: 'Anthropic' },
 };
@@ -133,7 +140,7 @@ export function PlatformAiCredentials() {
         </div>
       ) : (
         <div className="space-y-4">
-          {(['openai', 'anthropic'] as const).map((provider) => (
+          {VISIBLE_PROVIDERS.map((provider) => (
             <CredentialRow
               key={provider}
               provider={provider}
@@ -198,7 +205,9 @@ function CredentialRow({
           id={`platform-${provider}-key`}
           type="password"
           autoComplete="off"
-          placeholder={provider === 'openai' ? 'sk-…' : 'sk-ant-…'}
+          placeholder={
+            provider === 'gemini' ? 'AIza…' : provider === 'openai' ? 'sk-…' : 'sk-ant-…'
+          }
           value={value}
           onChange={(e) => setValue(e.target.value)}
           disabled={isSaving || isDeleting}

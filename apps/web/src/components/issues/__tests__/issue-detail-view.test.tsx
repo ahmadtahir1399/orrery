@@ -28,17 +28,30 @@ jest.mock('../issue-triage-panel', () => ({
   IssueTriagePanel: () => <div data-testid="issue-triage-panel" />,
 }));
 jest.mock('../issue-quick-actions', () => ({
-  IssueQuickActions: () => <div data-testid="issue-quick-actions" />,
+  IssueQuickActions: ({ onDuplicate }: { onDuplicate?: () => void }) => (
+    <div data-testid="issue-quick-actions">
+      {onDuplicate ? (
+        <button type="button" onClick={onDuplicate}>
+          duplicate-issue
+        </button>
+      ) : null}
+    </div>
+  ),
 }));
 
 const useIssueMock = jest.fn();
 const deleteMutateMock = jest.fn();
+const createMutateMock = jest.fn();
 jest.mock('@/lib/hooks/use-issues', () => ({
   useIssue: (id: string | null) => useIssueMock(id),
   useDeleteIssue: () => ({ mutate: deleteMutateMock, isPending: false }),
+  useCreateIssue: () => ({ mutate: createMutateMock, isPending: false }),
 }));
 
 const useAiCapabilityMock = jest.fn();
+jest.mock('@/lib/hooks/use-issue-detail-bundle', () => ({
+  useIssueDetailBundle: () => ({ ready: true }),
+}));
 jest.mock('@/lib/hooks/use-ai-capability', () => ({
   useAiCapability: () => useAiCapabilityMock(),
 }));
@@ -83,6 +96,7 @@ describe('IssueDetailView', () => {
   beforeEach(() => {
     useIssueMock.mockReset();
     deleteMutateMock.mockReset();
+    createMutateMock.mockReset();
     useAiCapabilityMock.mockReset();
     useAiCapabilityMock.mockReturnValue({ canRunAgents: false, isLoading: false });
   });
@@ -119,6 +133,38 @@ describe('IssueDetailView', () => {
       'overflow-y-auto',
       'lg:overflow-hidden'
     );
+  });
+
+  it('duplicates the issue through the regular create path without copying its status', () => {
+    useIssueMock.mockReturnValue({
+      data: { ...mockIssue, labels: ['backend'] },
+      isLoading: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+
+    const Wrapper = wrapper();
+    render(
+      <Wrapper>
+        <IssueDetailView issueId="issue-1" />
+      </Wrapper>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'duplicate-issue' }));
+
+    expect(createMutateMock).toHaveBeenCalledTimes(1);
+    const [payload] = createMutateMock.mock.calls[0];
+    expect(payload).toMatchObject({
+      projectId: 'project-1',
+      type: 'task',
+      priority: 'high',
+      description: 'Do the thing',
+      estimate: 3,
+      labels: ['backend'],
+    });
+    expect(payload.title).toContain('Ship new feature');
+    expect(payload).not.toHaveProperty('statusId');
+    expect(payload).not.toHaveProperty('assigneeId');
   });
 
   it('hides the AI triage section when the AI capability is disabled', () => {

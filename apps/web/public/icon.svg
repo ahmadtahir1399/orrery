@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 24 24" role="img" aria-label="Orrery">
-  <rect x="1" y="1" width="22" height="22" rx="6" fill="#1C1C1C"/>
-  <rect x="1.5" y="1.5" width="21" height="21" rx="5.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>
-  <ellipse cx="12" cy="12" rx="8.2" ry="3.3" transform="rotate(30 12 12)" fill="none" stroke="#3ECF8E" stroke-width="1.1" opacity="0.45"/>
-  <path d="M7.1 12.5 10.6 15.9 17 8.6" fill="none" stroke="#3ECF8E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="18.55" cy="16.1" r="2.1" fill="#FFFFFF" opacity="0.14"/>
-  <circle cx="18.55" cy="16.1" r="1.2" fill="#FFFFFF"/>
-  <circle cx="5.45" cy="7.9" r="0.85" fill="#3ECF8E" opacity="0.85"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Orrery favicon"><rect x="0" y="0" width="128" height="128" rx="23" fill="#141414"/><path d="M14 12H63L76 25V83L63 96H14L1 83V25Z M22 29L18 33V75L22 79H55L59 75V33L55 29Z" fill="#3fcf8e" fill-rule="evenodd" transform="translate(25.5 10)"/></svg>

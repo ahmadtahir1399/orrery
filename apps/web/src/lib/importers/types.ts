@@ -8,7 +8,7 @@
  *      converts them into the `NormalizedRecord` shape (same shape for
  *      every adapter — the lowest common denominator).
  *   2. `mapRecord(rec, mapping)` projects a single normalized record onto
- *      TaskNebula's issue shape, honoring user-chosen column / field
+ *      Orrery's issue shape, honoring user-chosen column / field
  *      overrides supplied via `mapping`.
  *   3. The runner inserts mapped records into the `issues` table and
  *      updates the `import_jobs` row with progress / errors.
@@ -23,22 +23,54 @@ export type NormalizedRecord = {
   key: string;
   title: string;
   description: string | null;
-  /** Free-form source status string; mapped to a TaskNebula workflow status downstream. */
+  /** Free-form source status string; mapped to an Orrery workflow status downstream. */
   status: string | null;
   /** Source priority string ('high', '1', 'P0'…); normalized by `mapRecord`. */
   priority: string | null;
   labels: string[];
-  /** Email is the bridge field for matching to TaskNebula users. */
+  /** Email is the bridge field for matching to Orrery users. */
   assigneeEmail: string | null;
   /** Source key of the parent issue / epic if any (resolved by the runner). */
   parentKey: string | null;
   createdAt: string | null;
   comments: NormalizedComment[];
+  /** Source issue type name ('Bug', 'Story', 'Sub-task'…), when known. */
+  issueType?: string | null;
+  /**
+   * Source account id for the assignee (Jira Cloud). Jira usually hides email
+   * addresses, so the runner also matches by linked account and display name.
+   */
+  assigneeAccountId?: string | null;
+  assigneeName?: string | null;
+  /** The sprint the issue currently belongs to in the source, if any. */
+  sprint?: NormalizedSprint | null;
+  /** Attachment references; the adapter downloads the bytes at run time. */
+  attachments?: NormalizedAttachment[];
 };
 
 export type NormalizedComment = {
   authorEmail: string | null;
   body: string;
+  createdAt: string | null;
+  authorAccountId?: string | null;
+  authorName?: string | null;
+};
+
+export type NormalizedSprint = {
+  /** Stable source id, used to create each sprint once per import. */
+  sourceId: string;
+  name: string;
+  state: 'active' | 'closed' | 'future';
+  goal: string | null;
+  startDate: string | null;
+  endDate: string | null;
+};
+
+export type NormalizedAttachment = {
+  sourceId: string;
+  filename: string;
+  mimeType: string;
+  size: number;
   createdAt: string | null;
 };
 
@@ -48,7 +80,7 @@ export type NormalizedComment = {
  * organization / project / reporter / workflow-status ids based on the
  * job's workspace + the resolved mapping.
  */
-export type TaskNebulaIssue = {
+export type OrreryIssue = {
   sourceKey: string;
   title: string;
   description: string | null;
@@ -63,7 +95,13 @@ export type TaskNebulaIssue = {
     authorEmail: string | null;
     body: string;
     createdAt: Date | null;
+    authorAccountId?: string | null;
+    authorName?: string | null;
   }>;
+  assigneeAccountId?: string | null;
+  assigneeName?: string | null;
+  sprint?: NormalizedSprint | null;
+  attachments?: NormalizedAttachment[];
 };
 
 /**
@@ -74,7 +112,7 @@ export type ImportMapping = {
   /** CSV column → NormalizedRecord field. */
   columns?: Partial<Record<keyof NormalizedRecord, string>>;
   /** Optional default issue type when the source doesn't tell us one. */
-  defaultType?: TaskNebulaIssue['type'];
+  defaultType?: OrreryIssue['type'];
   /** Adapter-specific config (api keys, repo, site, etc). */
   config?: Record<string, unknown>;
 };
@@ -94,8 +132,18 @@ export interface Importer<TInput = unknown> {
    */
   parseSource(input: TInput): Promise<NormalizedRecord[]>;
 
-  /** Project a single normalized record onto TaskNebula's issue shape. */
-  mapRecord(rec: NormalizedRecord, mapping: ImportMapping): TaskNebulaIssue;
+  /** Project a single normalized record onto Orrery's issue shape. */
+  mapRecord(rec: NormalizedRecord, mapping: ImportMapping): OrreryIssue;
+
+  /**
+   * Download one attachment's bytes with the same credentials `parseSource`
+   * used. Optional: adapters without attachments omit it.
+   */
+  downloadAttachment?(
+    input: TInput,
+    attachment: NormalizedAttachment,
+    maxBytes: number
+  ): Promise<{ body: Buffer; contentType: string }>;
 }
 
 /**
@@ -103,18 +151,10 @@ export interface Importer<TInput = unknown> {
  * Recognized: 'critical' | 'high' | 'medium' | 'low' | 'none'.
  * Numeric priorities ('1'..'5', 'P0'..'P4') are normalized too.
  */
-export function normalizePriority(
-  value: string | null | undefined
-): TaskNebulaIssue['priority'] {
+export function normalizePriority(value: string | null | undefined): OrreryIssue['priority'] {
   if (!value) return 'medium';
   const v = String(value).trim().toLowerCase();
-  if (
-    v === 'critical' ||
-    v === 'urgent' ||
-    v === '1' ||
-    v === 'p0' ||
-    v === 'p1'
-  ) {
+  if (v === 'critical' || v === 'urgent' || v === '1' || v === 'p0' || v === 'p1') {
     return 'critical';
   }
   if (v === 'high' || v === '2' || v === 'p2') return 'high';
@@ -128,12 +168,12 @@ export function normalizePriority(
 
 /**
  * Map a free-form type / kind string onto our enum. Defaults to 'task'
- * because that's the broadest TaskNebula issue type.
+ * because that's the broadest Orrery issue type.
  */
 export function normalizeType(
   value: string | null | undefined,
-  fallback: TaskNebulaIssue['type'] = 'task'
-): TaskNebulaIssue['type'] {
+  fallback: OrreryIssue['type'] = 'task'
+): OrreryIssue['type'] {
   if (!value) return fallback;
   const v = String(value).trim().toLowerCase();
   if (v === 'bug' || v === 'defect') return 'bug';

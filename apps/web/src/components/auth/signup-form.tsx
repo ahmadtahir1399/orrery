@@ -40,7 +40,15 @@ type SignupErrorKey =
   | 'project_invite_invalid'
   | 'signup_failed';
 
-export function SignUpForm() {
+interface AuthEntryFormProps {
+  /**
+   * OAuth providers resolved by the server page. When present the form renders
+   * immediately and skips the client-side setup/provider round trips.
+   */
+  initialOAuthProviders?: { github: boolean; google: boolean };
+}
+
+export function SignUpForm({ initialOAuthProviders }: AuthEntryFormProps = {}) {
   const t = useTranslations('authExtra');
   const tAuth = useTranslations('auth');
   const router = useRouter();
@@ -50,13 +58,16 @@ export function SignUpForm() {
   const [passwordError, setPasswordError] = useState('');
   const [formError, setFormError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [checkingSetup, setCheckingSetup] = useState(true);
+  const [checkingSetup, setCheckingSetup] = useState(!initialOAuthProviders);
   const [projectInviteToken, setProjectInviteToken] = useState<string | null>(null);
-  const [oauthProviders, setOauthProviders] = useState<OAuthProviderAvailability>(
-    EMPTY_OAUTH_PROVIDER_AVAILABILITY
+  const [oauthProviders, setOauthProviders] = useState<OAuthProviderAvailability>(() =>
+    initialOAuthProviders
+      ? normalizeOAuthProviderAvailability({ providers: initialOAuthProviders })
+      : EMPTY_OAUTH_PROVIDER_AVAILABILITY
   );
 
   useEffect(() => {
+    if (initialOAuthProviders) return;
     let mounted = true;
 
     async function loadEntryState() {
@@ -93,7 +104,7 @@ export function SignUpForm() {
     return () => {
       mounted = false;
     };
-  }, [router]);
+  }, [router, initialOAuthProviders]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

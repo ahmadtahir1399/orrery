@@ -17,14 +17,35 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Plus, Building2, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useOrganization } from '@/lib/hooks/use-organization';
 
 interface CreateOrganizationDialogProps {
   /** Optional custom trigger element. Defaults to a "New Organization" button. */
   trigger?: React.ReactNode;
 }
 
+/** Error codes returned by POST /api/organizations. */
+type CreateOrganizationErrorCode = 'SLUG_TAKEN' | 'ORG_LIMIT_REACHED' | 'ORG_CREATION_DISABLED';
+
+class CreateOrganizationError extends Error {
+  constructor(readonly code: CreateOrganizationErrorCode | null) {
+    super(code ?? 'CREATE_ORGANIZATION_FAILED');
+  }
+}
+
+export function slugifyOrganizationName(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+}
+
 export function CreateOrganizationDialog({ trigger }: CreateOrganizationDialogProps) {
   const [open, setOpen] = useState(false);
+  const setCurrentOrganization = useOrganization((s) => s.setCurrentOrganization);
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const router = useRouter();
@@ -34,11 +55,7 @@ export function CreateOrganizationDialog({ trigger }: CreateOrganizationDialogPr
 
   const handleNameChange = (value: string) => {
     setName(value);
-    const generatedSlug = value
-      .toLowerCase()
-      .replace(/\s+/g, '-')
-      .replace(/[^a-z0-9-]/g, '');
-    setSlug(generatedSlug);
+    setSlug(slugifyOrganizationName(value));
   };
 
   const createOrgMutation = useMutation({
@@ -50,27 +67,45 @@ export function CreateOrganizationDialog({ trigger }: CreateOrganizationDialogPr
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || t('org_create_error_title'));
+        const error = (await response.json().catch(() => ({}))) as { code?: string };
+        const code =
+          error.code === 'SLUG_TAKEN' ||
+          error.code === 'ORG_LIMIT_REACHED' ||
+          error.code === 'ORG_CREATION_DISABLED'
+            ? error.code
+            : null;
+        throw new CreateOrganizationError(code);
       }
 
-      return response.json();
+      return (await response.json()) as { id: string; name: string };
     },
     onSuccess: (data) => {
       toast({
         title: t('org_created_title'),
         description: t('org_created_description', { name: data.name }),
       });
-      queryClient.invalidateQueries({ queryKey: ['organizations'] });
+      // Switch into the new organization so the owner lands in it right away.
+      setCurrentOrganization(data.id);
+      queryClient.invalidateQueries();
       setOpen(false);
       setName('');
       setSlug('');
+      router.push('/dashboard');
       router.refresh();
     },
-    onError: () => {
+    onError: (error) => {
+      const code = error instanceof CreateOrganizationError ? error.code : null;
+      const description =
+        code === 'SLUG_TAKEN'
+          ? t('org_slug_taken')
+          : code === 'ORG_LIMIT_REACHED'
+            ? t('org_create_limit')
+            : code === 'ORG_CREATION_DISABLED'
+              ? t('org_create_disabled')
+              : t('org_create_error_description');
       toast({
         title: t('org_create_error_title'),
-        description: t('org_create_error_title'),
+        description,
         variant: 'destructive',
       });
     },
@@ -119,17 +154,15 @@ export function CreateOrganizationDialog({ trigger }: CreateOrganizationDialogPr
 
           <div className="space-y-2">
             <Label htmlFor="org-slug">{t('org_slug_label')}</Label>
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground shrink-0 text-sm">{'tasknebula.io/'}</span>
-              <Input
-                id="org-slug"
-                placeholder={t('org_slug_placeholder')}
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
-                pattern="[a-z0-9-]+"
-                required
-              />
-            </div>
+            <Input
+              id="org-slug"
+              placeholder={t('org_slug_placeholder')}
+              value={slug}
+              onChange={(e) => setSlug(e.target.value.toLowerCase())}
+              pattern="[a-z0-9-]+"
+              maxLength={100}
+              required
+            />
             <p className="text-muted-foreground text-xs">{t('org_slug_helper')}</p>
           </div>
 

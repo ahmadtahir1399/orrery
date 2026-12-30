@@ -25,7 +25,7 @@ import {
   and,
   gte,
   desc,
-} from '@tasknebula/db';
+} from '@orrery/db';
 import { isAiFeatureEnabled } from '@/lib/ai/feature-gate';
 import {
   catchMeUp,
@@ -127,7 +127,7 @@ export async function GET(request: NextRequest) {
     // do NOT throw when no key is present; the heuristic fills in.
     const [membership] = await listActiveOrganizationMemberships(userId);
 
-    let provider: 'native' | 'anthropic' | 'openai' = 'native';
+    let provider: 'native' | 'anthropic' | 'openai' | 'gemini' = 'native';
     let apiKey: string | null = null;
     let model: string | null = null;
 
@@ -147,12 +147,15 @@ export async function GET(request: NextRequest) {
       );
       model = workspace.model?.trim() || CATCH_ME_UP_DEFAULT_MODEL;
 
-      const anthropicKey = resolveProviderApiKeyFromSettings(
-        orgSettings,
-        'anthropic',
-        platformStore
-      );
-      if (anthropicKey) {
+      const geminiKey = resolveProviderApiKeyFromSettings(orgSettings, 'gemini', platformStore);
+      const anthropicKey = geminiKey
+        ? null
+        : resolveProviderApiKeyFromSettings(orgSettings, 'anthropic', platformStore);
+      if (geminiKey) {
+        // Free tier first; a non-Gemini model id falls back to the default.
+        provider = 'gemini';
+        apiKey = geminiKey;
+      } else if (anthropicKey) {
         provider = 'anthropic';
         apiKey = anthropicKey;
       } else {

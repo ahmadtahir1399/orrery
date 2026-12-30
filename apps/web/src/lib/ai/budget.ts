@@ -33,7 +33,7 @@
 
 import crypto from 'node:crypto';
 import { sql } from 'drizzle-orm';
-import { db, llmCallAudit, orgTokenBudgets, type OrgTokenBudget } from '@tasknebula/db';
+import { db, llmCallAudit, orgTokenBudgets, type OrgTokenBudget } from '@orrery/db';
 
 export type BudgetCheckResult =
   | { allowed: true }
@@ -87,6 +87,8 @@ const MODEL_PRICING: Array<{ match: RegExp; inputPer1k: number; outputPer1k: num
   { match: /^gpt-4o/i, inputPer1k: 0.0025, outputPer1k: 0.01 },
   { match: /^gpt-4/i, inputPer1k: 0.01, outputPer1k: 0.03 },
   { match: /^gpt-3\.5/i, inputPer1k: 0.0005, outputPer1k: 0.0015 },
+  // Google Gemini (free tier via the OpenAI-compatible endpoint)
+  { match: /^gemini/i, inputPer1k: 0, outputPer1k: 0 },
   // Anthropic
   { match: /^claude-opus/i, inputPer1k: 0.015, outputPer1k: 0.075 },
   { match: /^claude-sonnet/i, inputPer1k: 0.003, outputPer1k: 0.015 },

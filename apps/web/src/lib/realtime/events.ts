@@ -34,7 +34,29 @@ export type RealtimeEventType =
   | 'project.deleted'
   | 'member.added'
   | 'member.updated'
-  | 'member.removed';
+  | 'member.removed'
+  // Chat activity: carries ids only (no message content) so it is safe to fan
+  // out org-wide like the issue events above.
+  | 'chat.message.created'
+  // Voice calls starting/ending in a room. Ids only; clients resolve the
+  // details through the access-checked live-calls endpoint.
+  | 'call.started'
+  | 'call.ended'
+  // A persisted in-app notification for exactly one user. Delivered ONLY to
+  // `targetUserId` (see the SSE route); its payload may contain content.
+  | 'notification.created';
+
+/** Display data for a `notification.created` event. */
+export interface RealtimeNotificationPayload {
+  notificationId: string;
+  kind: 'chat_mention';
+  link: string | null;
+  actorName: string | null;
+  actorImage: string | null;
+  roomTitle: string | null;
+  projectName: string | null;
+  preview: string;
+}
 
 export interface RealtimeEvent {
   type: RealtimeEventType;
@@ -43,6 +65,8 @@ export interface RealtimeEvent {
   issueId?: string;
   organizationId?: string;
   targetUserId?: string;
+  roomId?: string;
+  notification?: RealtimeNotificationPayload;
   userId: string; // who triggered the event
   timestamp: number;
 }
@@ -51,7 +75,7 @@ type Listener = (event: RealtimeEvent) => void;
 
 /** All realtime events share one channel; the SSE consumer filters by org
  *  membership + originating user before forwarding to a browser. */
-const REALTIME_CHANNEL = 'tasknebula:realtime';
+const REALTIME_CHANNEL = 'orrery:realtime';
 
 /** Identifies this Node process so the Redis bridge can skip events we
  *  published ourselves (already delivered to local subscribers synchronously). */
@@ -84,7 +108,16 @@ class RealtimeEventBus {
 export const eventBus = new RealtimeEventBus();
 
 type RealtimeEventContext = Partial<
-  Pick<RealtimeEvent, 'projectId' | 'sprintId' | 'issueId' | 'organizationId' | 'targetUserId'>
+  Pick<
+    RealtimeEvent,
+    | 'projectId'
+    | 'sprintId'
+    | 'issueId'
+    | 'organizationId'
+    | 'targetUserId'
+    | 'roomId'
+    | 'notification'
+  >
 >;
 
 function createRealtimeEvent(
@@ -150,7 +183,7 @@ async function fanOutToRedis(event: RealtimeEvent): Promise<void> {
 
 declare global {
   // eslint-disable-next-line no-var -- required for global augmentation
-  var __tasknebulaRealtimeBridge__: Promise<void> | undefined;
+  var __orreryRealtimeBridge__: Promise<void> | undefined;
 }
 
 /**
@@ -160,10 +193,10 @@ declare global {
  * reload) and is a no-op when Redis is not configured. Never rejects.
  */
 export function ensureRealtimeBridge(): Promise<void> {
-  if (!global.__tasknebulaRealtimeBridge__) {
-    global.__tasknebulaRealtimeBridge__ = startRealtimeBridge();
+  if (!global.__orreryRealtimeBridge__) {
+    global.__orreryRealtimeBridge__ = startRealtimeBridge();
   }
-  return global.__tasknebulaRealtimeBridge__;
+  return global.__orreryRealtimeBridge__;
 }
 
 async function startRealtimeBridge(): Promise<void> {

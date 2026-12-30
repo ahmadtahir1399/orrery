@@ -44,7 +44,10 @@
     "audit_logs": "审计日志",
     "system": "系统",
     "updates": "更新",
-    "ai_transparency": "AI 透明度"
+    "ai_transparency": "AI 透明度",
+    "all_projects": "全部项目",
+    "initiatives": "倡议",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "创建事项",
@@ -410,6 +413,9 @@
       "openInNewTab": "在新标签页中打开",
       "more": "更多操作",
       "duplicate": "复制",
+      "duplicateTitle": "{title}（副本）",
+      "duplicated": "已创建 {key}",
+      "duplicateFailed": "复制事项失败",
       "archive": "归档",
       "delete": "删除",
       "deleteConfirm": "删除此事项？此操作无法撤销。",
@@ -481,7 +487,7 @@
     "viewDockerTag": "查看 Docker 标签",
     "published": "于 {date} 发布",
     "lastChecked": "上次检查于 {time}",
-    "checksDisabledHint": "更新检查已关闭。设置 TASKNEBULA_ENABLE_UPDATE_CHECK=true 即可在此处查看新版本。",
+    "checksDisabledHint": "更新检查已关闭。设置 ORRERY_ENABLE_UPDATE_CHECK=true 即可在此处查看新版本。",
     "notCheckedHint": "暂无版本信息。运行检查以与最新发布的版本进行比较。",
     "releaseNotes": "发布说明",
     "viewRelease": "在 GitHub 上查看发布",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "移除标记",
     "copyMarkdown": "复制为 Markdown",
     "copied": "已复制到剪贴板",
-    "comingSoon": "敬请期待",
-    "flagFailed": "更新标记失败"
+    "comingSoon": "敬请期待"
   },
   "issueHeaderExtra": {
     "flagged": "已标记",
@@ -713,7 +718,10 @@
         "voiceRoom": "语音房间"
       },
       "live": "在线",
-      "offline": "离线"
+      "offline": "离线",
+      "callControls": "通话控制",
+      "openCall": "打开 {room}",
+      "muteShortcut": "按 {shortcut} 静音或取消静音"
     }
   },
   "dashboardExtra": {
@@ -994,7 +1002,9 @@
           "title": "暂无提及",
           "hint": "当队友 @ 提及你或评论你时，会显示在这里。"
         }
-      }
+      },
+      "mute_sounds": "静音通知提示音",
+      "unmute_sounds": "开启通知提示音"
     },
     "filter": {
       "search_placeholder": "搜索通知…",
@@ -1102,6 +1112,16 @@
         "snooze_title": "已暂缓",
         "snooze_description": "暂缓至明天（后端占位）。"
       }
+    },
+    "realtime": {
+      "someone": "有人",
+      "mentionTitle": "{name} 提及了你",
+      "mentionTitleIn": "{name} 在 {place} 中提及了你",
+      "mentionFallbackBody": "打开对话以回复。",
+      "open": "打开",
+      "callStartedTitle": "{name} 在 {place} 发起了通话",
+      "callStartedBody": "{project} · 加入即可实时交谈。",
+      "joinCall": "加入"
     }
   },
   "issuesViews": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "已选择 {count} 项",
+      "select_issue": "选择 {key}",
+      "clear_selection": "清除选择",
       "update": "更新",
       "change_status": "更改状态",
       "change_priority": "更改优先级",
@@ -1463,7 +1485,9 @@
     "log_work": "记录工时",
     "add_log_work": "+ 记录工时",
     "no_work_logged": "尚未记录工时。",
-    "anon_user_name": "你"
+    "anon_user_name": "你",
+    "status_transition_not_allowed": "此项目的工作流不允许从当前状态转到此状态",
+    "status_transition_not_allowed_short": "不允许"
   },
   "kanban": {
     "loadFailed": "加载问题失败",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "这里还没有问题",
       "emptyBody": "将工作拖入 <strong>{name}</strong>，或创建一个。",
       "newIssue": "新建问题",
-      "generateWithAi": "使用 AI 生成"
+      "generateWithAi": "使用 AI 生成",
+      "dropNotAllowed": "工作流不允许"
     },
     "card": {
       "urgentPriority": "紧急优先级",
@@ -1550,6 +1575,10 @@
     "org_created_title": "组织已创建",
     "org_created_description": "{name} 已成功创建。",
     "org_create_error_title": "创建组织失败",
+    "org_create_error_description": "出了点问题，请重试。",
+    "org_slug_taken": "该 URL 标识已被占用，请换一个。",
+    "org_create_limit": "你拥有的组织数量已达上限。",
+    "org_create_disabled": "此服务器已关闭创建组织功能，请向管理员申请邀请。",
     "org_switch_aria": "切换组织",
     "org_select": "选择组织",
     "org_none": "暂无组织",
@@ -1800,6 +1829,11 @@
       "coming_soon": "即将推出",
       "connect": "连接",
       "connect_jira": "连接 Jira",
+      "connect_slack": "连接 Slack",
+      "slack_workspace": "工作区：{label}",
+      "slack_disconnect_confirm": "要将 Slack 与此工作区断开连接吗？",
+      "slack_not_configured": "此服务器尚未配置。平台管理员可在“管理 → 集成”中添加 Slack 凭据。",
+      "jira_not_configured": "此服务器尚未配置。平台管理员可在“管理 → 集成”中添加 Jira 凭据。",
       "connect_github": "连接 GitHub",
       "connect_sentry": "连接 Sentry",
       "disconnect": "断开连接",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Webhook 设置已成功保存。",
       "created_toast_desc": "Webhook 已成功创建。",
       "save_failed_title": "保存失败",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "在这些时段内，我们不会发送邮件。支持类似 22:00–08:00 的跨夜时间段。",
       "working": "处理中…",
       "save_changes": "保存更改",
-      "skeleton_loading": "正在加载通知设置..."
+      "skeleton_loading": "正在加载通知设置...",
+      "alerts_heading": "声音与桌面提醒",
+      "alerts_desc": "这些设置仅适用于当前浏览器，并会立即保存。",
+      "alerts_sound_title": "通知提示音",
+      "alerts_sound_desc": "有人提及你时播放提示音。",
+      "alerts_test_sound": "试听",
+      "alerts_chat_title": "聊天消息提示音",
+      "alerts_chat_desc": "在打开的项目聊天中收到新消息时播放轻柔提示音。",
+      "alerts_volume_title": "音量",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "桌面通知",
+      "alerts_desktop_desc": "当 Orrery 在后台运行时显示系统通知。",
+      "alerts_desktop_denied": "此网站的通知已被阻止。请在浏览器的网站设置中允许通知，然后重试。",
+      "alerts_desktop_unsupported": "此浏览器不支持桌面通知。",
+      "alerts_desktop_test_title": "桌面通知已开启",
+      "alerts_desktop_test_body": "当 Orrery 在后台运行时，提及你的消息会显示在这里。",
+      "alerts_call_title": "来电提醒",
+      "alerts_call_desc": "队友在你有权访问的房间发起通话时响铃并显示加入提示。",
+      "alerts_call_sounds_title": "通话加入和离开提示音",
+      "alerts_call_sounds_desc": "有人加入或离开你所在的通话时播放轻柔提示音。",
+      "alerts_test_call_sound": "试听通话提示音"
     },
     "appearance": {
       "load_failed": "加载外观设置失败",
@@ -2110,10 +2164,6 @@
       "mode_dark": "深色",
       "mode_system": "系统",
       "palette_kicker": "调色板",
-      "color_theme_heading": "颜色主题",
-      "color_theme_desc": "用于交互和品牌强调的主色调。",
-      "accent_label": "强调色",
-      "color_theme_sr": "颜色主题选择",
       "appearance_kicker": "外观",
       "visual_style_heading": "视觉风格",
       "visual_style_desc": "整个工作区的整体表面处理风格。",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "早期版本中使用的紧凑几何字体。",
       "font_sample": "Aa",
-      "theme_default": "蓝色",
-      "theme_ocean": "青绿色",
-      "theme_forest": "绿色",
-      "theme_sunset": "橙色",
-      "theme_purple": "紫色",
-      "theme_rose": "玫瑰色",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "主题自定义",
+      "themes_desc": "为浅色模式和深色模式各选择一个主题。颜色模式决定屏幕上显示哪一个。",
+      "light_themes_heading": "浅色主题",
+      "dark_themes_heading": "深色主题",
+      "themes_on_screen": "正在显示",
+      "switch_to_light": "切换到浅色模式",
+      "switch_to_dark": "切换到深色模式",
+      "style_modern_desc": "不透明的层叠表面，带有柔和的层次感。",
+      "style_glass_desc": "覆盖在环境光之上的半透明模糊表面。",
+      "style_minimal_desc": "边角更紧凑的扁平表面。",
+      "animations_desc": "界面动效与流畅的主题切换。",
+      "gradients_desc": "工作区背后的柔和环境色。",
+      "theme_name_orrery_light": "Orrery 浅色",
+      "theme_name_porcelain": "瓷白",
+      "theme_name_linen": "亚麻",
+      "theme_name_sage": "鼠尾草",
+      "theme_name_lavender": "薰衣草",
+      "theme_name_blush": "腮红",
+      "theme_name_glacier": "冰川",
+      "theme_name_dune": "沙丘",
+      "theme_name_slate": "石板",
+      "theme_name_plum": "梅子",
+      "theme_name_orrery_dark": "Orrery 深色",
+      "theme_name_midnight": "午夜",
+      "theme_name_obsidian": "黑曜石",
+      "theme_name_carbon": "碳黑",
+      "theme_name_ember": "余烬",
+      "theme_name_fjord": "峡湾",
+      "theme_name_evergreen": "常青",
+      "theme_name_nebula": "星云",
+      "theme_name_merlot": "梅洛",
+      "theme_name_abyss": "深渊"
     },
     "orgComms": {
       "toggle_enabled_label": "启用模块",
@@ -2218,6 +2294,8 @@
       "intro": "选择一个提供商，我们会自动填充一个合理的模型。粘贴你的 API 密钥（或留空以使用平台默认值）。一键完成。你可以在下方进行微调。",
       "provider_label": "提供商",
       "provider_native": "Orrery 原生（无 LLM）",
+      "provider_gemini": "Google Gemini（免费）",
+      "gemini_catalog": "Gemini 模型",
       "model_label": "模型",
       "manage_profiles": "管理已保存的配置文件",
       "select_model": "选择一个模型",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "提供商",
       "provider_native": "Orrery 原生",
+      "provider_gemini": "Google Gemini（免费）",
       "provider_custom": "自定义适配器",
       "quick_picks": "当前模型快捷选项",
       "custom_model_id": "自定义模型 ID",
@@ -2726,6 +2805,10 @@
         "selectPage": "从侧边栏选择一个页面以开始。",
         "noPages": "此空间中暂无页面。",
         "readOnly": "只读空间"
+      },
+      "accessDenied": {
+        "title": "你无权访问此工作区的文档",
+        "description": "请联系工作区管理员将你加入，或切换到你所属的工作区。"
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "暂无模板",
+    "no_templates_yet_hint": "创建模板即可重复使用工作项、项目和页面。",
+    "no_templates_yet_hint_member": "请联系工作区管理员添加模板。"
   },
   "projectConfig": {
     "loading": "加载中…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "更新于 {date}",
       "hint": {
         "openai": "当工作区尚未输入自己的 OpenAI 密钥时使用。以 sk-… 开头",
-        "anthropic": "当工作区尚未输入自己的 Anthropic 密钥时使用。以 sk-ant-… 开头"
+        "anthropic": "当工作区尚未输入自己的 Anthropic 密钥时使用。以 sk-ant-… 开头",
+        "gemini": "来自 Google AI Studio 的免费密钥，供所有没有自己密钥的工作区使用。以 AIza… 开头"
       },
       "saveFailedDescription": "无法保存凭据。请重试。",
       "removeFailedDescription": "无法移除凭据。请重试。",
@@ -3930,7 +4017,7 @@
         "testSent": "测试邮件已发送",
         "testSentDescription": "已通过 {source} 配置投递至 {recipient}。",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "主机",
         "port": "端口",
         "username": "用户名",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3 密钥",
         "s3SecretKeyStored": "S3 密钥（已存储：{preview}）",
         "s3SecretPlaceholder": "S3 secret",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "自定义 S3 端点",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "匿名",
     "initiative_detail_blockers_label": "阻碍因素：",
     "initiative_detail_next_label": "下一步：",
-    "initiative_detail_error_load": "无法加载计划。"
+    "initiative_detail_error_load": "无法加载计划。",
+    "initiative_form_edit_title": "编辑倡议",
+    "initiative_form_dialog_description": "将相关项目归入同一工作流。进度会从每个关联项目汇总。",
+    "initiative_form_target_date": "目标日期",
+    "initiative_form_parent": "上级倡议",
+    "initiative_form_parent_none": "无（顶层）",
+    "initiative_form_parent_hint": "将此倡议放在另一个倡议之下，最多 5 层。",
+    "initiative_form_projects": "项目",
+    "initiative_form_projects_hint": "进度根据这些项目中的事项计算。",
+    "initiative_form_projects_empty": "此工作区还没有项目。",
+    "initiative_form_projects_create": "创建项目",
+    "initiative_form_save": "保存更改",
+    "initiative_form_saving": "正在保存...",
+    "initiative_form_saved_title": "倡议已更新",
+    "initiative_form_saved_description": "你的更改已保存。",
+    "initiative_form_error_depth": "倡议最多只能嵌套 5 层。",
+    "initiative_form_error_name_taken": "此工作区中已存在同名倡议。",
+    "initiative_form_error_cycle": "不能将倡议移动到它自己的子倡议之下。",
+    "initiative_detail_edit": "编辑",
+    "initiative_detail_delete": "删除倡议",
+    "initiative_detail_delete_title": "删除此倡议？",
+    "initiative_detail_delete_description": "“{name}”及其状态更新将被永久删除。关联的项目不受影响。",
+    "initiative_detail_delete_has_children": "请先移动或删除它的子倡议。",
+    "initiative_detail_deleted_title": "倡议已删除",
+    "initiative_detail_target": "目标：{date}",
+    "initiative_detail_no_target": "无目标日期",
+    "initiative_detail_parent": "所属",
+    "initiative_detail_manage_projects": "管理",
+    "initiative_detail_link_projects": "关联项目",
+    "initiative_detail_add_sub_initiative": "添加子倡议",
+    "initiative_detail_no_sub_initiatives": "还没有子倡议。"
   },
   "pagesProjects": {
     "metaTitle": "项目 | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, other {问题}}",
     "sprintLabel": "{count, plural, other {冲刺}}",
     "dialogDescription": "项目继承当前组织，也可以选择归属于某个团队空间。",
-    "closeDialog": "关闭对话框",
     "projectName": "项目名称",
     "projectNamePlaceholder": "我的精彩项目",
     "projectKey": "项目标识",
@@ -5062,6 +5178,10 @@
       "body": "我们已向您发送了验证链接。点击链接确认您的邮箱地址并继续。该链接将在 24 小时后过期。",
       "didntGet": "没收到邮件？请检查垃圾邮件文件夹或重新发送。",
       "backToSignIn": "返回登录"
+    },
+    "signOut": {
+      "title": "正在退出登录",
+      "description": "稍后将跳转到登录页面。"
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Sign in",
           "createWorkspace": "Create workspace"
         },
-        "copyright": "© {year} Orrery。保留所有权利。",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear, and Plane are trademarks of their respective owners."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "使用 Atlassian 邮箱 + API 令牌连接。暂不支持冲刺和附件。"
+          "description": "使用已连接的 Jira 站点，或 Atlassian 邮箱 + API 令牌。导入事务类型、评论、冲刺和附件。"
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "选择一个项目",
       "noProjectsAvailable": "在运行导入之前创建一个项目。",
       "noPreviewRows": "在此来源中未找到可导入的记录。",
-      "networkError": "网络错误。请再试一次。"
+      "networkError": "网络错误。请再试一次。",
+      "jiraUseConnection": "使用已连接的 Jira 站点（{site}）",
+      "jiraUseConnectionHint": "使用在“设置 → 集成”中连接的 Jira 账号导入，无需 API 令牌。",
+      "errors": {
+        "invalid_request": "导入请求不完整。请刷新页面后重试。",
+        "forbidden": "你没有向此工作区或项目导入的权限。",
+        "project_not_found": "目标项目已不存在。",
+        "unknown_source": "不支持此导入来源。",
+        "jira_not_connected": "Jira 未连接。请在集成设置中连接，或使用 API 令牌。",
+        "jira_connection_invalid": "Jira 连接不完整。请在集成设置中重新连接 Jira。",
+        "jira_session_expired": "Jira 会话已过期。请在集成设置中重新连接 Jira。",
+        "jira_settings_permission": "只有工作区管理员可以通过已连接的 Jira 站点导入。",
+        "jira_credentials_missing": "请输入 Atlassian 站点、邮箱和 API 令牌。",
+        "jira_auth_failed": "Jira 拒绝了凭据。请检查邮箱和 API 令牌，或重新连接 Jira。",
+        "jira_forbidden": "该 Jira 账户无法浏览这些项目。",
+        "jira_site_not_found": "未找到该 Jira 站点。请检查站点地址。",
+        "jira_query_invalid": "Jira 拒绝了搜索。请检查 JQL 查询。",
+        "jira_rate_limited": "Jira 正在限制请求。请几分钟后重试。",
+        "jira_unavailable": "Jira 当前不可用。请稍后重试。",
+        "jira_too_many_issues": "匹配的事务超过 20,000 个。请缩小 JQL 查询范围。",
+        "source_request_failed": "来源拒绝了请求。请检查凭据后重试。"
+      }
     },
     "members": {
       "kicker": "访问",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "{count} 小时前编辑",
     "editedDaysAgo": "{count} 天前编辑",
     "keyboardShortcuts": "键盘快捷键",
-    "keyboardShortcutsDescription": "使用这些快捷键在 taskNebula 中更快地操作。"
+    "keyboardShortcutsDescription": "使用这些快捷键在 Orrery 中更快地操作。"
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "正在发送…",
         "edited": "已编辑",
         "delete": "删除",
-        "messageDeleted": "消息已删除"
+        "messageDeleted": "消息已删除",
+        "edit": "编辑",
+        "editLabel": "编辑消息",
+        "editHint": "Enter 保存 · Esc 取消",
+        "save": "保存",
+        "editFailed": "无法编辑消息",
+        "actions": "消息操作",
+        "react": "用 {emoji} 回应"
       },
       "moderation": {
         "deletedCleared": "已删除的消息已清除",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter 发送 · Shift+Enter 换行 · @ 提及",
+      "newMessages": "{count, plural, other {# 条新消息}}",
+      "typing": {
+        "someone": "有人",
+        "one": "{name} 正在输入…",
+        "two": "{first} 和 {second} 正在输入…",
+        "many": "多人正在输入…"
+      },
+      "mentions": {
+        "listLabel": "提及队友",
+        "noMatches": "没有匹配的队友"
+      },
+      "day": {
+        "today": "今天",
+        "yesterday": "昨天"
+      },
+      "notify": {
+        "newMessageIn": "{place} 中有新消息",
+        "messageBody": "{name}：{preview}",
+        "attachment": "{count, plural, other {发送了 # 个附件}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "无法更新事项"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "创建你的组织",
+    "description": "组织包含你的项目、事项和团队。创建一个组织即可开始，你将成为所有者并可以邀请团队成员。",
+    "create_button": "创建组织",
+    "invite_hint": "要加入已有团队？请让该团队的管理员向你发送邀请。"
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "此事项已不存在，或你无权访问",
+    "workflowNotFound": "此项目没有用于状态变更的工作流",
+    "statusInvalid": "该状态不属于此项目的工作流",
+    "notAllowed": "项目工作流不允许此状态变更",
+    "actorForbidden": "你无权进行此状态变更",
+    "approvalRequired": "此状态变更需要审批后才能生效",
+    "policyInvalid": "此工作流转换配置有误，请联系管理员修复。",
+    "policyUnsupported": "此转换使用了暂时无法执行的规则",
+    "relationshipInvalid": "所选经办人或迭代不属于此项目",
+    "conflict": "事项已在此期间被更改，请刷新后重试。"
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "你的项目助手",
+    "openButton": "问 Orrey",
+    "openFullPage": "全页打开",
+    "emptyState": "可以让我概览你的项目，或告诉我要创建或修改哪个事项。",
+    "placeholder": "给 Orrey 发消息…",
+    "send": "发送",
+    "thinking": "思考中…",
+    "errorGeneric": "出了点问题，请重试。",
+    "rateLimited": "你发送消息太快了，请稍等后再试。",
+    "budgetExhausted": "此工作区的 AI 预算暂时已用完。添加你自己的密钥即可继续聊天。",
+    "newChat": "新对话",
+    "conversations": "对话",
+    "noConversations": "还没有对话。",
+    "untitledChat": "未命名对话",
+    "suggestionOverview": "给我所有项目的概览",
+    "suggestionMine": "有哪些分配给我？",
+    "suggestionUnassigned": "哪些事项尚未分配？",
+    "freeRemaining": "剩余免费消息：{remaining}/{limit}",
+    "freeResets": "重置时间：{time}",
+    "freeLimitTitle": "你的免费消息已用完",
+    "freeLimitBody": "添加你自己的 AI 密钥即可不限次数聊天，或等待免费消息重置。",
+    "noKeyTitle": "Orrey 尚未连接任何 AI 服务商",
+    "noKeyBody": "添加你自己的 AI 密钥即可开始聊天。",
+    "addKey": "添加密钥",
+    "usingOwnKey": "正在使用你的 {provider} 密钥",
+    "usingWorkspaceKey": "正在使用工作区的 {provider} 密钥",
+    "providerError": "无法连接 AI 服务商，请稍后再试。",
+    "providerAuthError": "AI 服务商拒绝了该密钥，请在“模型和密钥”中检查。",
+    "providerBusy": "AI 服务商当前繁忙，请稍后再试。",
+    "settingsButton": "模型和密钥",
+    "settingsTitle": "模型和 API 密钥",
+    "settingsDescription": "使用你自己的密钥可不限次数聊天。密钥会加密保存，保存后不会再显示。",
+    "provider": "服务商",
+    "model": "模型",
+    "modelHint": "选择推荐项，或输入你的密钥可用的任意模型。",
+    "apiKey": "API 密钥",
+    "apiKeyKeepHint": "留空则保留已保存的密钥（{preview}）。",
+    "getKey": "获取密钥",
+    "save": "保存",
+    "removeKey": "移除我的密钥",
+    "saved": "Orrey 设置已保存",
+    "removed": "你的密钥已移除",
+    "saveFailed": "保存失败，请重试。",
+    "keyRequired": "请输入此服务商的 API 密钥。",
+    "actionCreate": "创建事项",
+    "actionUpdate": "更新事项",
+    "actionAssign": "分配事项",
+    "actionTransition": "更改状态",
+    "actionComment": "添加评论",
+    "confirm": "确认",
+    "cancel": "取消",
+    "actionDone": "已完成",
+    "actionDoneKey": "已完成 · {key}",
+    "actionCancelled": "已取消",
+    "actionFailed": "无法完成此更改",
+    "fieldProject": "项目",
+    "fieldTitle": "标题",
+    "fieldPriority": "优先级",
+    "fieldAssignee": "负责人",
+    "fieldStatus": "状态",
+    "fieldIssue": "事项",
+    "fieldComment": "评论",
+    "fieldDescription": "描述",
+    "unassigned": "未分配",
+    "notAllowedForRole": "此请求的部分内容不在你的角色权限范围内。",
+    "priority": {
+      "critical": "紧急",
+      "high": "高",
+      "medium": "中",
+      "low": "低",
+      "none": "无"
+    }
   }
 }

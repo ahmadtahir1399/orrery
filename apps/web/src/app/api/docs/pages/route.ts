@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { auth } from '@/auth';
 import { createId } from '@paralleldrive/cuid2';
-import { and, createAuditLog, db, documentPages, eq } from '@tasknebula/db';
+import { and, createAuditLog, db, documentPages, eq } from '@orrery/db';
 import {
   buildDocumentPageResponse,
   createInitialRevision,
@@ -94,6 +94,15 @@ export async function GET(request: NextRequest) {
       const orgRole = await getOrganizationRole(session.user.id, organizationId);
       const permissions = getOrgDocumentPermissions(orgRole, isSuperAdmin);
       if (!permissions.canBrowse) {
+        // An organization the caller named but cannot browse (for example a
+        // foreign one) is refused like every other org-scoped endpoint; only
+        // the implicit default keeps the empty answer.
+        if (organizationIdParam) {
+          return NextResponse.json(
+            { error: 'You do not have permission to view these docs' },
+            { status: 403 }
+          );
+        }
         return NextResponse.json({ pages: [], space: null });
       }
 

@@ -17,6 +17,27 @@ jest.mock('next-auth/react', () => ({
   useSession: jest.fn(),
 }));
 
+// The global provider is exercised in the browser; here it is reduced to the
+// store plus the mocked next-themes setter so the settings logic is isolated.
+jest.mock('@/components/providers/theme-provider', () => ({
+  useAppTheme: () => {
+    const { useThemeStore: store } = jest.requireActual('@/lib/stores/theme-store');
+    const state = store();
+    return {
+      mode: mockTheme ?? 'system',
+      resolvedMode: mockTheme === 'dark' ? 'dark' : 'light',
+      lightTheme: state.lightTheme,
+      darkTheme: state.darkTheme,
+      visualStyle: state.visualStyle,
+      isGlass: state.visualStyle === 'glass',
+      setMode: (mode: string) => mockSetTheme(mode),
+      setLightTheme: state.setLightTheme,
+      setDarkTheme: state.setDarkTheme,
+      setVisualStyle: state.setVisualStyle,
+    };
+  },
+}));
+
 const mockUseTheme = useTheme as jest.MockedFunction<typeof useTheme>;
 const mockUseSession = useSession as jest.MockedFunction<typeof useSession>;
 
@@ -66,7 +87,8 @@ describe('AppearanceSettings', () => {
       update: jest.fn(),
     } as unknown as ReturnType<typeof useSession>);
     useThemeStore.setState({
-      colorTheme: 'rose',
+      lightTheme: 'blush',
+      darkTheme: 'merlot',
       visualStyle: 'glass',
       interfaceFont: 'figtree',
       enableAnimations: false,
@@ -98,7 +120,8 @@ describe('AppearanceSettings', () => {
     });
 
     expect(mockSetTheme).not.toHaveBeenCalled();
-    expect(useThemeStore.getState().colorTheme).toBe('rose');
+    expect(useThemeStore.getState().lightTheme).toBe('blush');
+    expect(useThemeStore.getState().darkTheme).toBe('merlot');
     expect(useThemeStore.getState().visualStyle).toBe('glass');
 
     await act(async () => {
@@ -108,7 +131,7 @@ describe('AppearanceSettings', () => {
   });
 
   it('keeps an explicit local color mode over a saved server system value and syncs it', async () => {
-    localStorage.setItem('tasknebula-color-mode', 'light');
+    localStorage.setItem('orrery-color-mode', 'light');
     mockTheme = 'light';
     mockAppearanceFetch({
       userId: 'user-1',
@@ -128,7 +151,7 @@ describe('AppearanceSettings', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /light/i })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: /^light$/i })).toHaveAttribute(
         'aria-pressed',
         'true'
       );
@@ -146,7 +169,7 @@ describe('AppearanceSettings', () => {
   });
 
   it('uses a saved server light mode instead of a stale local default system value', async () => {
-    localStorage.setItem('tasknebula-color-mode', 'system');
+    localStorage.setItem('orrery-color-mode', 'system');
     mockTheme = 'system';
     mockAppearanceFetch({
       userId: 'user-1',
@@ -162,14 +185,14 @@ describe('AppearanceSettings', () => {
     renderWithQueryClient(<AppearanceSettings />);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /light/i })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: /^light$/i })).toHaveAttribute(
         'aria-pressed',
         'true'
       );
     });
 
     expect(mockSetTheme).toHaveBeenCalledWith('light');
-    expect(localStorage.getItem('tasknebula-color-mode')).toBe('light');
+    expect(localStorage.getItem('orrery-color-mode')).toBe('light');
 
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 500));
@@ -178,8 +201,8 @@ describe('AppearanceSettings', () => {
   });
 
   it('keeps a pending explicit system choice over a saved server light mode after remount', async () => {
-    localStorage.setItem('tasknebula-color-mode', 'system');
-    localStorage.setItem('tasknebula-color-mode-pending-sync', 'system');
+    localStorage.setItem('orrery-color-mode', 'system');
+    localStorage.setItem('orrery-color-mode-pending-sync', 'system');
     mockTheme = 'system';
     mockAppearanceFetch({
       userId: 'user-1',
@@ -195,7 +218,7 @@ describe('AppearanceSettings', () => {
     renderWithQueryClient(<AppearanceSettings />);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /system/i })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: /^system$/i })).toHaveAttribute(
         'aria-pressed',
         'true'
       );
@@ -211,11 +234,11 @@ describe('AppearanceSettings', () => {
     expect(JSON.parse(init?.body as string)).toMatchObject({
       theme: 'system',
     });
-    expect(localStorage.getItem('tasknebula-color-mode-pending-sync')).toBeNull();
+    expect(localStorage.getItem('orrery-color-mode-pending-sync')).toBeNull();
   });
 
   it('saves an explicit local color mode when the server only has first-run defaults', async () => {
-    localStorage.setItem('tasknebula-color-mode', 'dark');
+    localStorage.setItem('orrery-color-mode', 'dark');
     mockTheme = 'dark';
     mockAppearanceFetch({
       userId: 'user-1',
@@ -256,12 +279,12 @@ describe('AppearanceSettings', () => {
     renderWithQueryClient(<AppearanceSettings />);
 
     await waitFor(() => {
-      expect(localStorage.getItem('tasknebula-color-mode')).toBe('system');
+      expect(localStorage.getItem('orrery-color-mode')).toBe('system');
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /light/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^light$/i }));
 
-    expect(localStorage.getItem('tasknebula-color-mode')).toBe('light');
+    expect(localStorage.getItem('orrery-color-mode')).toBe('light');
     expect(mockSetTheme).toHaveBeenCalledWith('light');
 
     await waitFor(() => {
@@ -290,7 +313,67 @@ describe('AppearanceSettings', () => {
     await waitFor(() => {
       expect(mockSetTheme).toHaveBeenCalledWith('light');
     });
-    expect(useThemeStore.getState().colorTheme).toBe('purple');
+    // A row saved before light/dark palettes existed maps its accent theme.
+    expect(useThemeStore.getState().lightTheme).toBe('lavender');
+    expect(useThemeStore.getState().darkTheme).toBe('nebula');
     expect(useThemeStore.getState().visualStyle).toBe('minimal');
+  });
+
+  it('applies explicit server light and dark palettes', async () => {
+    mockAppearanceFetch({
+      userId: 'user-1',
+      theme: 'dark',
+      lightTheme: 'porcelain',
+      darkTheme: 'midnight',
+      colorTheme: null,
+      visualStyle: 'glass',
+      interfaceFont: 'figtree',
+      animationsEnabled: true,
+      gradientsEnabled: true,
+      updatedAt: '2026-06-23T04:00:00.000Z',
+    });
+
+    renderWithQueryClient(<AppearanceSettings />);
+
+    await waitFor(() => {
+      expect(useThemeStore.getState().lightTheme).toBe('porcelain');
+    });
+    expect(useThemeStore.getState().darkTheme).toBe('midnight');
+    expect(screen.getByTestId('theme-option-midnight')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('offers ten light and ten dark themes and syncs a selection', async () => {
+    mockAppearanceFetch({
+      userId: 'user-1',
+      theme: 'dark',
+      lightTheme: 'orrery-light',
+      darkTheme: 'orrery-dark',
+      colorTheme: null,
+      visualStyle: 'modern',
+      interfaceFont: 'figtree',
+      animationsEnabled: true,
+      gradientsEnabled: true,
+      updatedAt: '2026-06-23T04:00:00.000Z',
+    });
+
+    renderWithQueryClient(<AppearanceSettings />);
+
+    await waitFor(() => {
+      expect(useThemeStore.getState().darkTheme).toBe('orrery-dark');
+    });
+    expect(screen.getAllByTestId(/^theme-option-/)).toHaveLength(20);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ember' }));
+    expect(useThemeStore.getState().darkTheme).toBe('ember');
+    expect(screen.getByTestId('theme-option-ember')).toHaveAttribute('aria-pressed', 'true');
+
+    await waitFor(() => {
+      expect(getAppearancePutCalls().length).toBeGreaterThan(0);
+    });
+    const lastPut = getAppearancePutCalls().at(-1)!;
+    expect(JSON.parse(lastPut[1]?.body as string)).toMatchObject({
+      darkTheme: 'ember',
+      lightTheme: 'orrery-light',
+    });
   });
 });

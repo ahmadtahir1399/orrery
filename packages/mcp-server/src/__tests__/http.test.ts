@@ -30,7 +30,7 @@ function jsonReq(body: unknown, headers: Record<string, string> = {}): Request {
 
 describe('createMcpHttpHandler', () => {
   const handler = createMcpHttpHandler({
-    env: { TASKNEBULA_API_URL: 'https://api.test' } as NodeJS.ProcessEnv,
+    env: { ORRERY_API_URL: 'https://api.test' } as NodeJS.ProcessEnv,
   });
 
   it('serves discovery JSON on GET', async () => {
@@ -67,7 +67,7 @@ describe('createMcpHttpHandler', () => {
   it('responds to initialize', async () => {
     const res = await handler(jsonReq({ jsonrpc: '2.0', id: 1, method: 'initialize' }));
     const body = await res.json();
-    expect(body.result.serverInfo.name).toBe('@tasknebula/mcp-server');
+    expect(body.result.serverInfo.name).toBe('@orrery/mcp-server');
     expect(body.result.protocolVersion).toBe(LATEST_PROTOCOL_VERSION);
   });
 
@@ -107,7 +107,7 @@ describe('createMcpHttpHandler', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('forwards a TaskNebula API key through a real tool call', async () => {
+  it('forwards an Orrery API key through a real tool call', async () => {
     let capturedUrl = '';
     let capturedInit: RequestInit | undefined;
     globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
@@ -135,6 +135,39 @@ describe('createMcpHttpHandler', () => {
     expect((capturedInit?.headers as Record<string, string>).Authorization).toBe(
       'Bearer sk_live_transport_test'
     );
+  });
+
+  it('returns a workflow rejection as an isError tool result with its typed code', async () => {
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          error: 'workflow_transition_actor_forbidden',
+          code: 'workflow_transition_actor_forbidden',
+        }),
+        { status: 403, statusText: 'Forbidden' }
+      )) as typeof fetch;
+
+    const res = await handler(
+      jsonReq(
+        {
+          jsonrpc: '2.0',
+          id: 5,
+          method: 'tools/call',
+          params: { name: 'transition_status', arguments: { issueId: 'i1', statusId: 's2' } },
+        },
+        { Authorization: 'Bearer sk_live_transport_test' }
+      )
+    );
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body.error).toBeUndefined();
+    expect(body.result.isError).toBe(true);
+    expect(JSON.parse(body.result.content[0].text)).toEqual({
+      error: 'workflow_transition_actor_forbidden',
+      status: 403,
+      code: 'workflow_transition_actor_forbidden',
+    });
   });
 
   it('returns Method not found for unknown method', async () => {

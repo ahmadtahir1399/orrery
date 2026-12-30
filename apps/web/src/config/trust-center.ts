@@ -51,10 +51,13 @@ export interface TrustCenterConfig {
   incidents: PublicIncident[];
   /** Contact for security questions / vulnerability reports. */
   contact: {
-    email: string;
-    pgpUrl?: string;
+    label: string;
+    href: string;
   };
 }
+
+/** Operator's public contact address (server-only); unset hides email links. */
+export const CONTACT_EMAIL = process.env.CONTACT_EMAIL?.trim() || null;
 
 export const TRUST_CENTER: TrustCenterConfig = {
   intro: {
@@ -112,7 +115,7 @@ export const TRUST_CENTER: TrustCenterConfig = {
   ],
   statusPage: {
     label: 'Orrery Status',
-    href: 'https://status.tasknebula.com',
+    href: '/api/health',
   },
   incidents: [
     {
@@ -124,7 +127,6 @@ export const TRUST_CENTER: TrustCenterConfig = {
         'maintenance window at our primary email sub-processor. No data loss; ' +
         'retries succeeded automatically.',
       status: 'resolved',
-      href: 'https://status.tasknebula.com/incidents/inc-2026-04-22',
     },
     {
       id: 'inc-2026-03-08',
@@ -134,12 +136,14 @@ export const TRUST_CENTER: TrustCenterConfig = {
         'Brief latency spike (~30 s) on the realtime channel during a regional ' +
         'failover. No data integrity impact.',
       status: 'resolved',
-      href: 'https://status.tasknebula.com/incidents/inc-2026-03-08',
     },
   ],
-  contact: {
-    email: 'security@tasknebula.com',
-  },
+  contact: CONTACT_EMAIL
+    ? { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }
+    : {
+        label: 'github.com/ahmadtahir1399/orrery/security',
+        href: 'https://github.com/ahmadtahir1399/orrery/security',
+      },
 };
 
 /**

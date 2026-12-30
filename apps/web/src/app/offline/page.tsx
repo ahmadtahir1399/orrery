@@ -16,14 +16,14 @@ export default function OfflinePage() {
         aria-labelledby="offline-title"
         className="animate-fade-up border-border bg-background grid w-full max-w-3xl overflow-hidden rounded-lg border sm:grid-cols-[12rem_minmax(0,1fr)]"
       >
-        <div className="bg-rail text-rail-foreground flex flex-col justify-between gap-8 p-6 sm:p-8">
+        <div className="bg-band text-band-muted flex flex-col justify-between gap-8 p-6 sm:p-8">
           <div
-            className="flex h-10 w-10 items-center justify-center rounded-md border border-white/15 text-white"
+            className="border-band-border text-band-foreground flex h-10 w-10 items-center justify-center rounded-md border"
             aria-hidden="true"
           >
             <WifiOff className="h-5 w-5" />
           </div>
-          <p className="kicker text-rail-foreground">{tAuth('network_error')}</p>
+          <p className="kicker text-band-muted">{tAuth('network_error')}</p>
         </div>
 
         <div className="p-6 sm:p-8">

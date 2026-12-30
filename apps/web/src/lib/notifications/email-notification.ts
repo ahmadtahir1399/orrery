@@ -5,7 +5,8 @@ import {
   emailTemplateTypeEnum,
   notificationPreferences,
   replaceVariables,
-} from '@tasknebula/db';
+  resolveEmailVariables,
+} from '@orrery/db';
 import { and, eq } from 'drizzle-orm';
 
 import { sendEmail as sendRawEmail, type SendEmailResult } from '@/lib/email/sender';
@@ -137,10 +138,11 @@ export async function renderNotificationEmail(params: {
 
   if (!template && !builtin) return null;
 
+  const variables = await resolveEmailVariables(params.organizationId, params.variables);
   return {
-    subject: replaceVariables(template?.subject ?? builtin!.subject, params.variables),
-    html: replaceVariables(template?.htmlBody ?? builtin!.html, params.variables),
-    text: replaceVariables(template?.textBody ?? builtin!.text, params.variables),
+    subject: replaceVariables(template?.subject ?? builtin!.subject, variables),
+    html: replaceVariables(template?.htmlBody ?? builtin!.html, variables),
+    text: replaceVariables(template?.textBody ?? builtin!.text, variables),
   };
 }
 

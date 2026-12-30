@@ -7,7 +7,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { db, users, systemAuditLogs, schema } from '@tasknebula/db';
+import { db, users, systemAuditLogs, schema } from '@orrery/db';
 import { and, count, eq, ne, sql } from 'drizzle-orm';
 import { auth } from '@/auth';
 import { isSuperAdmin } from '@/lib/auth/permissions';
@@ -102,9 +102,7 @@ export async function PATCH(
       // Serialize super-admin governance decisions so two concurrent demotions
       // cannot both observe the other administrator and leave the installation
       // without an active recovery account.
-      await tx.execute(
-        sql`select pg_advisory_xact_lock(hashtext('tasknebula.admin-user-governance'))`
-      );
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('orrery.admin-user-governance'))`);
 
       const [currentUser] = await tx.select().from(users).where(eq(users.id, userId)).limit(1);
       if (!currentUser) return { kind: 'not_found' as const };
@@ -229,9 +227,7 @@ export async function DELETE(
     const { userId } = await params;
 
     const transactionResult = await db.transaction(async (tx) => {
-      await tx.execute(
-        sql`select pg_advisory_xact_lock(hashtext('tasknebula.admin-user-governance'))`
-      );
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('orrery.admin-user-governance'))`);
 
       const [currentUser] = await tx
         .select({

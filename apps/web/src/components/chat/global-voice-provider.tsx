@@ -39,6 +39,8 @@ import {
 import { useMicrophoneMessageCatalog } from '@/components/chat/use-microphone-message-catalog';
 import { readStoredVoicePreferences } from '@/lib/chat/voice-preferences';
 import { chatClientDebug, chatClientError } from '@/lib/chat/debug';
+import { playNotificationSound, type NotificationSound } from '@/lib/notifications/sound';
+import { useNotificationAlertStore } from '@/lib/stores/notification-alert-store';
 const CALL_HEARTBEAT_INTERVAL_MS = 15_000;
 const MICROPHONE_ENABLE_TIMEOUT_MS = 7_000;
 const PENDING_MICROPHONE_PROMPT_UI_TIMEOUT_MS = 20_000;
@@ -1144,6 +1146,57 @@ export function GlobalVoiceProvider({ children }: { children: ReactNode }) {
     runtimeError,
     toggleMicrophone,
   ]);
+
+  // Audio cues for the call you are in: a tone when you connect, when others
+  // join or leave, and when you leave. Controlled by the "call sounds" setting.
+  useEffect(() => {
+    if (!activeRoom) {
+      return;
+    }
+    const playCue = (sound: NotificationSound) => {
+      const prefs = useNotificationAlertStore.getState();
+      if (prefs.callSounds) {
+        playNotificationSound(sound, prefs.volume);
+      }
+    };
+    const handleParticipantConnected = () => playCue('join');
+    const handleParticipantDisconnected = () => playCue('leave');
+    activeRoom.on(RoomEvent.ParticipantConnected, handleParticipantConnected);
+    activeRoom.on(RoomEvent.ParticipantDisconnected, handleParticipantDisconnected);
+    return () => {
+      activeRoom.off(RoomEvent.ParticipantConnected, handleParticipantConnected);
+      activeRoom.off(RoomEvent.ParticipantDisconnected, handleParticipantDisconnected);
+    };
+  }, [activeRoom]);
+
+  const wasConnectedRef = useRef(false);
+  useEffect(() => {
+    const isConnected = Boolean(currentSession) && connectionState === 'connected';
+    if (isConnected === wasConnectedRef.current) {
+      return;
+    }
+    wasConnectedRef.current = isConnected;
+    const prefs = useNotificationAlertStore.getState();
+    if (prefs.callSounds) {
+      playNotificationSound(isConnected ? 'join' : 'leave', prefs.volume, { force: true });
+    }
+  }, [connectionState, currentSession]);
+
+  // Ctrl/⌘+D toggles your microphone anywhere in the app while in a call
+  // (the same binding as Google Meet; it overrides the browser bookmark key).
+  useEffect(() => {
+    if (!currentSession) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey) return;
+      if (event.key.toLowerCase() !== 'd' || event.repeat) return;
+      event.preventDefault();
+      void toggleMicrophone();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentSession, toggleMicrophone]);
 
   const value = useMemo(
     () => ({

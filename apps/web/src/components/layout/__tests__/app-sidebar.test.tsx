@@ -94,8 +94,8 @@ jest.mock('@/components/organization/teamspace-switcher', () => ({
   TeamspaceSwitcher: () => <div data-testid="teamspace-switcher" />,
 }));
 
-jest.mock('@/components/branding/tasknebula-logo', () => ({
-  TaskNebulaLogo: () => <div data-testid="tasknebula-logo" />,
+jest.mock('@/components/branding/orrery-logo', () => ({
+  OrreryLogo: () => <div data-testid="orrery-logo" />,
 }));
 
 // livekit hooks are only used when a voice session is active; stub defensively
@@ -439,7 +439,7 @@ describe('AppSidebar', () => {
   });
 
   it('keeps configuration navigation expanded and non-collapsible on settings routes', () => {
-    window.localStorage.setItem('tasknebula.context-sidebar-collapsed', 'true');
+    window.localStorage.setItem('orrery.context-sidebar-collapsed', 'true');
     setPathname('/settings');
 
     render(
@@ -454,7 +454,7 @@ describe('AppSidebar', () => {
   });
 
   it('keeps the context-panel tree mounted when a saved preference collapses it', () => {
-    window.localStorage.setItem('tasknebula.context-sidebar-collapsed', 'true');
+    window.localStorage.setItem('orrery.context-sidebar-collapsed', 'true');
     setPathname('/dashboard');
 
     render(

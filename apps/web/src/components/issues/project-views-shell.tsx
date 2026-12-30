@@ -39,6 +39,8 @@ import {
 import { KanbanBoard } from '@/components/kanban/kanban-board';
 import { CreateIssueModal } from '@/components/issues/create-issue-modal';
 import { IssueDetailModal } from '@/components/issues/issue-detail-modal';
+import { BulkOperationsDialog } from '@/components/issues/bulk-operations-dialog';
+import { invalidateIssueCaches } from '@/lib/realtime/issue-cache';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -193,6 +195,8 @@ export function ProjectViewsShell({ projectId }: { projectId: string }) {
   const [activeViewType, setActiveViewType] = useState<ViewType>('list');
   const [filters, setFilters] = useState<BoardFilters>(DEFAULT_BOARD_FILTERS);
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
+  const [bulkSelection, setBulkSelection] = useState<Set<string>>(() => new Set());
+  const [bulkDialogOpen, setBulkDialogOpen] = useState(false);
   const [createIssueOpen, setCreateIssueOpen] = useState(false);
   const [saveViewOpen, setSaveViewOpen] = useState(false);
   const [viewName, setViewName] = useState('');
@@ -517,6 +521,22 @@ export function ProjectViewsShell({ projectId }: { projectId: string }) {
     setCollapsedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
   };
 
+  // Only issues still visible under the current filters stay selected, so a
+  // bulk action never touches rows the user can no longer see.
+  const selectedBulkIds = useMemo(
+    () => filteredIssues.filter((issue) => bulkSelection.has(issue.id)).map((issue) => issue.id),
+    [filteredIssues, bulkSelection]
+  );
+
+  const toggleBulkSelection = (issueId: string, checked: boolean) => {
+    setBulkSelection((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(issueId);
+      else next.delete(issueId);
+      return next;
+    });
+  };
+
   const calendarDays = useMemo(() => {
     const monthStart = startOfMonth(calendarMonth);
     const monthEnd = endOfMonth(calendarMonth);
@@ -715,6 +735,25 @@ export function ProjectViewsShell({ projectId }: { projectId: string }) {
 
         <TabsContent value="list" className="mt-0 min-h-0 flex-1 overflow-hidden">
           <div className="h-full overflow-auto px-0 py-3 sm:px-4 lg:px-5 lg:py-4">
+            {selectedBulkIds.length > 0 ? (
+              <div
+                role="region"
+                aria-label={t('bulkOps.title')}
+                className="border-border bg-card mb-2 flex flex-wrap items-center gap-2 border-y px-3 py-2 sm:rounded-lg sm:border sm:px-4"
+              >
+                <span className="text-foreground text-sm font-medium">
+                  {t('bulk.selected_count', { count: selectedBulkIds.length })}
+                </span>
+                <div className="ms-auto flex items-center gap-2">
+                  <Button variant="ghost" size="sm" onClick={() => setBulkSelection(new Set())}>
+                    {t('bulk.clear_selection')}
+                  </Button>
+                  <Button size="sm" onClick={() => setBulkDialogOpen(true)}>
+                    {t('bulkOps.title')}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
             <div className="border-border bg-card animate-fade-up overflow-hidden border-y sm:rounded-lg sm:border">
               {isLoading ? (
                 <div className="text-muted-foreground px-4 py-8 text-sm">
@@ -790,7 +829,7 @@ export function ProjectViewsShell({ projectId }: { projectId: string }) {
                                 const labels = Array.isArray(issue.labels) ? issue.labels : [];
 
                                 return (
-                                  <li key={issue.id} className="relative">
+                                  <li key={issue.id} className="relative flex items-center">
                                     <span
                                       aria-hidden="true"
                                       className={cn(
@@ -798,9 +837,17 @@ export function ProjectViewsShell({ projectId }: { projectId: string }) {
                                         `priority-${priorityKey}`
                                       )}
                                     />
+                                    <Checkbox
+                                      checked={bulkSelection.has(issue.id)}
+                                      onCheckedChange={(checked) =>
+                                        toggleBulkSelection(issue.id, checked === true)
+                                      }
+                                      aria-label={t('bulk.select_issue', { key: issue.key })}
+                                      className="ms-4 shrink-0"
+                                    />
                                     <button
                                       onClick={() => setSelectedIssueId(issue.id)}
-                                      className="ease-snap hover:bg-accent/50 focus-visible:ring-ring group flex min-h-10 w-full items-center gap-2.5 px-3 ps-4 text-start outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset sm:px-4 sm:ps-4"
+                                      className="ease-snap hover:bg-accent/50 focus-visible:ring-ring group flex min-h-10 min-w-0 flex-1 items-center gap-2.5 px-3 text-start outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset sm:px-4"
                                     >
                                       <span
                                         aria-hidden="true"
@@ -1184,6 +1231,17 @@ export function ProjectViewsShell({ projectId }: { projectId: string }) {
         open={createIssueOpen}
         onOpenChange={setCreateIssueOpen}
         projectId={projectId}
+      />
+
+      <BulkOperationsDialog
+        selectedIssueIds={selectedBulkIds}
+        projectId={projectId}
+        open={bulkDialogOpen}
+        onOpenChange={setBulkDialogOpen}
+        onSuccess={() => {
+          setBulkSelection(new Set());
+          invalidateIssueCaches(queryClient);
+        }}
       />
 
       {selectedIssueId ? (

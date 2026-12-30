@@ -27,7 +27,7 @@ const toastVariants = cva(
   [
     // Compact, opaque feedback surface with one semantic state marker.
     'group pointer-events-auto relative flex w-full max-w-[380px] items-start gap-3 overflow-hidden rounded-lg border border-border/70 p-4 pe-10 ps-5',
-    'bg-popover text-popover-foreground shadow-md',
+    'surface-floating bg-popover text-popover-foreground shadow-md',
     "before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:w-[3px] before:bg-[var(--toast-stripe)] before:content-['']",
     // motion
     'transition-[opacity,transform] duration-200 ease-snap',

@@ -28,7 +28,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { agentProviders, agentSessions, and, db, eq, getIssueById } from '@tasknebula/db';
+import { agentProviders, agentSessions, and, db, eq, getIssueById } from '@orrery/db';
 import { auth } from '@/auth';
 import {
   AGENT_PROVIDERS,
@@ -277,10 +277,10 @@ export async function POST(
       signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
-        'X-TaskNebula-Event': 'agent.session.dispatch',
-        'X-TaskNebula-Signature': `sha256=${signature}`,
-        'X-TaskNebula-Delivery': deliveryId,
-        'X-TaskNebula-Session-Id': created.id,
+        'X-Orrery-Event': 'agent.session.dispatch',
+        'X-Orrery-Signature': `sha256=${signature}`,
+        'X-Orrery-Delivery': deliveryId,
+        'X-Orrery-Session-Id': created.id,
       },
       body,
     });

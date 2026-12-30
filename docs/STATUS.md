@@ -1,4 +1,4 @@
-# TaskNebula project status
+# Orrery project status
 
 **Verified:** 2026-08-20 · **Version:** 0.17.2 · **Lifecycle:** beta,
 self-hostable
@@ -29,7 +29,10 @@ The values below are a dated inventory, not agent instructions:
   resolution, imports, and analytics surfaces.
 - Realtime: organization-scoped SSE with Redis fan-out when configured;
   Tiptap/Yjs collaboration through Hocuspocus with Postgres persistence and
-  Redis scale-out.
+  Redis scale-out. Chat @mentions create in-app notifications delivered live
+  to the recipient only (toast, optional sound and browser desktop
+  notification while a tab is open); there is no server-sent Web Push yet, so
+  a closed browser receives nothing until the next visit.
 - AI/provider foundations: OpenAI and Anthropic project-agent adapters, BYOK
   credential resolution, cost audit/guard on covered paths, Ask workspace RAG,
   triage/planning, standup/janitor jobs, and coding-agent session integrations.
@@ -65,6 +68,9 @@ The values below are a dated inventory, not agent instructions:
    A durable workflow-approval queue and
    typed condition/validator/post-action language are not shipped: approval
    requirements and non-empty unsupported policy fail closed with typed codes.
+   REST returns each code with its HTTP status, MCP tool errors carry
+   `{ error, status, code }`, and the board, issue detail and bulk dialog
+   show a translated message per code.
 3. Project-agent approval is containment, not a complete queue: guarded runs
    now make zero writes, but proposed project-engine effects are not yet
    persisted and resumed through the issue-write approval worker.

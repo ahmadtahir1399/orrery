@@ -44,3 +44,7 @@ export async function POST(request: NextRequest) {
   const summary = await processApprovalEffectOutbox({ limit });
   return NextResponse.json({ ok: true, ...summary });
 }
+
+// Vercel Cron invokes scheduled routes with GET and `Authorization: Bearer $CRON_SECRET`,
+// which requireCronAuth accepts; GET runs the same guarded handler.
+export const GET = POST;

@@ -46,7 +46,7 @@ jest.mock('drizzle-orm', () => ({
   or: (...args: unknown[]) => ({ type: 'or', args }),
 }));
 
-jest.mock('@tasknebula/db', () => ({
+jest.mock('@orrery/db', () => ({
   automationRules: {
     actions: 'automationRules.actions',
     conditions: 'automationRules.conditions',

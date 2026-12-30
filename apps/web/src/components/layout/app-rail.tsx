@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
   BookOpenText,
+  Bot,
   FolderKanban,
   Inbox,
   Layers,
@@ -36,12 +37,21 @@ interface RailItem {
 // inline English so the rail respects the user's chosen locale. The
 // `href` stays language-agnostic; next-intl handles the `/[locale]` prefix
 // at render time via `useTranslations('nav')`.
-type RailItemKey = 'home' | 'inbox' | 'my_issues' | 'projects' | 'docs' | 'team' | 'settings';
+type RailItemKey =
+  | 'home'
+  | 'inbox'
+  | 'my_issues'
+  | 'orrey'
+  | 'projects'
+  | 'docs'
+  | 'team'
+  | 'settings';
 
 const railItems: (Omit<RailItem, 'name'> & { key: RailItemKey })[] = [
   { key: 'home', href: '/dashboard', icon: LayoutDashboard },
   { key: 'inbox', href: '/inbox', icon: Inbox, showBadge: true },
   { key: 'my_issues', href: '/my-issues', icon: Layers },
+  { key: 'orrey', href: '/orrey', icon: Bot },
   { key: 'projects', href: '/projects', icon: FolderKanban },
   { key: 'docs', href: '/docs', icon: BookOpenText },
   { key: 'team', href: '/team', icon: Users, requiredAnyPermissions: ['member:view', 'team:view'] },
@@ -90,7 +100,7 @@ export function AppRail({
     <TooltipProvider delayDuration={150}>
       <nav
         aria-label={tLayout('workspaceRail')}
-        className="workbench-rail flex h-dvh w-12 shrink-0 flex-col items-center border-e border-white/[0.08] py-2"
+        className="workbench-rail border-rail-border flex h-dvh w-12 shrink-0 flex-col items-center border-e py-2"
       >
         {onToggleContext ? (
           <Tooltip>
@@ -101,7 +111,7 @@ export function AppRail({
                 aria-label={contextCollapsed ? tShell('expand') : tShell('collapse')}
                 aria-expanded={!contextCollapsed}
                 aria-controls="workbench-context-panel"
-                className="ease-snap text-rail-foreground mb-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors duration-150 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
+                className="ease-snap text-rail-foreground hover:bg-rail-hover hover:text-rail-active focus-visible:ring-rail-active/45 mb-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2"
               >
                 {contextCollapsed ? (
                   <PanelLeftOpen className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -141,9 +151,9 @@ export function AppRail({
                       aria-label={showInboxBadge ? `${label} · ${unreadLabel}` : label}
                       aria-current={isActive ? 'page' : undefined}
                       className={cn(
-                        'ease-snap text-rail-foreground group relative mx-auto flex h-9 w-9 items-center justify-center rounded-md transition-[color,background-color,border-color,box-shadow,opacity] duration-150 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45',
+                        'ease-snap text-rail-foreground hover:bg-rail-hover hover:text-rail-active focus-visible:ring-rail-active/45 group relative mx-auto flex h-9 w-9 items-center justify-center rounded-md transition-[color,background-color,border-color,box-shadow,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2',
                         isActive &&
-                          'bg-white/[0.11] text-white hover:bg-white/[0.14] hover:text-white'
+                          'bg-rail-selected text-rail-active hover:bg-rail-selected hover:text-rail-active'
                       )}
                     >
                       {isActive ? (
@@ -157,7 +167,7 @@ export function AppRail({
                         <span
                           aria-hidden="true"
                           data-testid="inbox-unread-badge"
-                          className="bg-primary text-primary-foreground absolute end-0.5 top-0.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full px-1 text-[9px] font-semibold ring-1 ring-white/20"
+                          className="bg-primary text-primary-foreground ring-rail absolute end-0.5 top-0.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full px-1 text-[9px] font-semibold ring-1"
                         >
                           {unreadInboxCount > 9 ? '9+' : unreadInboxCount}
                         </span>
@@ -184,9 +194,9 @@ export function AppRail({
                   data-active={normalizedPathname.startsWith('/admin') ? 'true' : undefined}
                   aria-label={tNav('admin')}
                   className={cn(
-                    'ease-snap text-rail-foreground group relative mx-auto flex h-9 w-9 items-center justify-center rounded-md transition-[color,background-color,border-color,box-shadow,opacity] duration-150 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45',
+                    'ease-snap text-rail-foreground hover:bg-rail-hover hover:text-rail-active focus-visible:ring-rail-active/45 group relative mx-auto flex h-9 w-9 items-center justify-center rounded-md transition-[color,background-color,border-color,box-shadow,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2',
                     normalizedPathname.startsWith('/admin') &&
-                      'bg-white/[0.11] text-white hover:bg-white/[0.14] hover:text-white'
+                      'bg-rail-selected text-rail-active hover:bg-rail-selected hover:text-rail-active'
                   )}
                 >
                   {normalizedPathname.startsWith('/admin') ? (
@@ -206,9 +216,9 @@ export function AppRail({
           <UserProfileDropdown
             side="right"
             align="end"
-            triggerClassName="group mx-auto h-8 w-8 rounded-full border-0 bg-transparent p-0 text-white ring-0 hover:bg-transparent hover:text-white focus-visible:ring-2 focus-visible:ring-white/45 focus-visible:ring-offset-0"
-            avatarClassName="h-8 w-8 rounded-full ring-1 ring-white/20 transition-colors duration-150 group-hover:ring-white/45"
-            fallbackClassName="rounded-full bg-white/10 text-[11px] font-semibold text-white/90 ring-0 group-hover:bg-white/15 group-hover:text-white"
+            triggerClassName="group mx-auto h-8 w-8 rounded-full border-0 bg-transparent p-0 text-rail-active ring-0 hover:bg-transparent hover:text-rail-active focus-visible:ring-2 focus-visible:ring-rail-active/45 focus-visible:ring-offset-0"
+            avatarClassName="h-8 w-8 rounded-full ring-1 ring-rail-border transition-colors duration-150 group-hover:ring-rail-active/45"
+            fallbackClassName="rounded-full bg-rail-hover text-[11px] font-semibold text-rail-active ring-0 group-hover:bg-rail-selected group-hover:text-rail-active"
           />
         </div>
       </nav>

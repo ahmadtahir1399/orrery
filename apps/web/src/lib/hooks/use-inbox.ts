@@ -40,6 +40,8 @@ export interface InboxItem {
   title: string;
   message: string;
   issueId: string | null;
+  /** Explicit in-app deep link (e.g. a chat room); wins over issue/project targets. */
+  link?: string | null;
   projectId: string | null;
   isRead: boolean;
   readAt: string | null;

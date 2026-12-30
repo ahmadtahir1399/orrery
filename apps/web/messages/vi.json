@@ -44,7 +44,10 @@
     "audit_logs": "Nhật ký kiểm toán",
     "system": "Hệ thống",
     "updates": "Cập nhật",
-    "ai_transparency": "Minh bạch AI"
+    "ai_transparency": "Minh bạch AI",
+    "all_projects": "Tất cả dự án",
+    "initiatives": "Sáng kiến",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Tạo vấn đề",
@@ -410,6 +413,9 @@
       "openInNewTab": "Mở trong tab mới",
       "more": "Thêm thao tác",
       "duplicate": "Nhân bản",
+      "duplicateTitle": "{title} (bản sao)",
+      "duplicated": "Đã tạo {key}",
+      "duplicateFailed": "Không thể nhân bản vấn đề",
       "archive": "Lưu trữ",
       "delete": "Xóa",
       "deleteConfirm": "Xóa vấn đề này? Không thể hoàn tác.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Xem tag Docker",
     "published": "Phát hành {date}",
     "lastChecked": "Kiểm tra lần cuối {time}",
-    "checksDisabledHint": "Tính năng kiểm tra cập nhật đang tắt. Đặt TASKNEBULA_ENABLE_UPDATE_CHECK=true để xem các bản phát hành mới tại đây.",
+    "checksDisabledHint": "Tính năng kiểm tra cập nhật đang tắt. Đặt ORRERY_ENABLE_UPDATE_CHECK=true để xem các bản phát hành mới tại đây.",
     "notCheckedHint": "Chưa có thông tin phát hành. Hãy chạy kiểm tra để so sánh với bản phát hành mới nhất.",
     "releaseNotes": "Ghi chú phát hành",
     "viewRelease": "Xem bản phát hành trên GitHub",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Gỡ bỏ cờ",
     "copyMarkdown": "Sao chép dưới dạng Markdown",
     "copied": "Đã sao chép vào bộ nhớ tạm",
-    "comingSoon": "Sắp ra mắt",
-    "flagFailed": "Không thể cập nhật cờ"
+    "comingSoon": "Sắp ra mắt"
   },
   "issueHeaderExtra": {
     "flagged": "Đã gắn cờ",
@@ -713,7 +718,10 @@
         "voiceRoom": "Phòng thoại"
       },
       "live": "trực tiếp",
-      "offline": "ngoại tuyến"
+      "offline": "ngoại tuyến",
+      "callControls": "Điều khiển cuộc gọi",
+      "openCall": "Mở {room}",
+      "muteShortcut": "{shortcut} để tắt hoặc bật tiếng"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "Chưa có lượt nhắc đến nào",
           "hint": "Khi đồng đội @nhắc đến hoặc bình luận về bạn, chúng sẽ xuất hiện ở đây."
         }
-      }
+      },
+      "mute_sounds": "Tắt âm thanh thông báo",
+      "unmute_sounds": "Bật âm thanh thông báo"
     },
     "filter": {
       "search_placeholder": "Tìm kiếm thông báo…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "Đã tạm hoãn",
         "snooze_description": "Tạm hoãn đến ngày mai (phần backend đang là bản tạm)."
       }
+    },
+    "realtime": {
+      "someone": "Ai đó",
+      "mentionTitle": "{name} đã nhắc đến bạn",
+      "mentionTitleIn": "{name} đã nhắc đến bạn trong {place}",
+      "mentionFallbackBody": "Mở cuộc trò chuyện để trả lời.",
+      "open": "Mở",
+      "callStartedTitle": "{name} đã bắt đầu cuộc gọi trong {place}",
+      "callStartedBody": "{project} · Tham gia để trò chuyện trực tiếp.",
+      "joinCall": "Tham gia"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} đã chọn",
+      "select_issue": "Chọn {key}",
+      "clear_selection": "Bỏ chọn",
       "update": "Cập nhật",
       "change_status": "Thay đổi trạng thái",
       "change_priority": "Thay đổi mức ưu tiên",
@@ -1463,7 +1485,9 @@
     "log_work": "Ghi nhận công việc",
     "add_log_work": "+ Ghi nhận công việc",
     "no_work_logged": "Chưa ghi nhận công việc nào.",
-    "anon_user_name": "Bạn"
+    "anon_user_name": "Bạn",
+    "status_transition_not_allowed": "Quy trình làm việc của dự án này không cho phép chuyển sang trạng thái này từ trạng thái hiện tại",
+    "status_transition_not_allowed_short": "Không được phép"
   },
   "kanban": {
     "loadFailed": "Tải vấn đề thất bại",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "Chưa có vấn đề nào ở đây",
       "emptyBody": "Thả công việc vào <strong>{name}</strong> hoặc tạo một mục mới.",
       "newIssue": "Vấn đề mới",
-      "generateWithAi": "Tạo bằng AI"
+      "generateWithAi": "Tạo bằng AI",
+      "dropNotAllowed": "Quy trình không cho phép"
     },
     "card": {
       "urgentPriority": "Mức ưu tiên khẩn cấp",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Đã tạo tổ chức",
     "org_created_description": "{name} đã được tạo thành công.",
     "org_create_error_title": "Tạo tổ chức thất bại",
+    "org_create_error_description": "Đã xảy ra lỗi. Vui lòng thử lại.",
+    "org_slug_taken": "Slug URL này đã được sử dụng. Hãy thử slug khác.",
+    "org_create_limit": "Bạn đã đạt số lượng tổ chức tối đa có thể sở hữu.",
+    "org_create_disabled": "Tính năng tạo tổ chức đã bị tắt trên máy chủ này. Hãy xin lời mời từ quản trị viên.",
     "org_switch_aria": "Chuyển tổ chức",
     "org_select": "Chọn tổ chức",
     "org_none": "Không có tổ chức nào",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Sắp ra mắt",
       "connect": "Kết nối",
       "connect_jira": "Kết nối Jira",
+      "connect_slack": "Kết nối Slack",
+      "slack_workspace": "Không gian làm việc: {label}",
+      "slack_disconnect_confirm": "Ngắt kết nối Slack khỏi không gian làm việc này?",
+      "slack_not_configured": "Chưa được thiết lập trên máy chủ này. Quản trị viên nền tảng có thể thêm thông tin xác thực Slack trong Quản trị → Tích hợp.",
+      "jira_not_configured": "Chưa được thiết lập trên máy chủ này. Quản trị viên nền tảng có thể thêm thông tin xác thực Jira trong Quản trị → Tích hợp.",
       "connect_github": "Kết nối GitHub",
       "connect_sentry": "Kết nối Sentry",
       "disconnect": "Ngắt kết nối",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Cài đặt webhook đã được lưu thành công.",
       "created_toast_desc": "Đã tạo webhook thành công.",
       "save_failed_title": "Lưu thất bại",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "Trong các giờ này, chúng tôi sẽ không gửi email. Hỗ trợ các khoảng qua đêm như 22:00–08:00.",
       "working": "Đang xử lý…",
       "save_changes": "Lưu thay đổi",
-      "skeleton_loading": "Đang tải cài đặt thông báo..."
+      "skeleton_loading": "Đang tải cài đặt thông báo...",
+      "alerts_heading": "Cảnh báo âm thanh và trên màn hình",
+      "alerts_desc": "Các cài đặt này chỉ áp dụng cho trình duyệt này và được lưu ngay.",
+      "alerts_sound_title": "Âm thanh thông báo",
+      "alerts_sound_desc": "Phát chuông khi có người nhắc đến bạn.",
+      "alerts_test_sound": "Thử âm thanh",
+      "alerts_chat_title": "Âm thanh tin nhắn trò chuyện",
+      "alerts_chat_desc": "Phát âm nhẹ cho tin nhắn mới trong cuộc trò chuyện dự án đang mở.",
+      "alerts_volume_title": "Âm lượng",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "Thông báo trên màn hình",
+      "alerts_desktop_desc": "Hiển thị thông báo hệ thống khi Orrery chạy ở chế độ nền.",
+      "alerts_desktop_denied": "Thông báo đã bị chặn cho trang web này. Hãy cho phép trong cài đặt trang web của trình duyệt rồi thử lại.",
+      "alerts_desktop_unsupported": "Trình duyệt này không hỗ trợ thông báo trên màn hình.",
+      "alerts_desktop_test_title": "Đã bật thông báo trên màn hình",
+      "alerts_desktop_test_body": "Bạn sẽ thấy các lượt nhắc đến ở đây khi Orrery chạy ở chế độ nền.",
+      "alerts_call_title": "Cảnh báo cuộc gọi đến",
+      "alerts_call_desc": "Đổ chuông và hiển thị lời mời tham gia khi đồng đội bắt đầu cuộc gọi trong phòng bạn có quyền truy cập.",
+      "alerts_call_sounds_title": "Âm thanh khi vào và rời cuộc gọi",
+      "alerts_call_sounds_desc": "Phát âm nhẹ khi có người tham gia hoặc rời cuộc gọi của bạn.",
+      "alerts_test_call_sound": "Thử âm thanh cuộc gọi"
     },
     "appearance": {
       "load_failed": "Tải cài đặt giao diện thất bại",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Tối",
       "mode_system": "Hệ thống",
       "palette_kicker": "Bảng màu",
-      "color_theme_heading": "Chủ đề màu",
-      "color_theme_desc": "Tông màu chính dùng cho các điểm nhấn tương tác và thương hiệu.",
-      "accent_label": "Điểm nhấn",
-      "color_theme_sr": "Lựa chọn chủ đề màu",
       "appearance_kicker": "Giao diện",
       "visual_style_heading": "Phong cách hình ảnh",
       "visual_style_desc": "Cách xử lý bề mặt tổng thể trên toàn không gian làm việc.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Phông chữ hình học gọn gàng từ các phiên bản trước.",
       "font_sample": "Aa",
-      "theme_default": "Xanh dương",
-      "theme_ocean": "Xanh mòng két",
-      "theme_forest": "Xanh lá",
-      "theme_sunset": "Cam",
-      "theme_purple": "Tím",
-      "theme_rose": "Hồng",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Tùy chỉnh chủ đề",
+      "themes_desc": "Chọn một chủ đề cho chế độ sáng và một cho chế độ tối. Chế độ màu của bạn quyết định chủ đề nào hiển thị.",
+      "light_themes_heading": "Chủ đề sáng",
+      "dark_themes_heading": "Chủ đề tối",
+      "themes_on_screen": "Đang hiển thị",
+      "switch_to_light": "Chuyển sang chế độ sáng",
+      "switch_to_dark": "Chuyển sang chế độ tối",
+      "style_modern_desc": "Bề mặt mờ đục, nhiều lớp với chiều sâu nhẹ nhàng.",
+      "style_glass_desc": "Bề mặt trong mờ, nhòe trên nền ánh sáng môi trường.",
+      "style_minimal_desc": "Bề mặt phẳng với các góc gọn hơn.",
+      "animations_desc": "Chuyển động giao diện và chuyển đổi chủ đề mượt mà.",
+      "gradients_desc": "Màu môi trường dịu nhẹ phía sau không gian làm việc.",
+      "theme_name_orrery_light": "Orrery Sáng",
+      "theme_name_porcelain": "Sứ trắng",
+      "theme_name_linen": "Vải lanh",
+      "theme_name_sage": "Xô thơm",
+      "theme_name_lavender": "Oải hương",
+      "theme_name_blush": "Hồng phấn",
+      "theme_name_glacier": "Sông băng",
+      "theme_name_dune": "Đụn cát",
+      "theme_name_slate": "Đá phiến",
+      "theme_name_plum": "Mận",
+      "theme_name_orrery_dark": "Orrery Tối",
+      "theme_name_midnight": "Nửa đêm",
+      "theme_name_obsidian": "Hắc diện thạch",
+      "theme_name_carbon": "Than chì",
+      "theme_name_ember": "Than hồng",
+      "theme_name_fjord": "Vịnh hẹp",
+      "theme_name_evergreen": "Thường xanh",
+      "theme_name_nebula": "Tinh vân",
+      "theme_name_merlot": "Merlot",
+      "theme_name_abyss": "Vực thẳm"
     },
     "orgComms": {
       "toggle_enabled_label": "Bật mô-đun",
@@ -2218,6 +2294,8 @@
       "intro": "Chọn một nhà cung cấp, chúng tôi sẽ tự động điền một mô hình hợp lý. Dán khóa API của bạn (hoặc để trống để dùng mặc định của nền tảng). Một cú nhấp — xong. Bạn có thể tinh chỉnh bên dưới.",
       "provider_label": "Nhà cung cấp",
       "provider_native": "Orrery gốc (không LLM)",
+      "provider_gemini": "Google Gemini (miễn phí)",
+      "gemini_catalog": "Mô hình Gemini",
       "model_label": "Mô hình",
       "manage_profiles": "Quản lý hồ sơ đã lưu",
       "select_model": "Chọn một mô hình",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Nhà cung cấp",
       "provider_native": "Orrery gốc",
+      "provider_gemini": "Google Gemini (miễn phí)",
       "provider_custom": "Bộ điều hợp tùy chỉnh",
       "quick_picks": "Lựa chọn nhanh mô hình hiện tại",
       "custom_model_id": "ID mô hình tùy chỉnh",
@@ -2726,6 +2805,10 @@
         "selectPage": "Chọn một trang từ thanh bên để bắt đầu.",
         "noPages": "Chưa có trang nào trong không gian này.",
         "readOnly": "Không gian chỉ đọc"
+      },
+      "accessDenied": {
+        "title": "Bạn không có quyền truy cập tài liệu của không gian làm việc này",
+        "description": "Hãy nhờ quản trị viên không gian thêm bạn, hoặc chuyển sang không gian làm việc mà bạn là thành viên."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Chưa có mẫu nào",
+    "no_templates_yet_hint": "Tạo mẫu để tái sử dụng mục công việc, dự án và trang.",
+    "no_templates_yet_hint_member": "Hãy nhờ quản trị viên không gian làm việc thêm mẫu."
   },
   "projectConfig": {
     "loading": "Đang tải…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "Đã cập nhật {date}",
       "hint": {
         "openai": "Được dùng khi một không gian làm việc chưa nhập khóa OpenAI riêng của mình. Bắt đầu bằng sk-…",
-        "anthropic": "Được dùng khi một không gian làm việc chưa nhập khóa Anthropic riêng của mình. Bắt đầu bằng sk-ant-…"
+        "anthropic": "Được dùng khi một không gian làm việc chưa nhập khóa Anthropic riêng của mình. Bắt đầu bằng sk-ant-…",
+        "gemini": "Khóa miễn phí từ Google AI Studio, dùng cho mọi không gian làm việc chưa có khóa riêng. Bắt đầu bằng AIza…"
       },
       "saveFailedDescription": "Không thể lưu thông tin xác thực. Vui lòng thử lại.",
       "removeFailedDescription": "Không thể xóa thông tin xác thực. Vui lòng thử lại.",
@@ -3930,7 +4017,7 @@
         "testSent": "Đã gửi email thử",
         "testSentDescription": "Đã gửi đến {recipient} qua cấu hình {source}.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Host",
         "port": "Cổng",
         "username": "Tên người dùng",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "Khóa bí mật S3",
         "s3SecretKeyStored": "Khóa bí mật S3 (đã lưu: {preview})",
         "s3SecretPlaceholder": "Secret của S3",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Điểm cuối S3 tùy chỉnh",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Ẩn danh",
     "initiative_detail_blockers_label": "Vướng mắc:",
     "initiative_detail_next_label": "Tiếp theo:",
-    "initiative_detail_error_load": "Không thể tải sáng kiến."
+    "initiative_detail_error_load": "Không thể tải sáng kiến.",
+    "initiative_form_edit_title": "Chỉnh sửa sáng kiến",
+    "initiative_form_dialog_description": "Gom các dự án liên quan vào một luồng công việc. Tiến độ được tổng hợp từ mọi dự án được liên kết.",
+    "initiative_form_target_date": "Ngày mục tiêu",
+    "initiative_form_parent": "Sáng kiến cha",
+    "initiative_form_parent_none": "Không có (cấp cao nhất)",
+    "initiative_form_parent_hint": "Đặt sáng kiến này bên dưới một sáng kiến khác, tối đa 5 cấp.",
+    "initiative_form_projects": "Dự án",
+    "initiative_form_projects_hint": "Tiến độ được tính từ các issue trong những dự án này.",
+    "initiative_form_projects_empty": "Không gian làm việc này chưa có dự án nào.",
+    "initiative_form_projects_create": "Tạo dự án",
+    "initiative_form_save": "Lưu thay đổi",
+    "initiative_form_saving": "Đang lưu...",
+    "initiative_form_saved_title": "Đã cập nhật sáng kiến",
+    "initiative_form_saved_description": "Các thay đổi của bạn đã được lưu.",
+    "initiative_form_error_depth": "Sáng kiến chỉ có thể lồng nhau tối đa 5 cấp.",
+    "initiative_form_error_name_taken": "Đã có sáng kiến trùng tên trong không gian làm việc này.",
+    "initiative_form_error_cycle": "Không thể di chuyển một sáng kiến vào dưới một sáng kiến con của chính nó.",
+    "initiative_detail_edit": "Chỉnh sửa",
+    "initiative_detail_delete": "Xóa sáng kiến",
+    "initiative_detail_delete_title": "Xóa sáng kiến này?",
+    "initiative_detail_delete_description": "“{name}” và các cập nhật trạng thái của nó sẽ bị xóa vĩnh viễn. Các dự án được liên kết không bị ảnh hưởng.",
+    "initiative_detail_delete_has_children": "Hãy di chuyển hoặc xóa các sáng kiến con trước.",
+    "initiative_detail_deleted_title": "Đã xóa sáng kiến",
+    "initiative_detail_target": "Mục tiêu: {date}",
+    "initiative_detail_no_target": "Chưa có ngày mục tiêu",
+    "initiative_detail_parent": "Thuộc",
+    "initiative_detail_manage_projects": "Quản lý",
+    "initiative_detail_link_projects": "Liên kết dự án",
+    "initiative_detail_add_sub_initiative": "Thêm sáng kiến con",
+    "initiative_detail_no_sub_initiatives": "Chưa có sáng kiến con nào."
   },
   "pagesProjects": {
     "metaTitle": "Dự án | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, other {vấn đề}}",
     "sprintLabel": "{count, plural, other {sprint}}",
     "dialogDescription": "Dự án kế thừa tổ chức hiện tại và có thể tùy chọn nằm trong một không gian nhóm.",
-    "closeDialog": "Đóng hộp thoại",
     "projectName": "Tên dự án",
     "projectNamePlaceholder": "Dự án tuyệt vời của tôi",
     "projectKey": "Khóa dự án",
@@ -5062,6 +5178,10 @@
       "body": "Chúng tôi đã gửi cho bạn một liên kết xác minh. Nhấp vào đó để xác nhận địa chỉ email của bạn và tiếp tục. Liên kết sẽ hết hạn sau 24 giờ.",
       "didntGet": "Không nhận được email? Hãy kiểm tra thư mục spam hoặc gửi lại.",
       "backToSignIn": "Quay lại đăng nhập"
+    },
+    "signOut": {
+      "title": "Đang đăng xuất",
+      "description": "Bạn sẽ được chuyển đến trang đăng nhập trong giây lát."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Sign in",
           "createWorkspace": "Create workspace"
         },
-        "copyright": "© {year} Orrery. Bảo lưu mọi quyền.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear, and Plane are trademarks of their respective owners."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Kết nối bằng email Atlassian + mã thông báo API. Sprint và tệp đính kèm chưa được hỗ trợ."
+          "description": "Dùng trang Jira đã kết nối, hoặc email Atlassian + mã API. Nhập loại vấn đề, bình luận, sprint và tệp đính kèm."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Chọn một dự án",
       "noProjectsAvailable": "Tạo một dự án trước khi chạy nhập.",
       "noPreviewRows": "Không tìm thấy bản ghi có thể nhập nào trong nguồn này.",
-      "networkError": "Lỗi mạng. Vui lòng thử lại."
+      "networkError": "Lỗi mạng. Vui lòng thử lại.",
+      "jiraUseConnection": "Dùng trang Jira đã kết nối ({site})",
+      "jiraUseConnectionHint": "Nhập bằng tài khoản Jira đã kết nối trong Cài đặt → Tích hợp. Không cần mã thông báo API.",
+      "errors": {
+        "invalid_request": "Yêu cầu nhập chưa đầy đủ. Tải lại trang và thử lại.",
+        "forbidden": "Bạn không có quyền nhập vào không gian làm việc hoặc dự án này.",
+        "project_not_found": "Dự án đích không còn tồn tại.",
+        "unknown_source": "Nguồn nhập này không được hỗ trợ.",
+        "jira_not_connected": "Jira chưa được kết nối. Hãy kết nối trong cài đặt tích hợp, hoặc dùng mã API.",
+        "jira_connection_invalid": "Kết nối Jira chưa hoàn chỉnh. Hãy kết nối lại Jira trong cài đặt tích hợp.",
+        "jira_session_expired": "Phiên Jira đã hết hạn. Hãy kết nối lại Jira trong cài đặt tích hợp.",
+        "jira_settings_permission": "Chỉ quản trị viên không gian làm việc mới có thể nhập qua trang Jira đã kết nối.",
+        "jira_credentials_missing": "Nhập trang Atlassian, email và mã API.",
+        "jira_auth_failed": "Jira đã từ chối thông tin đăng nhập. Kiểm tra email và mã API, hoặc kết nối lại Jira.",
+        "jira_forbidden": "Tài khoản Jira không xem được các dự án này.",
+        "jira_site_not_found": "Không tìm thấy trang Jira đó. Kiểm tra địa chỉ trang.",
+        "jira_query_invalid": "Jira đã từ chối tìm kiếm. Kiểm tra truy vấn JQL.",
+        "jira_rate_limited": "Jira đang giới hạn yêu cầu. Thử lại sau vài phút.",
+        "jira_unavailable": "Jira hiện không khả dụng. Thử lại sau.",
+        "jira_too_many_issues": "Có hơn 20.000 vấn đề khớp. Thu hẹp truy vấn JQL.",
+        "source_request_failed": "Nguồn đã từ chối yêu cầu. Kiểm tra thông tin đăng nhập rồi thử lại."
+      }
     },
     "members": {
       "kicker": "Truy cập",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "đã chỉnh sửa {count} giờ trước",
     "editedDaysAgo": "đã chỉnh sửa {count} ngày trước",
     "keyboardShortcuts": "Phím tắt",
-    "keyboardShortcutsDescription": "Di chuyển nhanh hơn trong taskNebula với các phím tắt này."
+    "keyboardShortcutsDescription": "Di chuyển nhanh hơn trong Orrery với các phím tắt này."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Đang gửi…",
         "edited": "đã chỉnh sửa",
         "delete": "Xóa",
-        "messageDeleted": "Đã xóa tin nhắn"
+        "messageDeleted": "Đã xóa tin nhắn",
+        "edit": "Chỉnh sửa",
+        "editLabel": "Chỉnh sửa tin nhắn",
+        "editHint": "Enter để lưu · Esc để hủy",
+        "save": "Lưu",
+        "editFailed": "Không thể chỉnh sửa tin nhắn",
+        "actions": "Thao tác với tin nhắn",
+        "react": "Bày tỏ cảm xúc bằng {emoji}"
       },
       "moderation": {
         "deletedCleared": "Đã xóa các tin nhắn đã xóa",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter để gửi · Shift+Enter để xuống dòng · @ để nhắc đến",
+      "newMessages": "{count, plural, other {# tin nhắn mới}}",
+      "typing": {
+        "someone": "Ai đó",
+        "one": "{name} đang nhập…",
+        "two": "{first} và {second} đang nhập…",
+        "many": "Nhiều người đang nhập…"
+      },
+      "mentions": {
+        "listLabel": "Nhắc đến đồng đội",
+        "noMatches": "Không có đồng đội phù hợp"
+      },
+      "day": {
+        "today": "Hôm nay",
+        "yesterday": "Hôm qua"
+      },
+      "notify": {
+        "newMessageIn": "Tin nhắn mới trong {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, other {Đã gửi # tệp đính kèm}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Không thể cập nhật vấn đề"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Tạo tổ chức của bạn",
+    "description": "Tổ chức chứa các dự án, vấn đề và nhóm của bạn. Hãy tạo một tổ chức để bắt đầu. Bạn sẽ là chủ sở hữu và có thể mời đồng đội.",
+    "create_button": "Tạo tổ chức",
+    "invite_hint": "Tham gia một nhóm có sẵn? Hãy nhờ quản trị viên của nhóm gửi lời mời cho bạn."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Vấn đề này không còn tồn tại hoặc bạn không có quyền truy cập",
+    "workflowNotFound": "Dự án này không có quy trình làm việc cho việc đổi trạng thái",
+    "statusInvalid": "Trạng thái đó không thuộc quy trình làm việc của dự án",
+    "notAllowed": "Quy trình làm việc của dự án không cho phép đổi trạng thái này",
+    "actorForbidden": "Bạn không có quyền đổi trạng thái này",
+    "approvalRequired": "Việc đổi trạng thái này cần được phê duyệt trước khi áp dụng",
+    "policyInvalid": "Chuyển tiếp quy trình này bị cấu hình sai. Hãy nhờ quản trị viên sửa.",
+    "policyUnsupported": "Chuyển tiếp này dùng các quy tắc chưa thể áp dụng",
+    "relationshipInvalid": "Người được giao hoặc sprint đã chọn không thuộc dự án này",
+    "conflict": "Vấn đề đã thay đổi trong khi đó. Hãy làm mới và thử lại."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Trợ lý dự án của bạn",
+    "openButton": "Hỏi Orrey",
+    "openFullPage": "Mở toàn trang",
+    "emptyState": "Yêu cầu tổng quan về các dự án, hoặc cho tôi biết cần tạo hay thay đổi vấn đề nào.",
+    "placeholder": "Nhắn cho Orrey…",
+    "send": "Gửi",
+    "thinking": "Đang suy nghĩ…",
+    "errorGeneric": "Đã xảy ra lỗi. Vui lòng thử lại.",
+    "rateLimited": "Bạn gửi tin nhắn quá nhanh. Hãy đợi một chút rồi thử lại.",
+    "budgetExhausted": "Ngân sách AI của không gian làm việc này tạm thời đã hết. Hãy thêm khóa của riêng bạn để tiếp tục trò chuyện.",
+    "newChat": "Cuộc trò chuyện mới",
+    "conversations": "Cuộc trò chuyện",
+    "noConversations": "Chưa có cuộc trò chuyện nào.",
+    "untitledChat": "Cuộc trò chuyện chưa đặt tên",
+    "suggestionOverview": "Cho tôi tổng quan về tất cả dự án",
+    "suggestionMine": "Tôi đang được giao những gì?",
+    "suggestionUnassigned": "Những vấn đề nào chưa được giao?",
+    "freeRemaining": "Tin nhắn miễn phí còn lại: {remaining}/{limit}",
+    "freeResets": "Đặt lại {time}",
+    "freeLimitTitle": "Bạn đã dùng hết tin nhắn miễn phí",
+    "freeLimitBody": "Thêm khóa AI của riêng bạn để trò chuyện không giới hạn, hoặc đợi đến khi tin nhắn miễn phí được đặt lại.",
+    "noKeyTitle": "Orrey chưa được kết nối với nhà cung cấp AI nào",
+    "noKeyBody": "Thêm khóa AI của riêng bạn để bắt đầu trò chuyện.",
+    "addKey": "Thêm khóa của bạn",
+    "usingOwnKey": "Đang dùng khóa {provider} của bạn",
+    "usingWorkspaceKey": "Đang dùng khóa {provider} của không gian làm việc",
+    "providerError": "Không thể kết nối với nhà cung cấp AI. Hãy thử lại sau giây lát.",
+    "providerAuthError": "Nhà cung cấp AI đã từ chối khóa. Hãy kiểm tra trong Mô hình và khóa.",
+    "providerBusy": "Nhà cung cấp AI đang bận. Hãy thử lại sau giây lát.",
+    "settingsButton": "Mô hình và khóa",
+    "settingsTitle": "Mô hình và khóa API",
+    "settingsDescription": "Dùng khóa của riêng bạn để trò chuyện không giới hạn. Khóa được lưu mã hóa và không bao giờ hiển thị lại sau khi lưu.",
+    "provider": "Nhà cung cấp",
+    "model": "Mô hình",
+    "modelHint": "Chọn một gợi ý hoặc nhập bất kỳ mô hình nào mà khóa của bạn dùng được.",
+    "apiKey": "Khóa API",
+    "apiKeyKeepHint": "Để trống để giữ khóa đã lưu ({preview}).",
+    "getKey": "Lấy khóa",
+    "save": "Lưu",
+    "removeKey": "Xóa khóa của tôi",
+    "saved": "Đã lưu cài đặt Orrey",
+    "removed": "Đã xóa khóa của bạn",
+    "saveFailed": "Không thể lưu. Vui lòng thử lại.",
+    "keyRequired": "Nhập khóa API cho nhà cung cấp này.",
+    "actionCreate": "Tạo vấn đề",
+    "actionUpdate": "Cập nhật vấn đề",
+    "actionAssign": "Giao vấn đề",
+    "actionTransition": "Đổi trạng thái",
+    "actionComment": "Thêm bình luận",
+    "confirm": "Xác nhận",
+    "cancel": "Hủy",
+    "actionDone": "Xong",
+    "actionDoneKey": "Xong · {key}",
+    "actionCancelled": "Đã hủy",
+    "actionFailed": "Không thể hoàn tất thay đổi này",
+    "fieldProject": "Dự án",
+    "fieldTitle": "Tiêu đề",
+    "fieldPriority": "Mức ưu tiên",
+    "fieldAssignee": "Người phụ trách",
+    "fieldStatus": "Trạng thái",
+    "fieldIssue": "Vấn đề",
+    "fieldComment": "Bình luận",
+    "fieldDescription": "Mô tả",
+    "unassigned": "Chưa giao",
+    "notAllowedForRole": "Một phần yêu cầu này không được phép với vai trò của bạn.",
+    "priority": {
+      "critical": "Nghiêm trọng",
+      "high": "Cao",
+      "medium": "Trung bình",
+      "low": "Thấp",
+      "none": "Không"
+    }
   }
 }

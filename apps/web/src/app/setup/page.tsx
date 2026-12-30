@@ -16,7 +16,7 @@ import {
   Loader2,
   LockKeyhole,
 } from 'lucide-react';
-import { TaskNebulaLogo } from '@/components/branding/tasknebula-logo';
+import { OrreryLogo } from '@/components/branding/orrery-logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -247,7 +247,7 @@ export default function SetupPage() {
       <header className="border-border bg-background border-b">
         <div className="border-border mx-auto flex w-full max-w-[1280px] items-center justify-between border-x px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <TaskNebulaLogo compact />
+            <OrreryLogo compact />
             <div>
               <p className="text-foreground text-sm font-semibold">{t('setupProductName')}</p>
               <p className="text-muted-foreground text-xs">{t('setupProductSubtitle')}</p>

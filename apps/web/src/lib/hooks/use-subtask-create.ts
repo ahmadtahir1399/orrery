@@ -1,6 +1,8 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useIssue } from './use-issues';
 import { invalidateIssueCaches } from '@/lib/realtime/issue-cache';
 
 /**
@@ -26,23 +28,18 @@ interface CreateSubIssueInput {
  * the parent fetch is unavailable.
  */
 export function useSubIssueParentContext(issueId: string, projectId: string) {
-  return useQuery<SubIssueParentContext>({
-    queryKey: ['subtask-parent-context', issueId],
-    queryFn: async () => {
-      const response = await fetch(`/api/issues/${issueId}`);
-      if (!response.ok) return { projectId };
-      const data = (await response.json()) as {
-        projectId?: string;
-        sprintId?: string | null;
-        epicId?: string | null;
-      };
-      return {
-        projectId: data.projectId || projectId,
-        sprintId: data.sprintId ?? null,
-        epicId: data.epicId ?? null,
-      };
-    },
-  });
+  // Read the parent from the shared ['issue', id] cache instead of fetching
+  // GET /api/issues/[id] a second time under its own key.
+  const { data, ...rest } = useIssue(issueId);
+  const context = useMemo<SubIssueParentContext>(
+    () => ({
+      projectId: data?.projectId || projectId,
+      sprintId: data?.sprintId ?? null,
+      epicId: (data as { epicId?: string | null } | null | undefined)?.epicId ?? null,
+    }),
+    [data, projectId]
+  );
+  return { ...rest, data: context };
 }
 
 /**

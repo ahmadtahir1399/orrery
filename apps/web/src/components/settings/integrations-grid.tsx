@@ -142,23 +142,6 @@ function SentryIcon({ className }: { className?: string }) {
   );
 }
 
-function ClaudeIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className={className}
-    >
-      <rect x="2" y="2" width="20" height="20" rx="5" fill="#D97757" />
-      <path
-        d="M8.4 16.4 11 7.6h2l2.6 8.8h-1.7l-.6-2.1h-2.6l-.6 2.1H8.4Zm2.7-3.5h1.8L12 9.7l-.9 3.2Z"
-        fill="#fff"
-      />
-    </svg>
-  );
-}
-
 function JiraIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -180,56 +163,6 @@ function JiraIcon({ className }: { className?: string }) {
         fill="#2684FF"
         opacity=".4"
         d="M2 12.1h9.7c0 2.4-1.9 4.3-4.3 4.3H5.5v1.9A4.3 4.3 0 0 1 1.2 22.5V13a.9.9 0 0 1 .8-.9Z"
-      />
-    </svg>
-  );
-}
-
-function VSCodeIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className={className}
-    >
-      <path
-        fill="#0078D4"
-        d="m17.5 2.4-9.7 9.1L4 8.6 2 9.7v4.6l2 1.1 3.8-2.9 9.7 9.1L22 20V4l-4.5-1.6Zm0 5.7v7.8l-5-3.9 5-3.9Z"
-      />
-    </svg>
-  );
-}
-
-function RaycastIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className={className}
-    >
-      <rect x="2" y="2" width="20" height="20" rx="5" fill="#FF6363" />
-      <path
-        fill="#fff"
-        d="m6 12 6-6 6 6-1.4 1.4L12 8.8l-4.6 4.6L6 12Zm0 4 6-6 6 6-1.4 1.4L12 12.8l-4.6 4.6L6 16Z"
-      />
-    </svg>
-  );
-}
-
-function DrawioIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className={className}
-    >
-      <rect x="2" y="2" width="20" height="20" rx="5" fill="#F08705" />
-      <path
-        fill="#fff"
-        d="M7 7h4v3H7V7Zm6 7h4v3h-4v-3Zm-2-2 1.5 0v2H11v-2Zm-3-1H7v3h1v-3Zm9-3h-1v3h1V8Z"
       />
     </svg>
   );
@@ -263,10 +196,11 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     Icon: GitLabIcon,
   },
   {
+    // Status is resolved at runtime via /api/integrations/slack/status.
     id: 'slack',
     name: 'Slack',
     descriptionKey: 'integrations.desc_slack',
-    status: 'coming_soon',
+    status: 'available',
     category: 'communication',
     brandColor: '#4A154B',
     Icon: SlackIcon,
@@ -282,16 +216,6 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     Icon: SentryIcon,
   },
   {
-    id: 'claude',
-    name: 'Claude',
-    descriptionKey: 'integrations.desc_claude',
-    status: 'available',
-    href: '/settings?tab=ai',
-    category: 'ai',
-    brandColor: '#D97757',
-    Icon: ClaudeIcon,
-  },
-  {
     id: 'jira',
     name: 'Jira',
     descriptionKey: 'integrations.desc_jira',
@@ -299,33 +223,6 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     category: 'productivity',
     brandColor: '#2684FF',
     Icon: JiraIcon,
-  },
-  {
-    id: 'vscode',
-    name: 'VS Code',
-    descriptionKey: 'integrations.desc_vscode',
-    status: 'coming_soon',
-    category: 'productivity',
-    brandColor: '#0078D4',
-    Icon: VSCodeIcon,
-  },
-  {
-    id: 'raycast',
-    name: 'Raycast',
-    descriptionKey: 'integrations.desc_raycast',
-    status: 'coming_soon',
-    category: 'productivity',
-    brandColor: '#FF6363',
-    Icon: RaycastIcon,
-  },
-  {
-    id: 'drawio',
-    name: 'Draw.io',
-    descriptionKey: 'integrations.desc_drawio',
-    status: 'coming_soon',
-    category: 'design',
-    brandColor: '#F08705',
-    Icon: DrawioIcon,
   },
 ];
 
@@ -364,6 +261,9 @@ function IntegrationCard({ integration, footer, accountLabel }: IntegrationCardP
   }
   if (integration.id === 'jira') {
     return <JiraIntegrationCard integration={integration} />;
+  }
+  if (integration.id === 'slack') {
+    return <SlackIntegrationCard integration={integration} />;
   }
   if (integration.id === 'github') {
     return <GitHubIntegrationCard integration={integration} />;
@@ -629,6 +529,11 @@ function GitLabIntegrationCard({ integration }: IntegrationCardProps) {
 
 interface JiraStatusResponse {
   connected: boolean;
+  /** False when no Jira OAuth app is configured on this server. */
+  configured?: boolean;
+  externalAccountLabel?: string | null;
+  siteUrl?: string | null;
+  /** Legacy nested shape, kept for back-compat with older servers. */
   connection?: {
     externalAccountLabel?: string | null;
     metadata?: { siteUrl?: string | null } | null;
@@ -644,14 +549,21 @@ function JiraIntegrationCard({ integration }: IntegrationCardProps) {
   const currentOrganizationId = useOrganization((s) => s.currentOrganizationId);
 
   const [connected, setConnected] = useState(false);
+  const [configured, setConfigured] = useState(true);
   const [accountLabel, setAccountLabel] = useState<string | null>(null);
   const [siteUrl, setSiteUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  // Start in the checking state: a connected org used to flash a disabled
+  // "Connect Jira" button until the first status request returned.
+  const [loading, setLoading] = useState(true);
   const [disconnecting, setDisconnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!currentOrganizationId) return;
+    if (!currentOrganizationId) {
+      // Nothing to check; leave the initial checking state so Connect stays usable.
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -662,8 +574,9 @@ function JiraIntegrationCard({ integration }: IntegrationCardProps) {
       if (!res.ok) throw new Error(`status ${res.status}`);
       const json = (await res.json()) as JiraStatusResponse;
       setConnected(Boolean(json.connected));
-      setAccountLabel(json.connection?.externalAccountLabel ?? null);
-      setSiteUrl(json.connection?.metadata?.siteUrl ?? null);
+      setConfigured(json.configured !== false);
+      setAccountLabel(json.externalAccountLabel ?? json.connection?.externalAccountLabel ?? null);
+      setSiteUrl(json.siteUrl ?? json.connection?.metadata?.siteUrl ?? null);
     } catch (err) {
       console.error('Jira status check failed', err);
       setConnected(false);
@@ -755,7 +668,7 @@ function JiraIntegrationCard({ integration }: IntegrationCardProps) {
               <button
                 type="button"
                 onClick={handleConnect}
-                disabled={!currentOrganizationId || loading}
+                disabled={!currentOrganizationId || loading || !configured}
                 className={cn(
                   'border-foreground bg-foreground text-background focus-visible:ring-ring rounded-md border px-2.5 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
                   'hover:opacity-90 disabled:opacity-60'
@@ -763,6 +676,148 @@ function JiraIntegrationCard({ integration }: IntegrationCardProps) {
               >
                 {loading ? t('integrations.checking') : t('integrations.connect_jira')}
               </button>
+            )}
+            {!connected && !configured && !loading && (
+              <span className="text-muted-foreground text-[11.5px]">
+                {t('integrations.jira_not_configured')}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Slack card — OAuth install / disconnect via /api/integrations/slack.
+// ---------------------------------------------------------------------------
+
+interface SlackStatusResponse {
+  connected: boolean;
+  /** False when no Slack app is configured on this server. */
+  configured?: boolean;
+  connection?: { externalAccountLabel?: string | null };
+}
+
+function SlackIntegrationCard({ integration }: IntegrationCardProps) {
+  const t = useTranslations('settingsConfig');
+  const { name, Icon } = integration;
+  const description = integration.descriptionKey
+    ? t(integration.descriptionKey)
+    : (integration.description ?? '');
+  const currentOrganizationId = useOrganization((s) => s.currentOrganizationId);
+
+  const [connected, setConnected] = useState(false);
+  const [configured, setConfigured] = useState(true);
+  const [workspaceLabel, setWorkspaceLabel] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (!currentOrganizationId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(
+        `/api/integrations/slack/status?organizationId=${encodeURIComponent(currentOrganizationId)}`,
+        { cache: 'no-store' }
+      );
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      const json = (await res.json()) as SlackStatusResponse;
+      setConnected(Boolean(json.connected));
+      setConfigured(json.configured !== false);
+      setWorkspaceLabel(json.connection?.externalAccountLabel ?? null);
+    } catch (err) {
+      console.error('Slack status check failed', err);
+      setConnected(false);
+    } finally {
+      setLoading(false);
+    }
+  }, [currentOrganizationId]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const handleConnect = () => {
+    if (!currentOrganizationId) {
+      setError(t('integrations.select_org_first'));
+      return;
+    }
+    window.location.href = `/api/integrations/slack/install?organizationId=${encodeURIComponent(currentOrganizationId)}`;
+  };
+
+  const handleDisconnect = async () => {
+    if (!currentOrganizationId) return;
+    if (!window.confirm(t('integrations.slack_disconnect_confirm'))) return;
+    setDisconnecting(true);
+    setError(null);
+    try {
+      const res = await fetch(
+        `/api/integrations/slack?organizationId=${encodeURIComponent(currentOrganizationId)}`,
+        { method: 'DELETE' }
+      );
+      if (!res.ok) throw new Error(`DELETE failed with ${res.status}`);
+      setConnected(false);
+      setWorkspaceLabel(null);
+    } catch (err) {
+      console.error('Slack disconnect failed', err);
+      setError(t('integrations.disconnect_failed'));
+    } finally {
+      setDisconnecting(false);
+    }
+  };
+
+  return (
+    <article className="hover:bg-muted/30 group relative p-4 transition-colors duration-150 sm:p-5">
+      <div className="flex items-start gap-3">
+        <div className="bg-muted/50 flex h-9 w-9 shrink-0 items-center justify-center rounded-md">
+          <Icon className="h-5 w-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-[14px] font-semibold leading-tight">{name}</h3>
+            {connected && <Badge variant="success">{t('integrations.connected')}</Badge>}
+          </div>
+          <p className="text-muted-foreground mt-1 text-[12.5px] leading-snug">{description}</p>
+          {connected && workspaceLabel && (
+            <p className="text-muted-foreground mt-1 text-[11.5px]">
+              {t('integrations.slack_workspace', { label: workspaceLabel })}
+            </p>
+          )}
+          {error && <p className="text-destructive mt-1 text-[11.5px]">{error}</p>}
+          <div className="mt-3 flex items-center gap-2">
+            {connected ? (
+              <button
+                type="button"
+                onClick={handleDisconnect}
+                disabled={disconnecting}
+                className={cn(
+                  'border-border bg-background focus-visible:ring-ring rounded-md border px-2.5 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+                  'hover:border-foreground/30 disabled:opacity-60'
+                )}
+              >
+                {disconnecting ? t('integrations.disconnecting') : t('integrations.disconnect')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleConnect}
+                disabled={!currentOrganizationId || loading || !configured}
+                className={cn(
+                  'border-foreground bg-foreground text-background focus-visible:ring-ring rounded-md border px-2.5 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+                  'hover:opacity-90 disabled:opacity-60'
+                )}
+              >
+                {loading ? t('integrations.checking') : t('integrations.connect_slack')}
+              </button>
+            )}
+            {!connected && !configured && !loading && (
+              <span className="text-muted-foreground text-[11.5px]">
+                {t('integrations.slack_not_configured')}
+              </span>
             )}
           </div>
         </div>
@@ -1091,7 +1146,17 @@ export interface IntegrationsGridProps {
   integrations?: IntegrationDefinition[];
 }
 
-export function IntegrationsGrid({ integrations = INTEGRATIONS }: IntegrationsGridProps) {
+/**
+ * Integrations offered on this installation. The other cards (GitLab, Slack,
+ * Sentry) stay in the registry and code but are not shown to users.
+ */
+export const VISIBLE_INTEGRATION_IDS: readonly string[] = ['github', 'jira'];
+
+const VISIBLE_INTEGRATIONS = INTEGRATIONS.filter((integration) =>
+  VISIBLE_INTEGRATION_IDS.includes(integration.id)
+);
+
+export function IntegrationsGrid({ integrations = VISIBLE_INTEGRATIONS }: IntegrationsGridProps) {
   const t = useTranslations('settingsConfig');
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<IntegrationCategory | 'all'>('all');

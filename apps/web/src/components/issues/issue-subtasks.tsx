@@ -42,6 +42,8 @@ interface WorkflowTransitionSummary {
 interface WorkflowGraph {
   statuses: WorkflowStatusSummary[];
   transitions: WorkflowTransitionSummary[];
+  /** Edges the current user can take directly (role + executable policy). */
+  allowedTransitions?: Array<{ id: string }>;
 }
 
 /**
@@ -61,8 +63,13 @@ function selectPrimaryTransition(
   const statusById = new Map(graph.statuses.map((status) => [status.id, status]));
   const current = statusById.get(subtask.statusId);
   const currentCategory = current?.category ?? subtask.status;
+  const allowedIds = graph.allowedTransitions
+    ? new Set(graph.allowedTransitions.map((transition) => transition.id))
+    : null;
   const outgoing = graph.transitions.filter(
-    (transition) => transition.fromStatusId === subtask.statusId
+    (transition) =>
+      transition.fromStatusId === subtask.statusId &&
+      (allowedIds === null || allowedIds.has(transition.id))
   );
   if (outgoing.length === 0) return null;
 

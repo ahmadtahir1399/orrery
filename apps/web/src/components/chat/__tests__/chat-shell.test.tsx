@@ -272,6 +272,8 @@ jest.mock('@/lib/hooks/use-chat', () => ({
     ],
     activeCall: null,
   }),
+  useTypingSignal: () => ({ notifyTyping: jest.fn(), stopTyping: jest.fn() }),
+  useProjectChatActivity: () => undefined,
   useLiveCalls: () => ({
     data: liveCallsData,
     isLoading: false,
@@ -413,7 +415,7 @@ describe('ChatShell', () => {
         author: {
           id: 'user-1',
           name: 'Admin User',
-          email: 'admin@tasknebula.io',
+          email: 'admin@orrery.test',
           image: null,
         },
         canDelete: true,
@@ -668,7 +670,7 @@ describe('ChatShell', () => {
       () => new Promise(() => undefined)
     );
     window.localStorage.setItem(
-      'tasknebula-chat-voice-settings',
+      'orrery-chat-voice-settings',
       JSON.stringify({
         audioDeviceId: 'mic-usb',
         audioDeviceLabel: 'USB Podcast Mic',
@@ -858,7 +860,7 @@ describe('ChatShell', () => {
         author: {
           id: 'user-2',
           name: 'Dev User',
-          email: 'dev1@tasknebula.io',
+          email: 'dev1@orrery.test',
           image: null,
         },
         canDelete: false,

@@ -6,7 +6,7 @@ By participating in this project, you agree to keep interactions respectful, wel
 
 ## Reporting
 
-If you experience or witness behavior that you feel violates these expectations, please contact the maintainers at **conduct@neuraparse.com**. All reports are handled confidentially.
+If you experience or witness behavior that you feel violates these expectations, please contact the maintainers through [GitHub](https://github.com/ahmadtahir1399). All reports are handled confidentially.
 
 Maintainers may take any action they deem appropriate, including warnings, temporary suspension, or removal from the project, in response to behavior they find inappropriate.
 

@@ -15,7 +15,7 @@
  * therefore yields `getHours() === 12` regardless of the host timezone.
  */
 
-// Path resolved through the apps/web symlink at node_modules/@tasknebula/db
+// Path resolved through the apps/web symlink at node_modules/@orrery/db
 // → packages/db. We mock the db index (relative path used by email-service)
 // and nodemailer before importing the email-service module.
 const sendMailMock = jest.fn();
@@ -32,13 +32,13 @@ jest.mock('nodemailer', () => ({
   createTransport: (...args: unknown[]) => createTransportMock(...args),
 }));
 
-jest.mock('@tasknebula/db/src/index', () => ({
+jest.mock('@orrery/db/src/index', () => ({
   db: {
     select: (...args: unknown[]) => dbSelectMock(...args),
   },
 }));
 
-jest.mock('@tasknebula/db/src/schema', () => ({
+jest.mock('@orrery/db/src/schema', () => ({
   emailTemplateTypeEnum: {
     enumValues: [
       'issue_assigned',
@@ -71,7 +71,7 @@ jest.mock('drizzle-orm', () => ({
   eq: (left: unknown, right: unknown) => ({ type: 'eq', left, right }),
 }));
 
-type EmailServiceModule = typeof import('@tasknebula/db/src/utils/email-service');
+type EmailServiceModule = typeof import('@orrery/db/src/utils/email-service');
 
 /**
  * Sets up db.select() to return pref rows for the first call (prefs lookup)
@@ -90,7 +90,7 @@ const ORIGINAL_FETCH = global.fetch;
 
 async function loadService(): Promise<EmailServiceModule> {
   // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
-  return require('@tasknebula/db/src/utils/email-service') as EmailServiceModule;
+  return require('@orrery/db/src/utils/email-service') as EmailServiceModule;
 }
 
 describe('email-service', () => {
@@ -105,12 +105,12 @@ describe('email-service', () => {
       },
       createTransport: (...args: unknown[]) => createTransportMock(...args),
     }));
-    jest.doMock('@tasknebula/db/src/index', () => ({
+    jest.doMock('@orrery/db/src/index', () => ({
       db: {
         select: (...args: unknown[]) => dbSelectMock(...args),
       },
     }));
-    jest.doMock('@tasknebula/db/src/schema', () => ({
+    jest.doMock('@orrery/db/src/schema', () => ({
       emailTemplateTypeEnum: {
         enumValues: [
           'issue_assigned',
@@ -230,7 +230,7 @@ describe('email-service', () => {
         to: ['a@b.com'],
         subject: expect.stringContaining('T-1'),
         tags: [
-          { name: 'app', value: 'tasknebula' },
+          { name: 'app', value: 'orrery' },
           { name: 'category', value: 'issue_assigned' },
         ],
       });
@@ -560,18 +560,24 @@ describe('email-service', () => {
         actorName: 'Alice',
         issueKey: 'T-99',
         issueTitle: 'Regression found',
-        issueUrl: 'https://tasknebula.test/issues/T-99',
+        issueUrl: 'https://orrery.test/issues/T-99',
         projectName: 'Alpha',
         priority: 'High',
         organizationName: 'Alpha Org',
-        appUrl: 'https://tasknebula.test',
-        unsubscribeUrl: 'https://tasknebula.test/settings/notifications',
+        appUrl: 'https://orrery.test',
+        unsubscribeUrl: 'https://orrery.test/settings/notifications',
       });
 
       expect(html).toContain('data-email-style="clinical"');
-      expect(html).toContain('Figtree,"Segoe UI",-apple-system');
+      // Font stack uses single quotes: a double quote would end the
+      // double-quoted style attribute and Gmail would drop the whole style.
+      expect(html).toContain("Figtree,'Segoe UI',-apple-system");
+      expect(html).not.toContain('font-family:Figtree,"');
       expect(html).toContain('#3ecf8e');
-      expect(html).toContain('border-radius:12px');
+      expect(html).toContain('border-radius:16px');
+      expect(html).toContain('Alpha Org');
+      expect(html).toContain('https://orrery.test/settings/notifications');
+      expect(html).not.toMatch(/\{\{\w+\}\}/);
       expect(html).not.toContain('#8F51EC');
       expect(html).toContain('View issue');
       expect(html).not.toContain('linear-gradient');

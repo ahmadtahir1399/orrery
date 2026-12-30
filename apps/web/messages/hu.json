@@ -44,7 +44,10 @@
     "audit_logs": "Auditnaplók",
     "system": "Rendszer",
     "updates": "Frissítések",
-    "ai_transparency": "AI-átláthatóság"
+    "ai_transparency": "AI-átláthatóság",
+    "all_projects": "Összes projekt",
+    "initiatives": "Kezdeményezések",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Feladat létrehozása",
@@ -410,6 +413,9 @@
       "openInNewTab": "Megnyitás új lapon",
       "more": "További műveletek",
       "duplicate": "Duplikálás",
+      "duplicateTitle": "{title} (másolat)",
+      "duplicated": "{key} létrehozva",
+      "duplicateFailed": "Nem sikerült duplikálni a feladatot",
       "archive": "Archiválás",
       "delete": "Törlés",
       "deleteConfirm": "Törlöd ezt a feladatot? Ez nem vonható vissza.",
@@ -463,7 +469,7 @@
   },
   "adminUpdates": {
     "title": "Frissítések",
-    "description": "Kövesd nyomon a platform verzióját, és telepítsd az új TaskNebula-kiadásokat.",
+    "description": "Kövesd nyomon a platform verzióját, és telepítsd az új Orrery-kiadásokat.",
     "statusUpdateAvailable": "Elérhető frissítés",
     "statusUpToDate": "Naprakész",
     "statusUnknown": "Még nincs ellenőrizve",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Docker tag megnyitása",
     "published": "Közzétéve: {date}",
     "lastChecked": "Utoljára ellenőrizve: {time}",
-    "checksDisabledHint": "A frissítések ellenőrzése ki van kapcsolva. Állítsd be a TASKNEBULA_ENABLE_UPDATE_CHECK=true értéket, hogy itt lásd az új kiadásokat.",
+    "checksDisabledHint": "A frissítések ellenőrzése ki van kapcsolva. Állítsd be a ORRERY_ENABLE_UPDATE_CHECK=true értéket, hogy itt lásd az új kiadásokat.",
     "notCheckedHint": "Még nincs kiadási információ. Futtass egy ellenőrzést a legújabb közzétett kiadással való összehasonlításhoz.",
     "releaseNotes": "Kiadási megjegyzések",
     "viewRelease": "Kiadás megtekintése a GitHubon",
@@ -493,7 +499,7 @@
     "loadError": "Nem sikerült betölteni a verzióinformációkat",
     "checkFailedTitle": "Az ellenőrzés sikertelen",
     "checkFailedDescription": "Nem sikerült elérni a frissítési szervert. Próbáld újra később.",
-    "toastUpdateAvailable": "A Orrery {version} készen áll a telepítésre.",
+    "toastUpdateAvailable": "Az Orrery {version} készen áll a telepítésre.",
     "toastUpToDate": "A legújabb verziót futtatod.",
     "banner": {
       "title": "Orrery {version} is available",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Jelölés eltávolítása",
     "copyMarkdown": "Másolás Markdownként",
     "copied": "A vágólapra másolva",
-    "comingSoon": "Hamarosan",
-    "flagFailed": "Nem sikerült frissíteni a jelölést"
+    "comingSoon": "Hamarosan"
   },
   "issueHeaderExtra": {
     "flagged": "Megjelölve",
@@ -692,7 +697,7 @@
       "leave": "Kilépés",
       "endRoom": "Szoba bezárása",
       "microphone": "Mikrofon",
-      "chooseInputDevice": "Válaszd ki azt a bemeneti eszközt, amelyet a Orrery ehhez a híváshoz használjon.",
+      "chooseInputDevice": "Válaszd ki azt a bemeneti eszközt, amelyet az Orrery ehhez a híváshoz használjon.",
       "level": "Szint",
       "inputDevice": "Bemeneti eszköz",
       "currentSelection": "Jelenlegi kiválasztás:",
@@ -713,7 +718,10 @@
         "voiceRoom": "Hangszoba"
       },
       "live": "élő",
-      "offline": "offline"
+      "offline": "offline",
+      "callControls": "Hívásvezérlők",
+      "openCall": "{room} megnyitása",
+      "muteShortcut": "{shortcut}: némítás vagy visszakapcsolás"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "Még nincsenek említések",
           "hint": "Amikor csapattársaid @megemlítenek vagy hozzászólnak hozzád, itt jelennek meg."
         }
-      }
+      },
+      "mute_sounds": "Értesítési hangok némítása",
+      "unmute_sounds": "Értesítési hangok bekapcsolása"
     },
     "filter": {
       "search_placeholder": "Értesítések keresése…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "Elhalasztva",
         "snooze_description": "Elhalasztás holnapig (backend csonk)."
       }
+    },
+    "realtime": {
+      "someone": "Valaki",
+      "mentionTitle": "{name} megemlített",
+      "mentionTitleIn": "{name} megemlített itt: {place}",
+      "mentionFallbackBody": "A válaszhoz nyisd meg a beszélgetést.",
+      "open": "Megnyitás",
+      "callStartedTitle": "{name} hívást indított itt: {place}",
+      "callStartedBody": "{project} · Csatlakozz, és beszélj élőben.",
+      "joinCall": "Csatlakozás"
     }
   },
   "mobileNav": {
@@ -1074,7 +1094,7 @@
     "password_reset_title": "Jelszó visszaállítva",
     "password_reset_redirecting": "Jelszó visszaállítva – átirányítás a bejelentkezéshez",
     "create_account_title": "Hozd létre a fiókod",
-    "create_account_subtitle": "Kezdj neki a TaskNebulával",
+    "create_account_subtitle": "Kezdj neki az Orreryvel",
     "create_account_submit": "Fiók létrehozása",
     "creating_account": "Fiók létrehozása...",
     "signup_failed": "Nem sikerült létrehozni a fiókot",
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} kijelölve",
+      "select_issue": "{key} kijelölése",
+      "clear_selection": "Kijelölés törlése",
       "update": "Frissítés",
       "change_status": "Állapot módosítása",
       "change_priority": "Prioritás módosítása",
@@ -1463,7 +1485,9 @@
     "log_work": "Munka naplózása",
     "add_log_work": "+ Munka naplózása",
     "no_work_logged": "Még nincs naplózott munka.",
-    "anon_user_name": "Te"
+    "anon_user_name": "Te",
+    "status_transition_not_allowed": "A projekt munkafolyamata nem engedi az átlépést ebbe az állapotba a jelenlegiből",
+    "status_transition_not_allowed_short": "Nem engedélyezett"
   },
   "kanban": {
     "loadFailed": "Nem sikerült betölteni a feladatokat",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "Még nincsenek itt feladatok",
       "emptyBody": "Húzz ide munkát a(z) <strong>{name}</strong> oszlopba, vagy hozz létre egyet.",
       "newIssue": "Új feladat",
-      "generateWithAi": "Generálás AI-val"
+      "generateWithAi": "Generálás AI-val",
+      "dropNotAllowed": "A munkafolyamat nem engedi"
     },
     "card": {
       "urgentPriority": "Sürgős prioritás",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Szervezet létrehozva",
     "org_created_description": "A(z) {name} sikeresen létrejött.",
     "org_create_error_title": "Nem sikerült létrehozni a szervezetet",
+    "org_create_error_description": "Hiba történt. Próbáld újra.",
+    "org_slug_taken": "Ez az URL-azonosító már foglalt. Próbálj másikat.",
+    "org_create_limit": "Elérted a birtokolható szervezetek maximális számát.",
+    "org_create_disabled": "A szervezetek létrehozása ki van kapcsolva ezen a szerveren. Kérj meghívót egy adminisztrátortól.",
     "org_switch_aria": "Szervezet váltása",
     "org_select": "Szervezet kiválasztása",
     "org_none": "Nincsenek szervezetek",
@@ -1688,7 +1717,7 @@
   "settingsProject": {
     "kicker": "Projekt",
     "general_title": "Általános",
-    "general_description": "Frissítsd a projekt alapvető adatait, amelyeket a csapatod a TaskNebulában lát.",
+    "general_description": "Frissítsd a projekt alapvető adatait, amelyeket a csapatod az Orreryben lát.",
     "name_label": "Projekt neve",
     "name_placeholder": "Weboldal újratervezése",
     "key_label": "Projektkulcs",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Hamarosan",
       "connect": "Csatlakoztatás",
       "connect_jira": "Jira csatlakoztatása",
+      "connect_slack": "Slack csatlakoztatása",
+      "slack_workspace": "Munkaterület: {label}",
+      "slack_disconnect_confirm": "Leválasztod a Slacket erről a munkaterületről?",
+      "slack_not_configured": "Ezen a szerveren nincs beállítva. A platform adminisztrátora az Adminisztráció → Integrációk menüben adhatja meg a Slack hitelesítő adatait.",
+      "jira_not_configured": "Ezen a szerveren nincs beállítva. A platform adminisztrátora az Adminisztráció → Integrációk menüben adhatja meg a Jira hitelesítő adatait.",
       "connect_github": "GitHub csatlakoztatása",
       "connect_sentry": "Sentry csatlakoztatása",
       "disconnect": "Leválasztás",
@@ -1811,9 +1845,9 @@
       "site": "Webhely: {label}",
       "sentry_org": "Sentry-szervezet: {label}",
       "open": "Megnyitás",
-      "gitlab_disconnect_confirm": "Leválasztod a GitLabet erről a munkaterületről? A Orrery leállítja a feladatok és merge requestek szinkronizálását.",
+      "gitlab_disconnect_confirm": "Leválasztod a GitLabet erről a munkaterületről? Az Orrery leállítja a feladatok és merge requestek szinkronizálását.",
       "jira_disconnect_confirm": "Leválasztod a Jirát erről a munkaterületről?",
-      "github_disconnect_confirm": "Leválasztod a GitHubot erről a munkaterületről? A Orrery leállítja a feladatok és pull requestek szinkronizálását.",
+      "github_disconnect_confirm": "Leválasztod a GitHubot erről a munkaterületről? Az Orrery leállítja a feladatok és pull requestek szinkronizálását.",
       "sentry_disconnect_confirm": "Leválasztod a Sentryt erről a munkaterületről?",
       "search_placeholder": "Integrációk keresése",
       "filter_by_category": "Szűrés kategória szerint",
@@ -1831,9 +1865,9 @@
       "desc_slack": "Beszélgetésekből nyomon követhető munka",
       "desc_sentry": "Sentry-feladatok szinkronizálása munkaelemekkel",
       "desc_claude": "Orrery MCP által működtetett AI-ügynökök",
-      "desc_jira": "Projektek és feladatok migrálása a TaskNebulába",
-      "desc_vscode": "A Orrery kezelése a VS Code-on belülről",
-      "desc_raycast": "A Orrery kezelése bárhonnan macOS-en",
+      "desc_jira": "Projektek és feladatok migrálása az Orrerybe",
+      "desc_vscode": "Az Orrery kezelése a VS Code-on belülről",
+      "desc_raycast": "Az Orrery kezelése bárhonnan macOS-en",
       "desc_drawio": "Diagramok és táblák az Oldalakon belül"
     },
     "apiKeys": {
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "A webhook beállításai sikeresen mentve.",
       "created_toast_desc": "A webhook sikeresen létrejött.",
       "save_failed_title": "A mentés sikertelen",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "Ezekben az órákban nem küldünk e-maileket. Támogatja az éjszakai tartományokat, például 22:00–08:00.",
       "working": "Folyamatban…",
       "save_changes": "Módosítások mentése",
-      "skeleton_loading": "Értesítési beállítások betöltése..."
+      "skeleton_loading": "Értesítési beállítások betöltése...",
+      "alerts_heading": "Hang- és asztali értesítések",
+      "alerts_desc": "Ezek a beállítások csak erre a böngészőre vonatkoznak, és azonnal mentődnek.",
+      "alerts_sound_title": "Értesítési hangok",
+      "alerts_sound_desc": "Hangjelzés, ha valaki megemlít.",
+      "alerts_test_sound": "Hang kipróbálása",
+      "alerts_chat_title": "Csevegőüzenetek hangja",
+      "alerts_chat_desc": "Halk hang az éppen megnyitott projektcsevegés új üzeneteinél.",
+      "alerts_volume_title": "Hangerő",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "Asztali értesítések",
+      "alerts_desktop_desc": "Rendszerértesítések megjelenítése, amíg az Orrery a háttérben fut.",
+      "alerts_desktop_denied": "Az értesítések le vannak tiltva ezen a webhelyen. Engedélyezd őket a böngésző webhely-beállításaiban, majd próbáld újra.",
+      "alerts_desktop_unsupported": "Ez a böngésző nem támogatja az asztali értesítéseket.",
+      "alerts_desktop_test_title": "Az asztali értesítések be vannak kapcsolva",
+      "alerts_desktop_test_body": "Itt látod majd az említéseket, amíg az Orrery a háttérben fut.",
+      "alerts_call_title": "Bejövő hívás értesítései",
+      "alerts_call_desc": "Csengetés és csatlakozási felhívás, ha egy csapattárs hívást indít egy általad elérhető szobában.",
+      "alerts_call_sounds_title": "Hívásba lépés és kilépés hangjai",
+      "alerts_call_sounds_desc": "Halk hang, ha valaki csatlakozik a hívásodhoz vagy kilép belőle.",
+      "alerts_test_call_sound": "Hívás hangjának kipróbálása"
     },
     "appearance": {
       "load_failed": "Nem sikerült betölteni a megjelenítési beállításokat",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Sötét",
       "mode_system": "Rendszer",
       "palette_kicker": "Paletta",
-      "color_theme_heading": "Színtéma",
-      "color_theme_desc": "Az interaktív és márkakiemelésekhez használt elsődleges színárnyalat.",
-      "accent_label": "Kiemelés",
-      "color_theme_sr": "Színtéma kiválasztása",
       "appearance_kicker": "Megjelenés",
       "visual_style_heading": "Vizuális stílus",
       "visual_style_desc": "A felületek általános megjelenése a munkaterületen.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Kompakt geometrikus betűtípus a korábbi verziókból.",
       "font_sample": "Aa",
-      "theme_default": "Kék",
-      "theme_ocean": "Kékeszöld",
-      "theme_forest": "Zöld",
-      "theme_sunset": "Narancs",
-      "theme_purple": "Lila",
-      "theme_rose": "Rózsaszín",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Téma testreszabása",
+      "themes_desc": "Válassz egy témát a világos és egyet a sötét módhoz. A színmód dönti el, melyik jelenik meg.",
+      "light_themes_heading": "Világos témák",
+      "dark_themes_heading": "Sötét témák",
+      "themes_on_screen": "Megjelenítve",
+      "switch_to_light": "Váltás világos módra",
+      "switch_to_dark": "Váltás sötét módra",
+      "style_modern_desc": "Átlátszatlan, rétegzett felületek lágy mélységgel.",
+      "style_glass_desc": "Áttetsző, elmosott felületek a környezeti fény fölött.",
+      "style_minimal_desc": "Lapos felületek szűkebb sarkokkal.",
+      "animations_desc": "Felületi mozgás és gördülékeny témaváltások.",
+      "gradients_desc": "Lágy környezeti szín a munkaterület mögött.",
+      "theme_name_orrery_light": "Orrery világos",
+      "theme_name_porcelain": "Porcelán",
+      "theme_name_linen": "Len",
+      "theme_name_sage": "Zsálya",
+      "theme_name_lavender": "Levendula",
+      "theme_name_blush": "Pír",
+      "theme_name_glacier": "Gleccser",
+      "theme_name_dune": "Dűne",
+      "theme_name_slate": "Pala",
+      "theme_name_plum": "Szilva",
+      "theme_name_orrery_dark": "Orrery sötét",
+      "theme_name_midnight": "Éjfél",
+      "theme_name_obsidian": "Obszidián",
+      "theme_name_carbon": "Karbon",
+      "theme_name_ember": "Parázs",
+      "theme_name_fjord": "Fjord",
+      "theme_name_evergreen": "Örökzöld",
+      "theme_name_nebula": "Köd",
+      "theme_name_merlot": "Merlot",
+      "theme_name_abyss": "Mélység"
     },
     "orgComms": {
       "toggle_enabled_label": "Modul engedélyezése",
@@ -2218,6 +2294,8 @@
       "intro": "Válassz egy szolgáltatót, mi pedig automatikusan kitöltünk egy ésszerű modellt. Illeszd be az API-kulcsod (vagy hagyd üresen a platform alapértelmezésének használatához). Egy kattintás – kész. Alább finomhangolhatod.",
       "provider_label": "Szolgáltató",
       "provider_native": "Orrery natív (nincs LLM)",
+      "provider_gemini": "Google Gemini (ingyenes)",
+      "gemini_catalog": "Gemini-modellek",
       "model_label": "Modell",
       "manage_profiles": "Mentett profilok kezelése",
       "select_model": "Válassz modellt",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Szolgáltató",
       "provider_native": "Orrery natív",
+      "provider_gemini": "Google Gemini (ingyenes)",
       "provider_custom": "Egyéni adapter",
       "quick_picks": "Aktuális modell gyorsválasztásai",
       "custom_model_id": "Egyéni modellazonosító",
@@ -2726,6 +2805,10 @@
         "selectPage": "Válassz egy oldalt az oldalsávból a kezdéshez.",
         "noPages": "Még nincsenek oldalak ebben a térben.",
         "readOnly": "Csak olvasható tér"
+      },
+      "accessDenied": {
+        "title": "Nincs hozzáférésed ennek a munkaterületnek a dokumentumaihoz",
+        "description": "Kérd meg a munkaterület egyik adminisztrátorát, hogy adjon hozzá, vagy válts egy olyan munkaterületre, amelynek tagja vagy."
       }
     },
     "editor": {
@@ -2876,7 +2959,7 @@
         "pageLink": "Oldalhivatkozás",
         "publicLink": "Nyilvános hivatkozás",
         "workspaceMarkdownLink": "Munkaterületi Markdown-hivatkozás",
-        "nativeShareText": "Megosztva a Orrery Docsból",
+        "nativeShareText": "Megosztva az Orrery Docsból",
         "promptCopyShareLink": "Másold ki ezt a megosztási hivatkozást",
         "toast": {
           "markdownCopied": "Markdown-hivatkozás másolva",
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Még nincsenek sablonok",
+    "no_templates_yet_hint": "Hozz létre sablont munkaelemek, projektek és oldalak újrafelhasználásához.",
+    "no_templates_yet_hint_member": "Kérd meg a munkaterület adminisztrátorát, hogy adjon hozzá sablonokat."
   },
   "projectConfig": {
     "loading": "Betöltés…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3853,12 +3939,12 @@
         "sentry": "org:read project:read event:read"
       },
       "providerDescription": {
-        "slack": "OAuth-alkalmazás hitelesítő adatai a Slack-munkaterületek TaskNebulához csatlakoztatásához.",
+        "slack": "OAuth-alkalmazás hitelesítő adatai a Slack-munkaterületek Orreryhez csatlakoztatásához.",
         "gitlab": "OAuth-alkalmazás a merge requestek és pipeline-ok tükrözéséhez.",
         "jira": "Atlassian 3LO-alkalmazás a feladatok és projektek szinkronizálásához.",
         "github": "GitHub OAuth-alkalmazás bejelentkezéshez és a repó / feladat / pull request szinkronizálásához.",
         "google": "Google OAuth-kliens bejelentkezéshez és munkaterületi integrációkhoz.",
-        "sentry": "OAuth-alkalmazás a Sentry-feladatok szinkronizálásához a Orrery munkaelemeivel."
+        "sentry": "OAuth-alkalmazás a Sentry-feladatok szinkronizálásához az Orrery munkaelemeivel."
       }
     },
     "platformAi": {
@@ -3879,7 +3965,8 @@
       "updated": "Frissítve: {date}",
       "hint": {
         "openai": "Akkor használatos, ha egy munkaterület nem adta meg a saját OpenAI-kulcsát. sk-… kezdetű",
-        "anthropic": "Akkor használatos, ha egy munkaterület nem adta meg a saját Anthropic-kulcsát. sk-ant-… kezdetű"
+        "anthropic": "Akkor használatos, ha egy munkaterület nem adta meg a saját Anthropic-kulcsát. sk-ant-… kezdetű",
+        "gemini": "Ingyenes kulcs a Google AI Studióból; minden saját kulcs nélküli munkaterület ezt használja. AIza… kezdetű"
       },
       "saveFailedDescription": "Nem sikerült menteni a hitelesítő adatot. Kérjük, próbálja újra.",
       "removeFailedDescription": "Nem sikerült eltávolítani a hitelesítő adatot. Kérjük, próbálja újra.",
@@ -3930,7 +4017,7 @@
         "testSent": "Teszt e-mail elküldve",
         "testSentDescription": "Kézbesítve ide: {recipient}, {source} konfiguráción keresztül.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is az Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Kiszolgáló",
         "port": "Port",
         "username": "Felhasználónév",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3 titkos kulcs",
         "s3SecretKeyStored": "S3 titkos kulcs (tárolva: {preview})",
         "s3SecretPlaceholder": "S3-titok",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Egyéni S3-végpont",
@@ -4278,10 +4365,10 @@
     },
     "disclosure": {
       "title": "AI-val készülsz interakcióba lépni",
-      "description": "Néhány TaskNebula-funkció harmadik fél AI-modelljeit használja szöveg, javaslatok és összefoglalók generálására. Mielőtt folytatnád, kérjük, olvasd el, mit jelent ez számodra.",
+      "description": "Néhány Orrery-funkció harmadik fél AI-modelljeit használja szöveg, javaslatok és összefoglalók generálására. Mielőtt folytatnád, kérjük, olvasd el, mit jelent ez számodra.",
       "whatRunsTitle": "Mi fut a munkaterületeden",
       "rightsTitle": "Mire számíthatsz",
-      "rightLabelled": "A TaskNebula-ban a támogatott, felhasználó felé mutató mesterséges intelligencia által generált kimenet az <label>AI-val generálva</label> címkét viseli.",
+      "rightLabelled": "Az Orreryben a támogatott, felhasználó felé mutató mesterséges intelligencia által generált kimenet az <label>AI-val generálva</label> címkét viseli.",
       "rightReview": "A jóváhagyással zárt írási műveletek előnézetben maradnak mindaddig, amíg egy felhatalmazott ember jóvá nem hagyja őket.",
       "rightDisable": "A Workspace-adminisztrátorok a támogatott mesterségesintelligencia-szolgáltatásokat a Beállítások → AI Átláthatóság menüpontban kezelhetik.",
       "rightRetention": "A modellkártyák leírják a dokumentált adatkezelést és -megőrzést; az aktív szolgáltató és a telepítési beállítások változhatnak.",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Névtelen",
     "initiative_detail_blockers_label": "Akadályok:",
     "initiative_detail_next_label": "Következő:",
-    "initiative_detail_error_load": "Nem sikerült betölteni a kezdeményezést."
+    "initiative_detail_error_load": "Nem sikerült betölteni a kezdeményezést.",
+    "initiative_form_edit_title": "Kezdeményezés szerkesztése",
+    "initiative_form_dialog_description": "Csoportosítsa az összetartozó projekteket egy munkafolyamba. A haladás minden kapcsolt projektből összesítődik.",
+    "initiative_form_target_date": "Céldátum",
+    "initiative_form_parent": "Szülő kezdeményezés",
+    "initiative_form_parent_none": "Nincs (legfelső szint)",
+    "initiative_form_parent_hint": "Helyezze ezt a kezdeményezést egy másik alá, legfeljebb 5 szint mélységig.",
+    "initiative_form_projects": "Projektek",
+    "initiative_form_projects_hint": "A haladás ezeknek a projekteknek a feladataiból számolódik.",
+    "initiative_form_projects_empty": "Ebben a munkaterületben még nincsenek projektek.",
+    "initiative_form_projects_create": "Projekt létrehozása",
+    "initiative_form_save": "Módosítások mentése",
+    "initiative_form_saving": "Mentés...",
+    "initiative_form_saved_title": "Kezdeményezés frissítve",
+    "initiative_form_saved_description": "A módosítások mentve.",
+    "initiative_form_error_depth": "A kezdeményezések legfeljebb 5 szint mélyen ágyazhatók egymásba.",
+    "initiative_form_error_name_taken": "Ebben a munkaterületben már van ilyen nevű kezdeményezés.",
+    "initiative_form_error_cycle": "Egy kezdeményezés nem helyezhető a saját alkezdeményezése alá.",
+    "initiative_detail_edit": "Szerkesztés",
+    "initiative_detail_delete": "Kezdeményezés törlése",
+    "initiative_detail_delete_title": "Törli ezt a kezdeményezést?",
+    "initiative_detail_delete_description": "A(z) „{name}” és állapotfrissítései véglegesen törlődnek. A kapcsolt projekteket ez nem érinti.",
+    "initiative_detail_delete_has_children": "Előbb helyezze át vagy törölje az alkezdeményezéseit.",
+    "initiative_detail_deleted_title": "Kezdeményezés törölve",
+    "initiative_detail_target": "Cél: {date}",
+    "initiative_detail_no_target": "Nincs céldátum",
+    "initiative_detail_parent": "Része ennek:",
+    "initiative_detail_manage_projects": "Kezelés",
+    "initiative_detail_link_projects": "Projektek kapcsolása",
+    "initiative_detail_add_sub_initiative": "Alkezdeményezés hozzáadása",
+    "initiative_detail_no_sub_initiatives": "Még nincsenek alkezdeményezések."
   },
   "pagesProjects": {
     "metaTitle": "Projektek | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {feladat} other {feladat}}",
     "sprintLabel": "{count, plural, one {sprint} other {sprint}}",
     "dialogDescription": "A projektek az aktuális szervezetet öröklik, és opcionálisan egy csapattérben helyezkedhetnek el.",
-    "closeDialog": "Párbeszédpanel bezárása",
     "projectName": "Projekt neve",
     "projectNamePlaceholder": "Az én klassz projektem",
     "projectKey": "Projektkulcs",
@@ -4770,7 +4886,7 @@
     },
     "apiDocs": {
       "title": "API-referencia",
-      "description": "OpenAPI 3.1 dokumentáció a Orrery HTTP API-jához. Specifikáció forrása: <link>/openapi.json</link>",
+      "description": "OpenAPI 3.1 dokumentáció az Orrery HTTP API-jához. Specifikáció forrása: <link>/openapi.json</link>",
       "loading": "API-referencia betöltése…"
     }
   },
@@ -4820,12 +4936,12 @@
       "dataSentLabel": "Küldött adatok",
       "retentionLabel": "Megőrzés",
       "readModelCard": "Teljes modellkártya elolvasása",
-      "footer": "Az {total} dokumentált jellemzők közül <strong>{userFacing}</strong> kimenet a felhasználók számára. A TaskNebulában a támogatott mesterséges intelligencia által generált kimenet az <em>AI-val generálva</em> címkét viseli."
+      "footer": "Az {total} dokumentált jellemzők közül <strong>{userFacing}</strong> kimenet a felhasználók számára. Az Orreryben a támogatott mesterséges intelligencia által generált kimenet az <em>AI-val generálva</em> címkét viseli."
     },
     "import": {
       "metaTitle": "Feladatok importálása · Orrery",
       "title": "Feladatok importálása",
-      "subtitle": "Hozz be munkát a TaskNebulába CSV-fájlból, Linearből, Jirából vagy GitHub Issuesból. A CSV ma teljes mértékben támogatott; a többi forrás előnézetben van, és előfordulhat, hogy nem importál minden mezőt."
+      "subtitle": "Hozz be munkát az Orrerybe CSV-fájlból, Linearből, Jirából vagy GitHub Issuesból. A CSV ma teljes mértékben támogatott; a többi forrás előnézetben van, és előfordulhat, hogy nem importál minden mezőt."
     },
     "intakeForms": {
       "metaTitle": "Beérkezési űrlapok · Orrery",
@@ -4838,7 +4954,7 @@
     "integrations": {
       "metaTitle": "Integrációk · Orrery",
       "title": "Integrációk",
-      "subtitle": "Csatlakoztasd a TaskNebulát azokhoz az eszközökhöz, amelyeket a csapatod nap mint nap használ."
+      "subtitle": "Csatlakoztasd az Orreryt azokhoz az eszközökhöz, amelyeket a csapatod nap mint nap használ."
     },
     "labels": {
       "metaTitle": "Címkék · Orrery"
@@ -5062,6 +5178,10 @@
       "body": "Küldtünk Önnek egy megerősítő hivatkozást. Kattintson rá az e-mail-cím megerősítéséhez és a folytatáshoz. A hivatkozás 24 óra múlva lejár.",
       "didntGet": "Nem kapta meg az e-mailt? Nézze meg a levélszemét mappát, vagy küldje el újra.",
       "backToSignIn": "Vissza a bejelentkezéshez"
+    },
+    "signOut": {
+      "title": "Kijelentkeztetés folyamatban",
+      "description": "Egy pillanat, és a bejelentkezési oldalra kerülsz."
     }
   },
   "errorPages": {
@@ -5105,7 +5225,7 @@
     "setupFailed": "A beállítás sikertelen",
     "setupPasswordsMismatch": "A jelszavak nem egyeznek",
     "setupPasswordTooShort": "A jelszónak legalább 8 karakter hosszúnak kell lennie",
-    "setupWelcomeTitle": "Üdvözli a Orrery",
+    "setupWelcomeTitle": "Üdvözli az Orrery",
     "setupAdminSubtitle": "Hozza létre rendszergazdai fiókját az induláshoz",
     "setupWorkspaceSubtitle": "Mesélje el, miről szól a projektje – elkészítjük Önnek egy munkaterület vázlatát",
     "setupComplete": "Beállítás befejezve",
@@ -5159,19 +5279,19 @@
     "workspaceBack": "Vissza",
     "shareMetaFallbackTitle": "Megosztott dokumentum",
     "shareMetaTitle": "{title} · Orrery Docs",
-    "shareMetaDescription": "Megosztva a Orrery Docs felületéről",
+    "shareMetaDescription": "Megosztva az Orrery Docs felületéről",
     "sharePublic": "Nyilvános",
     "shareSearchHidden": "Keresésből rejtett",
     "shareUpdated": "Frissítve: {date}",
     "sharePublishedFiles": "Közzétett fájlok",
     "sharePublicViewNotice": "Ez a nyilvános nézet elrejti a munkaterület metaadatait és a nem közzétett fájlokat.",
     "trustMetaTitle": "Bizalmi központ · Orrery",
-    "trustMetaDescription": "A Orrery biztonsági programja, aladatfeldolgozói, megfelelőségi állapota és a közelmúltbeli megbízhatósági incidensek.",
+    "trustMetaDescription": "Az Orrery biztonsági programja, aladatfeldolgozói, megfelelőségi állapota és a közelmúltbeli megbízhatósági incidensek.",
     "trustEyebrow": "Bizalmi központ",
     "trustLastReviewed": "Utoljára felülvizsgálva: {date}",
     "trustSectionCompliance": "Megfelelőség",
     "trustSectionSubProcessors": "Aladatfeldolgozók",
-    "trustSubProcessorsIntro": "A Orrery működtetéséhez a következő aladatfeldolgozókat vesszük igénybe. A lényeges változásokat 30 nappal a hatálybalépésük előtt bejelentjük.",
+    "trustSubProcessorsIntro": "Az Orrery működtetéséhez a következő aladatfeldolgozókat vesszük igénybe. A lényeges változásokat 30 nappal a hatálybalépésük előtt bejelentjük.",
     "trustColSubProcessor": "Aladatfeldolgozó",
     "trustColPurpose": "Cél",
     "trustColRegion": "Régió",
@@ -5230,7 +5350,7 @@
           "signIn": "Anmelden",
           "createWorkspace": "Workspace erstellen"
         },
-        "copyright": "© {year} Orrery. Minden jog fenntartva.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear und Plane sind Marken ihrer jeweiligen Eigentümer."
       },
       "finalCta": {
@@ -5851,7 +5971,7 @@
       "loading": "Betöltés...",
       "preview": "Előnézet",
       "columnMapping": "Oszlopok hozzárendelése",
-      "columnMappingHint": "Válassza ki azt a CSV-oszlopot, amely az egyes TaskNebula-mezőket adja. Hagyja üresen a kihagyáshoz.",
+      "columnMappingHint": "Válassza ki azt a CSV-oszlopot, amely az egyes Orrery-mezőket adja. Hagyja üresen a kihagyáshoz.",
       "none": "— nincs —",
       "previewCount": "Előnézet ({shown} / {total})",
       "runImport": "Importálás indítása",
@@ -5866,7 +5986,7 @@
       "source": {
         "csv": {
           "label": "CSV-fájl",
-          "description": "Töltsön fel egy bármely eszközből exportált CSV-t. Rendelje az oszlopokat a TaskNebula-mezőkhöz."
+          "description": "Töltsön fel egy bármely eszközből exportált CSV-t. Rendelje az oszlopokat az Orrery-mezőkhöz."
         },
         "linear": {
           "label": "Linear",
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Csatlakozás Atlassian e-maillel + API-tokennel. A sprintek és a mellékletek még nem támogatottak."
+          "description": "A csatlakoztatott Jira-webhelyet vagy Atlassian e-mailt + API-tokent használ. Importálja a feladattípusokat, megjegyzéseket, sprinteket és mellékleteket."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Válasszon ki egy projektet",
       "noProjectsAvailable": "Importálás futtatása előtt hozzon létre egy projektet.",
       "noPreviewRows": "Ebben a forrásban nem található importálható rekord.",
-      "networkError": "Hálózati hiba. Kérjük, próbálja újra."
+      "networkError": "Hálózati hiba. Kérjük, próbálja újra.",
+      "jiraUseConnection": "A csatlakoztatott Jira-webhely használata ({site})",
+      "jiraUseConnectionHint": "A Beállítások → Integrációk alatt csatlakoztatott Jira-fiókkal importál. Nincs szükség API-tokenre.",
+      "errors": {
+        "invalid_request": "Az importálási kérés hiányos volt. Töltsd újra az oldalt, és próbáld újra.",
+        "forbidden": "Nincs jogosultságod importálni ebbe a munkaterületbe vagy projektbe.",
+        "project_not_found": "A célprojekt már nem létezik.",
+        "unknown_source": "Ez az importálási forrás nem támogatott.",
+        "jira_not_connected": "A Jira nincs csatlakoztatva. Csatlakoztasd az integrációs beállításokban, vagy használj API-tokent.",
+        "jira_connection_invalid": "A Jira-kapcsolat hiányos. Csatlakoztasd újra a Jirát az integrációs beállításokban.",
+        "jira_session_expired": "A Jira-munkamenet lejárt. Csatlakoztasd újra a Jirát az integrációs beállításokban.",
+        "jira_settings_permission": "Csak a munkaterület adminisztrátorai importálhatnak a csatlakoztatott Jira-webhelyen keresztül.",
+        "jira_credentials_missing": "Add meg az Atlassian-webhelyet, az e-mail-címet és az API-tokent.",
+        "jira_auth_failed": "A Jira elutasította a hitelesítő adatokat. Ellenőrizd az e-mail-címet és az API-tokent, vagy csatlakoztasd újra a Jirát.",
+        "jira_forbidden": "A Jira-fiók nem fér hozzá ezekhez a projektekhez.",
+        "jira_site_not_found": "Ez a Jira-webhely nem található. Ellenőrizd a címet.",
+        "jira_query_invalid": "A Jira elutasította a keresést. Ellenőrizd a JQL-lekérdezést.",
+        "jira_rate_limited": "A Jira korlátozza a kéréseket. Próbáld újra néhány perc múlva.",
+        "jira_unavailable": "A Jira jelenleg nem érhető el. Próbáld újra később.",
+        "jira_too_many_issues": "Több mint 20 000 feladat felel meg. Szűkítsd a JQL-lekérdezést.",
+        "source_request_failed": "A forrás elutasította a kérést. Ellenőrizd a hitelesítő adatokat, és próbáld újra."
+      }
     },
     "members": {
       "kicker": "Hozzáférés",
@@ -6152,14 +6293,14 @@
     "typeToFilter": "Gépeljen a szűréshez…",
     "closeFacetPicker": "Facetválasztó bezárása",
     "paletteTitle": "Parancspaletta",
-    "paletteDescription": "Keressen feladatok, dokumentumok és emberek között, és kérdezze meg a Orrery AI-t.",
-    "askPlaceholder": "Kérdezzen bármit a TaskNebulától…",
+    "paletteDescription": "Keressen feladatok, dokumentumok és emberek között, és kérdezze meg az Orrery AI-t.",
+    "askPlaceholder": "Kérdezzen bármit az Orrerytől…",
     "searchPlaceholder": "Keressen vagy ugorjon… próbálja ki: status:in_progress",
     "queryLabel": "Parancspaletta lekérdezése",
     "noResults": "Nincs találat.",
     "noResultsHint": "Próbáljon eltávolítani egy szűrőt, vagy nyomja meg az 5-öt az AI megkérdezéséhez.",
     "aiHeading": "AI",
-    "askLabel": "Kérdezze meg a TaskNebulát:",
+    "askLabel": "Kérdezze meg az Orreryt:",
     "pinned": "Rögzítve",
     "unpinQuery": "Lekérdezés rögzítésének feloldása",
     "recents": "Legutóbbiak",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "szerkesztve {count} órája",
     "editedDaysAgo": "szerkesztve {count} napja",
     "keyboardShortcuts": "Billentyűparancsok",
-    "keyboardShortcutsDescription": "Ezekkel a parancsokkal gyorsabban mozoghat a taskNebulában."
+    "keyboardShortcutsDescription": "Ezekkel a parancsokkal gyorsabban mozoghat az Orreryben."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Küldés…",
         "edited": "szerkesztve",
         "delete": "Törlés",
-        "messageDeleted": "Üzenet törölve"
+        "messageDeleted": "Üzenet törölve",
+        "edit": "Szerkesztés",
+        "editLabel": "Üzenet szerkesztése",
+        "editHint": "Enter: mentés · Esc: mégse",
+        "save": "Mentés",
+        "editFailed": "Nem sikerült szerkeszteni az üzenetet",
+        "actions": "Üzenetműveletek",
+        "react": "Reagálás ezzel: {emoji}"
       },
       "moderation": {
         "deletedCleared": "Törölt üzenetek kiürítve",
@@ -6531,15 +6679,15 @@
         "micLevel": "Mikrofonszint",
         "preparingRoom": "Szobatoken és hívásállapot előkészítése…",
         "roomGettingReady": "A szoba még készülődik. Várjon egy pillanatot, majd csatlakozzon.",
-        "joinHintGranted": "A böngésző-hozzáférés már engedélyezve van, így a Orrery megpróbálja megtartani a kiválasztott mikrofont a csatlakozási folyamat során.",
+        "joinHintGranted": "A böngésző-hozzáférés már engedélyezve van, így az Orrery megpróbálja megtartani a kiválasztott mikrofont a csatlakozási folyamat során.",
         "joinHintNotGranted": "A böngésző-hozzáférés megadása előtt a Chromium és a Safari visszaválthat a rendszer alapértelmezett mikrofonjára vagy a böngésző felugró ablakában kiválasztott eszközre.",
         "joinHintFirefox": "A Firefox általában a csatlakozási folyamat egészen végéig meg tudja tartani a kiválasztott mikrofont.",
         "selfMonitorBlocked": "A böngésző letiltotta az önfigyelő lejátszást. Szükség esetén próbálja meg újra a kapcsolót.",
         "audioContextUnavailable": "Az AudioContext nem érhető el ebben a böngészőben.",
         "audioContextFailed": "Az AudioContext nem indítható el a jelenlegi hangeszközzel.",
         "browserStabilityFallback": "A Chromium és a Safari most először a rendszer alapértelmezett mikrofonjával indul a gyorsabb, megbízhatóbb csatlakozás érdekében. A bemeneteket a szoba csatlakozása után válthatja.",
-        "switchedToDefault": "A kiválasztott mikrofon nem indult el, ezért a Orrery a rendszer alapértelmezett mikrofonjára váltott.",
-        "micSwitchedToDefault": "A kiválasztott mikrofon nem indult el ebben a böngészőben, ezért a Orrery a rendszer alapértelmezett mikrofonjára váltott.",
+        "switchedToDefault": "A kiválasztott mikrofon nem indult el, ezért az Orrery a rendszer alapértelmezett mikrofonjára váltott.",
+        "micSwitchedToDefault": "A kiválasztott mikrofon nem indult el ebben a böngészőben, ezért az Orrery a rendszer alapértelmezett mikrofonjára váltott.",
         "joinedMutedFallback": "{error} Némítva csatlakozott, hogy a hívás azonnal elkezdődhessen. A mikrofont bekapcsolhatja, amint bent van.",
         "microphone": "Mikrofon",
         "youAreSpeaking": "Ön beszél",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter: küldés · Shift+Enter: új sor · @: említés",
+      "newMessages": "{count, plural, one {# új üzenet} other {# új üzenet}}",
+      "typing": {
+        "someone": "Valaki",
+        "one": "{name} éppen ír…",
+        "two": "{first} és {second} éppen ír…",
+        "many": "Többen is írnak…"
+      },
+      "mentions": {
+        "listLabel": "Csapattárs említése",
+        "noMatches": "Nincs egyező csapattárs"
+      },
+      "day": {
+        "today": "Ma",
+        "yesterday": "Tegnap"
+      },
+      "notify": {
+        "newMessageIn": "Új üzenet itt: {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {Mellékletet küldött} other {# mellékletet küldött}}"
       }
     }
   },
@@ -6734,10 +6903,10 @@
     "errorDeleteLevel": "A szint törlése sikertelen"
   },
   "aiModelCards": {
-    "back": "Vissza a TaskNebulához",
+    "back": "Vissza az Orreryhez",
     "disclosureBadge": "AI átláthatósági információk",
     "title": "AI modellkártyák",
-    "intro": "Ez az oldal a Orrery dokumentált AI funkcióit és alapértelmezett konfigurációját írja le. A tényleges modellek, adatkezelés, megőrzés és áttekintés vezérlők munkaterületenként és telepítésenként változhatnak; erősítse meg az aktív beállításokat a rendszergazdával. Átlátszósági közlemény <version></version> verzió.",
+    "intro": "Ez az oldal az Orrery dokumentált AI funkcióit és alapértelmezett konfigurációját írja le. A tényleges modellek, adatkezelés, megőrzés és áttekintés vezérlők munkaterületenként és telepítésenként változhatnak; erősítse meg az aktív beállításokat a rendszergazdával. Átlátszósági közlemény <version></version> verzió.",
     "lastReviewed": "Utolsó értékelés: 2026-08-12.",
     "onThisPage": "Ezen az oldalon",
     "model": "Modell",
@@ -6748,7 +6917,7 @@
     "footerContact": "Kérdése van az AI átláthatóságról, az érintetti jogokról vagy ezekről a modellkártyákról? Írjon e-mailt ide: <link></link>.",
     "meta": {
       "title": "AI Model Cards — Orrery",
-      "description": "Termék átláthatósági információk a Orrery AI funkcióihoz, beleértve a célt, a konfigurált alapértelmezéseket, az adatkezelést és a felülvizsgálati vezérlőket."
+      "description": "Termék átláthatósági információk az Orrery AI funkcióihoz, beleértve a célt, a konfigurált alapértelmezéseket, az adatkezelést és a felülvizsgálati vezérlőket."
     },
     "dataSent": "Felhasznált adatok",
     "retention": "Adatkezelés és adatmegőrzés",
@@ -6777,7 +6946,7 @@
       "ask": {
         "name": "AI oldalsó panel Q és A",
         "summary": "Válaszol a szervezeti vagy projektproblémákkal kapcsolatos kérdésekre és az aktuális kérelemhez letöltött dokumentumokra.",
-        "purpose": "Csak olvasható, idézett válaszokat biztosít a hívó fél számára elérhető TaskNebula-ös kontextusból.",
+        "purpose": "Csak olvasható, idézett válaszokat biztosít a hívó fél számára elérhető Orrery-s kontextusból.",
         "dataSent": "A kiválasztott szervezethez és opcionális projekthez letöltött kérdés és a korlátozott probléma vagy dokumentumrészletek.",
         "retention": "A beszélgetés állapota a böngésző memóriájában marad az aktuális oldalmunka során, és nem folytatható. A szolgáltató oldali megtartása az aktív szolgáltatótól függ."
       },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Nem sikerült frissíteni a feladatot"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7116,11 +7286,11 @@
     }
   },
   "slackCommands": {
-    "userUnmapped": "Nem sikerült összekapcsolni a Slack-fiókját egy TaskNebula-felhasználóval. Kérjen meg egy rendszergazdát, hogy párosítsa a Slack-profilokat a TaskNebula-fiókokkal.",
+    "userUnmapped": "Nem sikerült összekapcsolni a Slack-fiókját egy Orrery-felhasználóval. Kérjen meg egy rendszergazdát, hogy párosítsa a Slack-profilokat az Orrery-fiókokkal.",
     "statusUsage": "Használat: `/tn status TN-123 done`",
     "statusUnavailable": "Ez az állapotváltás nem érhető el. A támogatott állapotokért használja a `/tn help` parancsot.",
-    "notInstalled": "A Orrery még nincs telepítve ebben a Slack-munkaterületen. Kérjen meg egy rendszergazdát, hogy csatlakoztassa a Beállítások → Integrációk menüpontban.",
-    "help": "*TaskNebula-parancsok*\n`/tn new cím` — megnyitja az új feladat ablakát a megadott címmel\n`/tn list` — felsorolja az Önhöz rendelt nyitott feladatokat\n`/tn search lekérdezés` — megjeleníti az 5 legjobb elérhető találatot\n`/tn assign TN-123 @felhasználó` — újra hozzárendel egy feladatot\n`/tn status TN-123 done` — módosítja a feladat állapotát (backlog | in_progress | in_review | done | blocked)",
+    "notInstalled": "Az Orrery még nincs telepítve ebben a Slack-munkaterületen. Kérjen meg egy rendszergazdát, hogy csatlakoztassa a Beállítások → Integrációk menüpontban.",
+    "help": "*Orrery-parancsok*\n`/tn new cím` — megnyitja az új feladat ablakát a megadott címmel\n`/tn list` — felsorolja az Önhöz rendelt nyitott feladatokat\n`/tn search lekérdezés` — megjeleníti az 5 legjobb elérhető találatot\n`/tn assign TN-123 @felhasználó` — újra hozzárendel egy feladatot\n`/tn status TN-123 done` — módosítja a feladat állapotát (backlog | in_progress | in_review | done | blocked)",
     "unknownCommand": "Ismeretlen parancs.",
     "noOpenAssigned": "Nincs Önhöz rendelt nyitott feladat.",
     "openIssuesHeader": "Nyitott feladatai:",
@@ -7132,7 +7302,7 @@
     "assignUsage": "Használat: `/tn assign TN-123 @felhasználó`",
     "invalidUserMention": "A(z) `{mention}` nem tűnik Slack-felhasználó megemlítésének.",
     "issueNotFound": "A(z) `{issueKey}` feladat nem található ebben a munkaterületen.",
-    "assigneeUnmapped": "Ezt a Slack-felhasználót nem sikerült TaskNebula-fiókhoz kapcsolni. Kérjen meg egy rendszergazdát, hogy adja hozzá a megfeleltetést a Beállítások → Integrációk menüpontban.",
+    "assigneeUnmapped": "Ezt a Slack-felhasználót nem sikerült Orrery-fiókhoz kapcsolni. Kérjen meg egy rendszergazdát, hogy adja hozzá a megfeleltetést a Beállítások → Integrációk menüpontban.",
     "assignmentSuccess": "A(z) *{issueKey}* feladat újra hozzá lett rendelve ehhez: <@{slackUserId}> (kérte: <@{requestedBy}>).",
     "statusSuccess": "A(z) *{issueKey}* feladat átkerült ebbe az állapotba: *{statusName}* (kérte: <@{requestedBy}>).",
     "newUsage": "Használat: `/tn new cím` — megnyitja az új feladat ablakát.",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Hozd létre a szervezetedet",
+    "description": "A szervezet tartalmazza a projektjeidet, feladataidat és a csapatodat. Hozz létre egyet a kezdéshez. Te leszel a tulajdonosa, és meghívhatod a csapattársaidat.",
+    "create_button": "Szervezet létrehozása",
+    "invite_hint": "Meglévő csapathoz csatlakoznál? Kérd meg az adminisztrátorát, hogy küldjön meghívót."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Ez a feladat már nem létezik, vagy nincs hozzáférésed",
+    "workflowNotFound": "Ennek a projektnek nincs munkafolyamata az állapotváltozásokhoz",
+    "statusInvalid": "Ez az állapot nem része a projekt munkafolyamatának",
+    "notAllowed": "A projekt munkafolyamata nem engedi ezt az állapotváltozást",
+    "actorForbidden": "Nincs jogosultságod ehhez az állapotváltozáshoz",
+    "approvalRequired": "Ehhez az állapotváltozáshoz jóváhagyás kell az alkalmazás előtt",
+    "policyInvalid": "Ez a munkafolyamat-átmenet hibásan van beállítva. Kérj meg egy adminisztrátort a javítására.",
+    "policyUnsupported": "Ez az átmenet olyan szabályokat használ, amelyek még nem alkalmazhatók",
+    "relationshipInvalid": "A kiválasztott felelős vagy sprint nem tartozik ehhez a projekthez",
+    "conflict": "A feladat időközben megváltozott. Frissíts, és próbáld újra."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Projektasszisztensed",
+    "openButton": "Kérdezd Orreyt",
+    "openFullPage": "Megnyitás teljes oldalon",
+    "emptyState": "Kérj áttekintést a projektjeidről, vagy mondd meg, melyik feladatot hozzam létre vagy módosítsam.",
+    "placeholder": "Üzenet Orreynak…",
+    "send": "Küldés",
+    "thinking": "Gondolkodom…",
+    "errorGeneric": "Hiba történt. Próbáld újra.",
+    "rateLimited": "Túl gyorsan küldöd az üzeneteket. Várj egy kicsit, és próbáld újra.",
+    "budgetExhausted": "A munkaterület AI-kerete egyelőre elfogyott. Add meg a saját kulcsodat a folytatáshoz.",
+    "newChat": "Új csevegés",
+    "conversations": "Csevegések",
+    "noConversations": "Még nincs csevegés.",
+    "untitledChat": "Névtelen csevegés",
+    "suggestionOverview": "Adj áttekintést az összes projektről",
+    "suggestionMine": "Mi van hozzám rendelve?",
+    "suggestionUnassigned": "Mely feladatok nincsenek kiosztva?",
+    "freeRemaining": "Hátralévő ingyenes üzenetek: {remaining}/{limit}",
+    "freeResets": "Visszaáll: {time}",
+    "freeLimitTitle": "Elhasználtad az ingyenes üzeneteidet",
+    "freeLimitBody": "Add meg a saját AI-kulcsodat a korlátlan csevegéshez, vagy várj, amíg az ingyenes üzenetek visszaállnak.",
+    "noKeyTitle": "Orrey még nincs AI-szolgáltatóhoz csatlakoztatva",
+    "noKeyBody": "Add meg a saját AI-kulcsodat a csevegés megkezdéséhez.",
+    "addKey": "Kulcs megadása",
+    "usingOwnKey": "A saját {provider}-kulcsodat használja",
+    "usingWorkspaceKey": "A munkaterület {provider}-kulcsát használja",
+    "providerError": "Az AI-szolgáltató nem érhető el. Próbáld újra egy kicsit később.",
+    "providerAuthError": "Az AI-szolgáltató elutasította a kulcsot. Ellenőrizd a Modell és kulcs részben.",
+    "providerBusy": "Az AI-szolgáltató most túlterhelt. Próbáld újra egy kicsit később.",
+    "settingsButton": "Modell és kulcs",
+    "settingsTitle": "Modell és API-kulcs",
+    "settingsDescription": "Saját kulccsal korlátlanul cseveghetsz. Titkosítva tároljuk, és mentés után soha többé nem jelenik meg.",
+    "provider": "Szolgáltató",
+    "model": "Modell",
+    "modelHint": "Válassz egy javaslatot, vagy írj be bármilyen modellt, amelyet a kulcsod használhat.",
+    "apiKey": "API-kulcs",
+    "apiKeyKeepHint": "Hagyd üresen a mentett kulcs ({preview}) megtartásához.",
+    "getKey": "Kulcs igénylése",
+    "save": "Mentés",
+    "removeKey": "Kulcsom eltávolítása",
+    "saved": "Orrey-beállítások mentve",
+    "removed": "A kulcsodat eltávolítottuk",
+    "saveFailed": "A mentés nem sikerült. Próbáld újra.",
+    "keyRequired": "Adj meg egy API-kulcsot ehhez a szolgáltatóhoz.",
+    "actionCreate": "Feladat létrehozása",
+    "actionUpdate": "Feladat frissítése",
+    "actionAssign": "Feladat kiosztása",
+    "actionTransition": "Állapot módosítása",
+    "actionComment": "Megjegyzés hozzáadása",
+    "confirm": "Megerősítés",
+    "cancel": "Mégse",
+    "actionDone": "Kész",
+    "actionDoneKey": "Kész · {key}",
+    "actionCancelled": "Visszavonva",
+    "actionFailed": "Ezt a módosítást nem sikerült végrehajtani",
+    "fieldProject": "Projekt",
+    "fieldTitle": "Cím",
+    "fieldPriority": "Prioritás",
+    "fieldAssignee": "Felelős",
+    "fieldStatus": "Állapot",
+    "fieldIssue": "Feladat",
+    "fieldComment": "Megjegyzés",
+    "fieldDescription": "Leírás",
+    "unassigned": "Nincs kiosztva",
+    "notAllowedForRole": "A kérés egy része a szerepköröddel nem engedélyezett.",
+    "priority": {
+      "critical": "Kritikus",
+      "high": "Magas",
+      "medium": "Közepes",
+      "low": "Alacsony",
+      "none": "Nincs"
+    }
   }
 }

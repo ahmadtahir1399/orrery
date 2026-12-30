@@ -1,6 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { auth } from '@/auth';
-import { db, importJobs } from '@tasknebula/db';
+import { db, importJobs } from '@orrery/db';
+import { resolveJiraSourceInput } from '@/lib/importers/jira-source';
+import { ImportSourceError, importErrorResponse } from '@/lib/importers/errors';
 import { isImportSource, type ImportSource } from '@/lib/importers';
 import { executeImportJob } from '@/lib/importers/runner';
 import { resolveProjectCapabilityAccess } from '@/lib/auth/project-access';
@@ -21,23 +23,29 @@ async function canCreateImportedIssues(args: {
   userId: string;
   workspaceId: string;
   projectId: string;
-}): Promise<{ allowed: boolean; status: 403 | 404; error: string }> {
+}): Promise<{
+  allowed: boolean;
+  status: 403 | 404;
+  error: string;
+  code: 'forbidden' | 'project_not_found';
+}> {
   const { userId, workspaceId, projectId } = args;
 
   const access = await resolveProjectCapabilityAccess(userId, projectId);
   if (!access.project || access.project.organizationId !== workspaceId) {
-    return { allowed: false, status: 404, error: 'Project not found' };
+    return { allowed: false, status: 404, error: 'Project not found', code: 'project_not_found' };
   }
   if (!access.canRead) {
-    return { allowed: false, status: 403, error: 'Forbidden' };
+    return { allowed: false, status: 403, error: 'Forbidden', code: 'forbidden' };
   }
   if (access.canManage || access.permissions.canCreateIssues) {
-    return { allowed: true, status: 403, error: '' };
+    return { allowed: true, status: 403, error: '', code: 'forbidden' };
   }
   return {
     allowed: false,
     status: 403,
     error: 'Insufficient permissions to create imported issues',
+    code: 'forbidden',
   };
 }
 
@@ -50,6 +58,7 @@ function sanitizeConfig(source: ImportSource, config: MappingRecord): MappingRec
       });
     case 'jira':
       return compactRecord({
+        useConnection: config.useConnection === true ? true : undefined,
         site: typeof config.site === 'string' ? config.site : undefined,
         email: typeof config.email === 'string' ? config.email : undefined,
         jql: typeof config.jql === 'string' ? config.jql : undefined,
@@ -100,20 +109,29 @@ export async function POST(
 
   const { source } = await params;
   if (!isImportSource(source)) {
-    return NextResponse.json({ error: `Unknown import source: ${source}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `Unknown import source: ${source}`, code: 'unknown_source' },
+      { status: 400 }
+    );
   }
 
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Invalid JSON body', code: 'invalid_request' },
+      { status: 400 }
+    );
   }
 
   const workspaceId = typeof body.workspaceId === 'string' ? body.workspaceId : null;
   const projectId = typeof body.projectId === 'string' ? body.projectId : null;
   if (!workspaceId || !projectId) {
-    return NextResponse.json({ error: 'workspaceId and projectId are required' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'workspaceId and projectId are required', code: 'invalid_request' },
+      { status: 400 }
+    );
   }
 
   const importAccess = await canCreateImportedIssues({
@@ -122,12 +140,27 @@ export async function POST(
     projectId,
   });
   if (!importAccess.allowed) {
-    return NextResponse.json({ error: importAccess.error }, { status: importAccess.status });
+    return NextResponse.json(
+      { error: importAccess.error, code: importAccess.code },
+      { status: importAccess.status }
+    );
   }
 
   const bodyMapping = isRecord(body.mapping) ? body.mapping : {};
   const bodyConfig = isRecord(bodyMapping.config) ? bodyMapping.config : {};
-  const runtimeSourceInput = buildRuntimeSourceInput(source, bodyConfig);
+  let runtimeSourceInput: unknown;
+  try {
+    runtimeSourceInput =
+      source === 'jira'
+        ? await resolveJiraSourceInput(bodyConfig, workspaceId)
+        : buildRuntimeSourceInput(source, bodyConfig);
+  } catch (err) {
+    if (err instanceof ImportSourceError) {
+      const { body: errorBody, status } = importErrorResponse(err);
+      return NextResponse.json(errorBody, { status });
+    }
+    throw err;
+  }
   const sanitizedConfig = sanitizeConfig(source, bodyConfig);
   const mapping = {
     ...bodyMapping,
@@ -167,12 +200,15 @@ export async function POST(
     return NextResponse.json({ error: 'Failed to create import job' }, { status: 500 });
   }
 
-  // Fire-and-forget. When a real queue lands (BullMQ / pg-boss), replace
-  // this with an enqueue call.
+  // Run after the response is sent. `after` keeps serverless runtimes (Vercel)
+  // alive until the job settles; a bare fire-and-forget promise can be frozen
+  // mid-import. When a real queue lands (BullMQ / pg-boss), enqueue instead.
   const jobId = job.id;
-  void executeImportJob(jobId, runtimeSourceInput).catch((err) => {
-    console.error('[import] runner failed', jobId, err);
-  });
+  after(() =>
+    executeImportJob(jobId, runtimeSourceInput).catch((err) => {
+      console.error('[import] runner failed', jobId, err);
+    })
+  );
 
   return NextResponse.json({ jobId, status: job.status }, { status: 201 });
 }

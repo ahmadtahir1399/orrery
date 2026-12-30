@@ -11,9 +11,10 @@
  * so the UI still renders something useful in local dev.
  */
 
+import { callChatCompletion, resolveChatModel } from '@/lib/ai/llm-providers';
 import { NextRequest, NextResponse } from 'next/server';
 import { and, eq, gte, sql } from 'drizzle-orm';
-import { db, issues, sprints, workflowStatuses, organizations } from '@tasknebula/db';
+import { db, issues, sprints, workflowStatuses, organizations } from '@orrery/db';
 import { auth } from '@/auth';
 import { resolveOrganizationAccess } from '@/lib/auth/access-control';
 import { resolveProjectAccess } from '@/lib/auth/project-access';
@@ -181,10 +182,14 @@ async function llmSummary(
 
   const system = await getSystemAgentControlSettingsFromDb();
   const platformStore = system.providerCredentials ?? null;
-  const apiKey = resolveProviderApiKeyFromSettings(orgSettings, 'anthropic', platformStore);
+  const geminiKey = resolveProviderApiKeyFromSettings(orgSettings, 'gemini', platformStore);
+  const apiKey =
+    geminiKey ?? resolveProviderApiKeyFromSettings(orgSettings, 'anthropic', platformStore);
   if (!apiKey) return null;
 
-  const model = workspace.model?.trim() || 'claude-haiku-4-5';
+  const model = geminiKey
+    ? resolveChatModel('gemini', workspace.model)
+    : workspace.model?.trim() || 'claude-haiku-4-5';
 
   const prompt = [
     `Metric: ${metric}`,
@@ -193,6 +198,24 @@ async function llmSummary(
     '',
     `Explain in 2 sentences what changed and why it might have happened, then recommend ONE concrete action the team can take this week. Be specific. No preamble.`,
   ].join('\n');
+
+  if (geminiKey) {
+    try {
+      const result = await callChatCompletion({
+        provider: 'gemini',
+        apiKey: geminiKey,
+        model,
+        system: 'You are a concise engineering analytics assistant.',
+        user: prompt,
+        temperature: 0.3,
+        maxTokens: 200,
+      });
+      const text = result.text.trim();
+      return text ? text.slice(0, 500) : null;
+    } catch {
+      return null;
+    }
+  }
 
   try {
     const res = await fetch('https://api.anthropic.com/v1/messages', {

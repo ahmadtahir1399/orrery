@@ -56,7 +56,9 @@ export function LinkIssueDialog({ issueId, projectId, open, onOpenChange }: Link
   const [targetIssueId, setTargetIssueId] = useState<string>('');
   const [issuePickerOpen, setIssuePickerOpen] = useState(false);
 
-  const { data: issues } = useIssues({ projectId });
+  // The dialog stays mounted inside issue detail; list the project's issues
+  // only while it is open, not every time an issue is opened.
+  const { data: issues } = useIssues({ projectId }, { enabled: open });
   const createLink = useCreateIssueLink();
 
   // Filter out the current issue

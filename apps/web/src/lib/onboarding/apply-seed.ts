@@ -16,14 +16,16 @@ import {
   projectMembers,
   workflows,
   workflowStatuses,
+  workflowTransitions,
   sprints,
   issues,
   ROLE_DEFAULT_PERMISSIONS,
   hasPermission as roleHasPermission,
   type ProjectRole,
-} from '@tasknebula/db';
+} from '@orrery/db';
 import { and, eq } from 'drizzle-orm';
 import { createId } from '@paralleldrive/cuid2';
+import { buildOpenWorkflowTransitions } from '@/lib/workflows/default-transitions';
 import { workspaceSeedSchema, type WorkspaceSeed } from './bootstrapper';
 import { resolveOrganizationAccess } from '@/lib/auth/access-control';
 
@@ -140,6 +142,13 @@ export async function applyWorkspaceSeed(input: ApplySeedInput): Promise<ApplySe
           position: 2,
         },
       ]);
+      await tx.insert(workflowTransitions).values(
+        buildOpenWorkflowTransitions(workflowId, [
+          { id: initialStatusId, name: 'To Do' },
+          { id: inProgressId, name: 'In Progress' },
+          { id: doneId, name: 'Done' },
+        ])
+      );
     } else {
       const [firstStatus] = await tx
         .select({ id: workflowStatuses.id })

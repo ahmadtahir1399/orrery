@@ -132,13 +132,13 @@ describe('AppRail', () => {
       'border-0',
       'bg-transparent',
       'p-0',
-      'hover:text-white',
+      'hover:text-rail-active',
       'ring-0'
     );
     expect(accountMenu).not.toHaveClass('rounded-[2px]');
 
     const initials = screen.getByText('AL');
-    expect(initials).toHaveClass('rounded-full', 'bg-white/10', 'text-white/90');
+    expect(initials).toHaveClass('rounded-full', 'bg-rail-hover', 'text-rail-active');
     expect(initials).not.toHaveClass('rounded-[2px]');
   });
 

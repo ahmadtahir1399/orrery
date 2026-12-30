@@ -12,6 +12,8 @@ import {
   Bot,
   AtSign,
   Inbox,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -26,6 +28,8 @@ import {
 import { isToday, isYesterday } from 'date-fns';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useNotificationAlertStore } from '@/lib/stores/notification-alert-store';
+import { playNotificationSound } from '@/lib/notifications/sound';
 
 type TabKey = 'all' | 'unread' | 'mentions';
 
@@ -65,12 +69,15 @@ function NotificationRow({
     (notification.actor?.name || notification.actor?.email || '?')[0]?.toUpperCase() ?? '?';
 
   const isMention = notification.type === 'mention' || notification.type === 'comment';
-  const href = notification.issueId
-    ? `/issues/${notification.issueId}`
-    : (notification.type === 'ai_draft_failed' || notification.type === 'agent_run_failed') &&
-        notification.projectId
-      ? `/projects/${notification.projectId}/settings?tab=ai-agents`
-      : null;
+  const href =
+    notification.link && notification.link.startsWith('/') && !notification.link.startsWith('//')
+      ? notification.link
+      : notification.issueId
+        ? `/issues/${notification.issueId}`
+        : (notification.type === 'ai_draft_failed' || notification.type === 'agent_run_failed') &&
+            notification.projectId
+          ? `/projects/${notification.projectId}/settings?tab=ai-agents`
+          : null;
 
   const primaryContent = (
     <>
@@ -229,6 +236,17 @@ export function NotificationBell() {
   const { data, isLoading } = useNotifications();
   const markAsRead = useMarkNotificationAsRead();
   const markAllAsRead = useMarkAllNotificationsAsRead();
+  const soundEnabled = useNotificationAlertStore((state) => state.soundEnabled);
+  const setSoundEnabled = useNotificationAlertStore((state) => state.setSoundEnabled);
+  const handleToggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    if (next) {
+      playNotificationSound('mention', useNotificationAlertStore.getState().volume, {
+        force: true,
+      });
+    }
+  };
 
   const notifications = useMemo(() => data?.notifications ?? [], [data?.notifications]);
   const unreadCount = useMemo(
@@ -338,6 +356,21 @@ export function NotificationBell() {
             >
               <CheckCheck className="mr-1.5 h-3.5 w-3.5" />
               {t('bell.mark_all_read')}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground hover:text-foreground ease-snap h-7 w-7 transition-[color,background-color] duration-150"
+              onClick={handleToggleSound}
+              aria-pressed={soundEnabled}
+              aria-label={soundEnabled ? t('bell.mute_sounds') : t('bell.unmute_sounds')}
+              title={soundEnabled ? t('bell.mute_sounds') : t('bell.unmute_sounds')}
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-3.5 w-3.5" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" />
+              )}
             </Button>
             <Button
               asChild

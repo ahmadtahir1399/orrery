@@ -11,7 +11,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import { db, users, eq } from '@tasknebula/db';
+import { db, users, eq } from '@orrery/db';
 
 export const dynamic = 'force-dynamic';
 

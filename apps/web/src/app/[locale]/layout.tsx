@@ -1,3 +1,8 @@
+// LiveKit call UI styles are only needed inside the signed-in app (voice and
+// chat), so they load here instead of on every public page.
+
+import '@livekit/components-styles';
+
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { NextIntlClientProvider } from 'next-intl';

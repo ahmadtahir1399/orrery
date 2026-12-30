@@ -84,67 +84,88 @@ function ToolCallTranscript() {
 
   return (
     <InView
-      className="overflow-hidden rounded-xl border border-[#2e2e2e] bg-[var(--landing-terminal-bg)] text-[#ededed] shadow-[var(--landing-shadow-deep)]"
+      className="overflow-hidden rounded-xl border border-[var(--landing-border-night)] bg-[var(--landing-terminal-bg)] text-[var(--landing-text-on-night)] shadow-[var(--landing-shadow-deep)]"
       threshold={0.35}
     >
       <div aria-hidden="true">
-        <div className="flex items-center justify-between gap-3 border-b border-[#2e2e2e] px-5 py-3.5">
-          <span className="flex min-w-0 items-center gap-2 font-mono text-[12px] text-[#a1a1a1]">
-            <Bot className="h-4 w-4 shrink-0 text-[#3ecf8e]" />
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--landing-border-night)] px-5 py-3.5">
+          <span className="flex min-w-0 items-center gap-2 font-mono text-[12px] text-[var(--landing-text-on-night-muted)]">
+            <Bot className="h-4 w-4 shrink-0 text-[var(--landing-accent-on-night)]" />
             <span className="truncate">{t('session')}</span>
           </span>
-          <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#2e2e2e] px-2.5 py-0.5 text-[11px] text-[#a1a1a1]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#3ecf8e]" />
+          <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--landing-border-night)] px-2.5 py-0.5 text-[11px] text-[var(--landing-text-on-night-muted)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--landing-accent-on-night)]" />
             {t('connected')}
           </span>
         </div>
 
         <div className="space-y-3 p-5 font-mono text-[12.5px] leading-6">
-          <Line index={0} className="text-[#a1a1a1]">
-            <span className="text-[#3ecf8e]">{t('agent')}</span> {t('planning')}
+          <Line index={0} className="text-[var(--landing-text-on-night-muted)]">
+            <span className="text-[var(--landing-accent-on-night)]">{t('agent')}</span>{' '}
+            {t('planning')}
           </Line>
 
-          <Line index={1} className="rounded-lg border border-[#2e2e2e] bg-[#232323] px-3.5 py-2.5">
-            <p className="text-[#a1a1a1]">
-              <span className="text-[#3ecf8e]">{t('call')}</span> {'search_issues'}
+          <Line
+            index={1}
+            className="rounded-lg border border-[var(--landing-border-night)] bg-[var(--landing-bg-night-raised)] px-3.5 py-2.5"
+          >
+            <p className="text-[var(--landing-text-on-night-muted)]">
+              <span className="text-[var(--landing-accent-on-night)]">{t('call')}</span>{' '}
+              {'search_issues'}
             </p>
-            <pre dir="ltr" className="mt-1 whitespace-pre-wrap text-start text-[#d4d4d4]">
+            <pre
+              dir="ltr"
+              className="mt-1 whitespace-pre-wrap text-start text-[var(--landing-text-on-night)]"
+            >
               <code>{'{ "query": "flaky checkout tests", "status": "open" }'}</code>
             </pre>
           </Line>
 
-          <Line index={2} className="rounded-lg border border-[#2e2e2e] bg-[#232323] px-3.5 py-2.5">
-            <p className="text-[#a1a1a1]">
-              <span className="text-[#7be3b3]">{t('result')}</span> {t('issueCount')}
+          <Line
+            index={2}
+            className="rounded-lg border border-[var(--landing-border-night)] bg-[var(--landing-bg-night-raised)] px-3.5 py-2.5"
+          >
+            <p className="text-[var(--landing-text-on-night-muted)]">
+              <span className="text-[var(--landing-accent-on-night)]">{t('result')}</span>{' '}
+              {t('issueCount')}
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {resultRows.map((row) => (
                 <span
                   key={row.id}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#2e2e2e] bg-[#1c1c1c] px-2 py-0.5 text-[11.5px]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--landing-border-night)] bg-[var(--landing-bg-night)] px-2 py-0.5 text-[11.5px]"
                 >
-                  <span className="text-[#ededed]">{row.id}</span>
-                  <span className="text-[#8a8a8a]">{row.label}</span>
+                  <span className="text-[var(--landing-text-on-night)]">{row.id}</span>
+                  <span className="text-[var(--landing-text-on-night-muted)]">{row.label}</span>
                 </span>
               ))}
             </div>
           </Line>
 
-          <Line index={3} className="rounded-lg border border-[#2e2e2e] bg-[#232323] px-3.5 py-2.5">
-            <p className="text-[#a1a1a1]">
-              <span className="text-[#3ecf8e]">{t('call')}</span> {'update_issue'}
+          <Line
+            index={3}
+            className="rounded-lg border border-[var(--landing-border-night)] bg-[var(--landing-bg-night-raised)] px-3.5 py-2.5"
+          >
+            <p className="text-[var(--landing-text-on-night-muted)]">
+              <span className="text-[var(--landing-accent-on-night)]">{t('call')}</span>{' '}
+              {'update_issue'}
             </p>
-            <pre dir="ltr" className="mt-1 whitespace-pre-wrap text-start text-[#d4d4d4]">
+            <pre
+              dir="ltr"
+              className="mt-1 whitespace-pre-wrap text-start text-[var(--landing-text-on-night)]"
+            >
               <code>{'{ "id": "WEB-211", "priority": "high", "labels": ["flaky"] }'}</code>
             </pre>
           </Line>
 
           <Line index={4} className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="text-[11.5px] text-[#8a8a8a]">{t('applied')}</span>
-            <span className="rounded-full bg-[#1d352a] px-2.5 py-0.5 text-[11.5px] text-[#3ecf8e]">
+            <span className="text-[11.5px] text-[var(--landing-text-on-night-muted)]">
+              {t('applied')}
+            </span>
+            <span className="rounded-full bg-[color-mix(in_oklab,var(--landing-accent-on-night)_16%,transparent)] px-2.5 py-0.5 text-[11.5px] text-[var(--landing-accent-on-night)]">
               {t('priorityHigh')}
             </span>
-            <span className="rounded-full bg-[#1d352a] px-2.5 py-0.5 text-[11.5px] text-[#3ecf8e]">
+            <span className="rounded-full bg-[color-mix(in_oklab,var(--landing-accent-on-night)_16%,transparent)] px-2.5 py-0.5 text-[11.5px] text-[var(--landing-accent-on-night)]">
               {t('labelFlaky')}
             </span>
           </Line>

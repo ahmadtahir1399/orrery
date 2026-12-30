@@ -11,6 +11,7 @@
  *     updated_at, or closing the issue with the stale-auto label.
  */
 
+import { getSystemAgentControlSettingsFromDb } from './system';
 import {
   db,
   issues,
@@ -21,7 +22,7 @@ import {
   and,
   lte,
   notInArray,
-} from '@tasknebula/db';
+} from '@orrery/db';
 
 import {
   sweepStaleIssues,
@@ -214,12 +215,16 @@ export async function runJanitorForOrg(
 
   const settings = await getOrganizationSettingsForAgentCredentials(options.organizationId);
   const apiKey = resolveProviderApiKeyFromSettings(settings, 'anthropic');
+  const platformStore =
+    (await getSystemAgentControlSettingsFromDb().catch(() => null))?.providerCredentials ?? null;
+  const geminiApiKey = resolveProviderApiKeyFromSettings(settings, 'gemini', platformStore);
 
   const decisions = await sweepStaleIssues({
     workspaceId: options.organizationId,
     issues: stale,
     staleThresholdDays: thresholdDays,
     anthropicApiKey: apiKey,
+    geminiApiKey,
   });
 
   const applied: AppliedDecision[] = [];

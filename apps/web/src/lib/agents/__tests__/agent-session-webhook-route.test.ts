@@ -11,7 +11,7 @@
  *     comment, and updates the session row
  *   - invalid transition (complete -> active) is dropped (200, no row mutation)
  *
- * As with the dispatch test, we mock `@tasknebula/db` so the route handler
+ * As with the dispatch test, we mock `@orrery/db` so the route handler
  * can run without Postgres.
  */
 
@@ -44,7 +44,7 @@ const fake: FakeState = {
 };
 let failCommentInsert = false;
 
-jest.mock('@tasknebula/db', () => {
+jest.mock('@orrery/db', () => {
   const table = (name: string) => ({ __name: name });
 
   function selectRows(t: { __name: string }) {
@@ -179,7 +179,20 @@ jest.mock('@tasknebula/db', () => {
   };
 });
 
+const mockResolveStatus = jest.fn();
+const mockPrepareTransition = jest.fn();
+const mockApplyTransition = jest.fn();
+// The real error class and guards; only the database-facing policy steps are
+// observed, so the transition path can be asserted without a workflow graph.
+jest.mock('@/lib/workflows/issue-transition-policy', () => ({
+  ...jest.requireActual('@/lib/workflows/issue-transition-policy'),
+  resolveProjectWorkflowStatusByCategory: (...args: unknown[]) => mockResolveStatus(...args),
+  prepareIssueStatusTransition: (...args: unknown[]) => mockPrepareTransition(...args),
+  applyPreparedIssueStatusTransition: (...args: unknown[]) => mockApplyTransition(...args),
+}));
+
 import { POST as receiveHandler } from '@/app/api/webhooks/agent-session/[provider]/route';
+import { WorkflowTransitionError } from '@/lib/workflows/issue-transition-policy';
 import { signAgentPayload } from '../sessions';
 
 function reqWith(
@@ -261,7 +274,7 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
       reqWith(
         { state: 'active', sessionId: 'sess_1' },
         {
-          'x-tasknebula-session-id': 'sess_1',
+          'x-orrery-session-id': 'sess_1',
         }
       ) as never,
       { params: Promise.resolve({ provider: 'cursor' }) }
@@ -274,8 +287,8 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
     const body = { state: 'active', sessionId: 'sess_1' };
     const res = await receiveHandler(
       reqWith(body, {
-        'x-tasknebula-session-id': 'sess_1',
-        'x-tasknebula-signature': 'sha256=deadbeef',
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': 'sha256=deadbeef',
       }) as never,
       { params: Promise.resolve({ provider: 'cursor' }) }
     );
@@ -291,8 +304,8 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
 
     const response = await receiveHandler(
       reqWith(body, {
-        'x-tasknebula-session-id': 'sess_1',
-        'x-tasknebula-signature': `sha256=${sig}`,
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
       }) as never,
       { params: Promise.resolve({ provider: 'cursor' }) }
     );
@@ -309,8 +322,8 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
     const sig = signAgentPayload(raw, 'real-secret');
     const res = await receiveHandler(
       reqWith(body, {
-        'x-tasknebula-session-id': 'sess_1',
-        'x-tasknebula-signature': `sha256=${sig}`,
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
       }) as never,
       { params: Promise.resolve({ provider: 'cursor' }) }
     );
@@ -329,8 +342,8 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
 
     const res = await receiveHandler(
       reqWith(body, {
-        'x-tasknebula-session-id': 'sess_1',
-        'x-tasknebula-signature': `sha256=${sig}`,
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
       }) as never,
       { params: Promise.resolve({ provider: 'cursor' }) }
     );
@@ -366,8 +379,8 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
 
     const response = await receiveHandler(
       reqWith(body, {
-        'x-tasknebula-session-id': 'sess_1',
-        'x-tasknebula-signature': `sha256=${sig}`,
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
       }) as never,
       { params: Promise.resolve({ provider: 'cursor' }) }
     );
@@ -389,8 +402,8 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
     const sig = signAgentPayload(raw, 'top-secret');
     const request = () =>
       reqWith(body, {
-        'x-tasknebula-session-id': 'sess_1',
-        'x-tasknebula-signature': `sha256=${sig}`,
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
       }) as never;
 
     const [first, second] = await Promise.all([
@@ -415,8 +428,8 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
     const sig = signAgentPayload(raw, 'top-secret');
     const request = () =>
       reqWith(body, {
-        'x-tasknebula-session-id': 'sess_1',
-        'x-tasknebula-signature': `sha256=${sig}`,
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
       }) as never;
 
     failCommentInsert = true;
@@ -446,8 +459,8 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
 
     const response = await receiveHandler(
       reqWith(body, {
-        'x-tasknebula-session-id': 'sess_1',
-        'x-tasknebula-signature': `sha256=${sig}`,
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
       }) as never,
       { params: Promise.resolve({ provider: 'cursor' }) }
     );
@@ -466,8 +479,8 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
 
     const response = await receiveHandler(
       reqWith(body, {
-        'x-tasknebula-session-id': 'sess_1',
-        'x-tasknebula-signature': `sha256=${sig}`,
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
       }) as never,
       { params: Promise.resolve({ provider: 'cursor' }) }
     );
@@ -484,6 +497,84 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
     ).toMatchObject({ lastError: 'workflow_transition_actor_forbidden' });
   });
 
+  it('moves an attributed completed session through the transition policy in the receipt transaction', async () => {
+    seed({ sessionState: 'active', signedSecret: 'top-secret' });
+    fake.rows.agent_sessions[0]!.payload = { dispatchedBy: 'user_caller' };
+    for (const mock of [mockResolveStatus, mockPrepareTransition, mockApplyTransition]) {
+      mock.mockReset();
+    }
+    mockResolveStatus.mockResolvedValueOnce('status_done');
+    const prepared = { changed: true, toStatusId: 'status_done' };
+    mockPrepareTransition.mockResolvedValueOnce(prepared);
+    mockApplyTransition.mockResolvedValueOnce({ id: 'issue_1', statusId: 'status_done' });
+    const body = { state: 'complete', sessionId: 'sess_1', message: 'Finished' };
+    const sig = signAgentPayload(JSON.stringify(body), 'top-secret');
+
+    const response = await receiveHandler(
+      reqWith(body, {
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
+      }) as never,
+      { params: Promise.resolve({ provider: 'cursor' }) }
+    );
+
+    expect(response.status).toBe(200);
+    const json = await response.json();
+    expect(json).toMatchObject({ ok: true, state: 'complete' });
+    expect(json.transitionSkipped).toBeUndefined();
+    expect(mockResolveStatus).toHaveBeenCalledWith(expect.anything(), {
+      organizationId: 'org_1',
+      projectId: 'proj_1',
+      issueId: 'issue_1',
+      category: 'done',
+    });
+    expect(mockPrepareTransition).toHaveBeenCalledWith(expect.anything(), {
+      organizationId: 'org_1',
+      projectId: 'proj_1',
+      issueId: 'issue_1',
+      toStatusId: 'status_done',
+      actorUserId: 'user_caller',
+    });
+    expect(mockApplyTransition).toHaveBeenCalledWith(expect.anything(), {
+      prepared,
+      actorUserId: 'user_caller',
+      reason: 'agent_webhook',
+    });
+  });
+
+  it('records a workflow rejection of the completion move instead of bypassing it', async () => {
+    seed({ sessionState: 'active', signedSecret: 'top-secret' });
+    fake.rows.agent_sessions[0]!.payload = { dispatchedBy: 'user_caller' };
+    for (const mock of [mockResolveStatus, mockPrepareTransition, mockApplyTransition]) {
+      mock.mockReset();
+    }
+    mockResolveStatus.mockResolvedValueOnce('status_done');
+    mockPrepareTransition.mockRejectedValueOnce(
+      new WorkflowTransitionError('workflow_transition_not_allowed')
+    );
+    const body = { state: 'complete', sessionId: 'sess_1', message: 'Finished' };
+    const sig = signAgentPayload(JSON.stringify(body), 'top-secret');
+
+    const response = await receiveHandler(
+      reqWith(body, {
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
+      }) as never,
+      { params: Promise.resolve({ provider: 'cursor' }) }
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: true,
+      state: 'complete',
+      transitionSkipped: 'workflow_transition_not_allowed',
+    });
+    expect(mockApplyTransition).not.toHaveBeenCalled();
+    expect(
+      fake.updated.find((row) => row.table === 'agent_session_webhook_deliveries')?.set
+    ).toMatchObject({ lastError: 'workflow_transition_not_allowed' });
+  });
+
   it('drops an invalid transition (complete -> active) with 200 and no mutation', async () => {
     seed({ sessionState: 'complete', signedSecret: 'top-secret' });
     const body = { state: 'active', sessionId: 'sess_1' };
@@ -492,8 +583,8 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
 
     const res = await receiveHandler(
       reqWith(body, {
-        'x-tasknebula-session-id': 'sess_1',
-        'x-tasknebula-signature': `sha256=${sig}`,
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
       }) as never,
       { params: Promise.resolve({ provider: 'cursor' }) }
     );
@@ -518,8 +609,8 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
 
     const res = await receiveHandler(
       reqWith(body, {
-        'x-tasknebula-session-id': 'sess_1',
-        'x-tasknebula-signature': `sha256=${sig}`,
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
       }) as never,
       { params: Promise.resolve({ provider: 'cursor' }) }
     );
@@ -539,8 +630,8 @@ describe('POST /api/webhooks/agent-session/[provider]', () => {
 
     const res = await receiveHandler(
       reqWith(body, {
-        'x-tasknebula-session-id': 'sess_1',
-        'x-tasknebula-signature': `sha256=${sig}`,
+        'x-orrery-session-id': 'sess_1',
+        'x-orrery-signature': `sha256=${sig}`,
       }) as never,
       { params: Promise.resolve({ provider: 'devin' }) }
     );

@@ -57,7 +57,7 @@ jest.mock('@paralleldrive/cuid2', () => ({
   createId: () => 'new-id',
 }));
 
-jest.mock('@tasknebula/db', () => ({
+jest.mock('@orrery/db', () => ({
   db: {
     insert: (...args: unknown[]) => dbInsertMock(...args),
     select: (...args: unknown[]) => dbSelectMock(...args),

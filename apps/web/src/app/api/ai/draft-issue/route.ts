@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
-import { createAuditLog, db, notifications, projects, issues, organizations } from '@tasknebula/db';
+import { createAuditLog, db, notifications, projects, issues, organizations } from '@orrery/db';
 import { auth } from '@/auth';
 import { aiDisabledResponse, isAiFeatureEnabled } from '@/lib/ai/feature-gate';
 import { AiDraftError, draftIssue, type DraftProvider } from '@/lib/ai/draft-issue';
@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
 const bodySchema = z.object({
   projectId: z.string().min(1),
   prompt: z.string().min(3).max(4000),
-  provider: z.enum(['native', 'openai', 'anthropic']).optional(),
+  provider: z.enum(['native', 'openai', 'anthropic', 'gemini']).optional(),
 });
 
 async function resolveProviderAndKey(
@@ -40,7 +40,9 @@ async function resolveProviderAndKey(
     (orgSettings as { aiAgents?: unknown })?.aiAgents
   );
   const workspaceDefault: DraftProvider =
-    workspace.provider === 'anthropic' || workspace.provider === 'openai'
+    workspace.provider === 'anthropic' ||
+    workspace.provider === 'openai' ||
+    workspace.provider === 'gemini'
       ? workspace.provider
       : 'native';
 
@@ -53,7 +55,7 @@ async function resolveProviderAndKey(
   if (requested === 'native') {
     return { provider: 'native', apiKey: null };
   }
-  if (requested === 'openai' || requested === 'anthropic') {
+  if (requested === 'openai' || requested === 'anthropic' || requested === 'gemini') {
     const key = tryProvider(requested);
     if (key) return { provider: requested, apiKey: key };
   }
@@ -64,6 +66,8 @@ async function resolveProviderAndKey(
     const key = tryProvider(workspaceDefault);
     if (key) return { provider: workspaceDefault, apiKey: key };
   }
+  const gemini = tryProvider('gemini');
+  if (gemini) return { provider: 'gemini', apiKey: gemini };
   const anthropic = tryProvider('anthropic');
   if (anthropic) return { provider: 'anthropic', apiKey: anthropic };
   const openai = tryProvider('openai');

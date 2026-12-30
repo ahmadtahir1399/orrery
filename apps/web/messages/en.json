@@ -44,7 +44,10 @@
     "audit_logs": "Audit logs",
     "system": "System",
     "updates": "Updates",
-    "ai_transparency": "AI Transparency"
+    "ai_transparency": "AI Transparency",
+    "all_projects": "All projects",
+    "initiatives": "Initiatives",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Create issue",
@@ -410,6 +413,9 @@
       "openInNewTab": "Open in new tab",
       "more": "More actions",
       "duplicate": "Duplicate",
+      "duplicateTitle": "{title} (copy)",
+      "duplicated": "Created {key}",
+      "duplicateFailed": "Failed to duplicate issue",
       "archive": "Archive",
       "delete": "Delete",
       "deleteConfirm": "Delete this issue? This cannot be undone.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "View Docker tag",
     "published": "Published {date}",
     "lastChecked": "Last checked {time}",
-    "checksDisabledHint": "Update checks are off. Set TASKNEBULA_ENABLE_UPDATE_CHECK=true to see new releases here.",
+    "checksDisabledHint": "Update checks are off. Set ORRERY_ENABLE_UPDATE_CHECK=true to see new releases here.",
     "notCheckedHint": "No release information yet. Run a check to compare against the latest published release.",
     "releaseNotes": "Release notes",
     "viewRelease": "View release on GitHub",
@@ -519,10 +525,10 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -644,8 +650,7 @@
     "unflag": "Remove flag",
     "copyMarkdown": "Copy as Markdown",
     "copied": "Copied to clipboard",
-    "comingSoon": "Coming soon",
-    "flagFailed": "Failed to update flag"
+    "comingSoon": "Coming soon"
   },
   "issueHeaderExtra": {
     "flagged": "Flagged",
@@ -713,7 +718,10 @@
         "voiceRoom": "Voice room"
       },
       "live": "live",
-      "offline": "offline"
+      "offline": "offline",
+      "callControls": "Call controls",
+      "openCall": "Open {room}",
+      "muteShortcut": "{shortcut} to mute or unmute"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "No mentions yet",
           "hint": "When teammates @mention or comment on you, they appear here."
         }
-      }
+      },
+      "mute_sounds": "Mute notification sounds",
+      "unmute_sounds": "Turn on notification sounds"
     },
     "filter": {
       "search_placeholder": "Search notifications…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "Snoozed",
         "snooze_description": "Snooze until tomorrow (backend stub)."
       }
+    },
+    "realtime": {
+      "someone": "Someone",
+      "mentionTitle": "{name} mentioned you",
+      "mentionTitleIn": "{name} mentioned you in {place}",
+      "mentionFallbackBody": "Open the conversation to reply.",
+      "open": "Open",
+      "callStartedTitle": "{name} started a call in {place}",
+      "callStartedBody": "{project} · Join to talk live.",
+      "joinCall": "Join"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} selected",
+      "select_issue": "Select {key}",
+      "clear_selection": "Clear selection",
       "update": "Update",
       "change_status": "Change Status",
       "change_priority": "Change Priority",
@@ -1463,7 +1485,9 @@
     "log_work": "Log work",
     "add_log_work": "+ Log work",
     "no_work_logged": "No work logged yet.",
-    "anon_user_name": "You"
+    "anon_user_name": "You",
+    "status_transition_not_allowed": "This project's workflow does not allow moving to this status from the current one",
+    "status_transition_not_allowed_short": "Not allowed"
   },
   "kanban": {
     "loadFailed": "Failed to load issues",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "No issues here yet",
       "emptyBody": "Drop work into <strong>{name}</strong> or create one.",
       "newIssue": "New issue",
-      "generateWithAi": "Generate with AI"
+      "generateWithAi": "Generate with AI",
+      "dropNotAllowed": "Not allowed by workflow"
     },
     "card": {
       "urgentPriority": "Urgent priority",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Organization created",
     "org_created_description": "{name} has been created successfully.",
     "org_create_error_title": "Failed to create organization",
+    "org_create_error_description": "Something went wrong. Please try again.",
+    "org_slug_taken": "That URL slug is already taken. Try a different one.",
+    "org_create_limit": "You've reached the maximum number of organizations you can own.",
+    "org_create_disabled": "Creating organizations is turned off on this server. Ask an administrator for an invitation.",
     "org_switch_aria": "Switch organization",
     "org_select": "Select org",
     "org_none": "No organizations",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Coming soon",
       "connect": "Connect",
       "connect_jira": "Connect Jira",
+      "connect_slack": "Connect Slack",
+      "slack_workspace": "Workspace: {label}",
+      "slack_disconnect_confirm": "Disconnect Slack from this workspace?",
+      "slack_not_configured": "Not set up on this server. A platform admin can add Slack credentials in Admin → Integrations.",
+      "jira_not_configured": "Not set up on this server. A platform admin can add Jira credentials in Admin → Integrations.",
       "connect_github": "Connect GitHub",
       "connect_sentry": "Connect Sentry",
       "disconnect": "Disconnect",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Webhook settings were saved successfully.",
       "created_toast_desc": "Webhook created successfully.",
       "save_failed_title": "Save failed",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "During these hours, we won't send emails. Supports overnight ranges like 22:00–08:00.",
       "working": "Working…",
       "save_changes": "Save changes",
-      "skeleton_loading": "Loading notification settings..."
+      "skeleton_loading": "Loading notification settings...",
+      "alerts_heading": "Sound & desktop alerts",
+      "alerts_desc": "These settings apply to this browser only and save instantly.",
+      "alerts_sound_title": "Notification sounds",
+      "alerts_sound_desc": "Play a chime when someone mentions you.",
+      "alerts_test_sound": "Test sound",
+      "alerts_chat_title": "Chat message sounds",
+      "alerts_chat_desc": "Play a soft tone for new messages in the project chat you have open.",
+      "alerts_volume_title": "Volume",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "Desktop notifications",
+      "alerts_desktop_desc": "Show system notifications while Orrery is in the background.",
+      "alerts_desktop_denied": "Notifications are blocked for this site. Allow them in your browser's site settings, then try again.",
+      "alerts_desktop_unsupported": "This browser doesn't support desktop notifications.",
+      "alerts_desktop_test_title": "Desktop notifications are on",
+      "alerts_desktop_test_body": "You'll see mentions here while Orrery is in the background.",
+      "alerts_call_title": "Incoming call alerts",
+      "alerts_call_desc": "Ring and show a Join prompt when a teammate starts a call in a room you can access.",
+      "alerts_call_sounds_title": "Call join and leave sounds",
+      "alerts_call_sounds_desc": "Play a soft tone when people join or leave the call you're in.",
+      "alerts_test_call_sound": "Test call sound"
     },
     "appearance": {
       "load_failed": "Failed to load appearance settings",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Dark",
       "mode_system": "System",
       "palette_kicker": "Palette",
-      "color_theme_heading": "Color theme",
-      "color_theme_desc": "Primary hue used for interactive and brand accents.",
-      "accent_label": "Accent",
-      "color_theme_sr": "Color theme selection",
       "appearance_kicker": "Appearance",
       "visual_style_heading": "Visual style",
       "visual_style_desc": "Overall surface treatment across the workspace.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Compact geometric typeface from earlier releases.",
       "font_sample": "Aa",
-      "theme_default": "Blue",
-      "theme_ocean": "Teal",
-      "theme_forest": "Green",
-      "theme_sunset": "Orange",
-      "theme_purple": "Purple",
-      "theme_rose": "Rose",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Theme customization",
+      "themes_desc": "Pick one theme for light mode and one for dark mode. Your color mode decides which one is on screen.",
+      "light_themes_heading": "Light themes",
+      "dark_themes_heading": "Dark themes",
+      "themes_on_screen": "On screen",
+      "switch_to_light": "Switch to light mode",
+      "switch_to_dark": "Switch to dark mode",
+      "style_modern_desc": "Opaque, layered surfaces with soft depth.",
+      "style_glass_desc": "Translucent, blurred surfaces over ambient light.",
+      "style_minimal_desc": "Flat surfaces with tighter corners.",
+      "animations_desc": "Interface motion and smooth theme transitions.",
+      "gradients_desc": "Soft ambient color behind the workspace.",
+      "theme_name_orrery_light": "Orrery Light",
+      "theme_name_porcelain": "Porcelain",
+      "theme_name_linen": "Linen",
+      "theme_name_sage": "Sage",
+      "theme_name_lavender": "Lavender",
+      "theme_name_blush": "Blush",
+      "theme_name_glacier": "Glacier",
+      "theme_name_dune": "Dune",
+      "theme_name_slate": "Slate",
+      "theme_name_plum": "Plum",
+      "theme_name_orrery_dark": "Orrery Dark",
+      "theme_name_midnight": "Midnight",
+      "theme_name_obsidian": "Obsidian",
+      "theme_name_carbon": "Carbon",
+      "theme_name_ember": "Ember",
+      "theme_name_fjord": "Fjord",
+      "theme_name_evergreen": "Evergreen",
+      "theme_name_nebula": "Nebula",
+      "theme_name_merlot": "Merlot",
+      "theme_name_abyss": "Abyss"
     },
     "orgComms": {
       "toggle_enabled_label": "Enable module",
@@ -2218,6 +2294,8 @@
       "intro": "Pick a provider, we'll auto-fill a sensible model. Paste your API key (or leave blank to use the platform default). One click — done. You can fine-tune below.",
       "provider_label": "Provider",
       "provider_native": "Orrery native (no LLM)",
+      "provider_gemini": "Google Gemini (free)",
+      "gemini_catalog": "Gemini models",
       "model_label": "Model",
       "manage_profiles": "Manage saved profiles",
       "select_model": "Select a model",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Provider",
       "provider_native": "Orrery native",
+      "provider_gemini": "Google Gemini (free)",
       "provider_custom": "Custom adapter",
       "quick_picks": "Current model quick picks",
       "custom_model_id": "Custom model ID",
@@ -2726,6 +2805,10 @@
         "selectPage": "Select a page from the sidebar to get started.",
         "noPages": "No pages yet in this space.",
         "readOnly": "Read-only space"
+      },
+      "accessDenied": {
+        "title": "You don’t have access to this workspace’s docs",
+        "description": "Ask a workspace admin to add you, or switch to a workspace you belong to."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "No templates yet",
+    "no_templates_yet_hint": "Create a template to reuse work items, projects, and pages.",
+    "no_templates_yet_hint_member": "Ask a workspace admin to add templates."
   },
   "projectConfig": {
     "loading": "Loading…",
@@ -3708,7 +3794,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "Updated {date}",
       "hint": {
         "openai": "Used when a workspace has not entered its own OpenAI key. Starts with sk-…",
-        "anthropic": "Used when a workspace has not entered its own Anthropic key. Starts with sk-ant-…"
+        "anthropic": "Used when a workspace has not entered its own Anthropic key. Starts with sk-ant-…",
+        "gemini": "Free key from Google AI Studio, used by every workspace without its own key. Starts with AIza…"
       },
       "saveFailedDescription": "Could not save the credential. Please try again.",
       "removeFailedDescription": "Could not remove the credential. Please try again.",
@@ -3930,7 +4017,7 @@
         "testSent": "Test email sent",
         "testSentDescription": "Delivered to {recipient} via {source} config.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Host",
         "port": "Port",
         "username": "Username",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3 secret key",
         "s3SecretKeyStored": "S3 secret key (stored: {preview})",
         "s3SecretPlaceholder": "S3 secret",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Custom S3 endpoint",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Anonymous",
     "initiative_detail_blockers_label": "Blockers:",
     "initiative_detail_next_label": "Next:",
-    "initiative_detail_error_load": "Failed to load initiative."
+    "initiative_detail_error_load": "Failed to load initiative.",
+    "initiative_form_edit_title": "Edit initiative",
+    "initiative_form_dialog_description": "Group related projects into one workstream. Progress rolls up from every linked project.",
+    "initiative_form_target_date": "Target date",
+    "initiative_form_parent": "Parent initiative",
+    "initiative_form_parent_none": "None (top level)",
+    "initiative_form_parent_hint": "Nest this initiative under another one, up to 5 levels deep.",
+    "initiative_form_projects": "Projects",
+    "initiative_form_projects_hint": "Progress rolls up from the issues in these projects.",
+    "initiative_form_projects_empty": "This workspace has no projects yet.",
+    "initiative_form_projects_create": "Create a project",
+    "initiative_form_save": "Save changes",
+    "initiative_form_saving": "Saving...",
+    "initiative_form_saved_title": "Initiative updated",
+    "initiative_form_saved_description": "Your changes have been saved.",
+    "initiative_form_error_depth": "Initiatives can be nested at most 5 levels deep.",
+    "initiative_form_error_name_taken": "An initiative with this name already exists in this workspace.",
+    "initiative_form_error_cycle": "An initiative can’t be moved under one of its own sub-initiatives.",
+    "initiative_detail_edit": "Edit",
+    "initiative_detail_delete": "Delete initiative",
+    "initiative_detail_delete_title": "Delete this initiative?",
+    "initiative_detail_delete_description": "“{name}” and its status updates will be permanently deleted. Linked projects are not affected.",
+    "initiative_detail_delete_has_children": "Move or delete its sub-initiatives first.",
+    "initiative_detail_deleted_title": "Initiative deleted",
+    "initiative_detail_target": "Target: {date}",
+    "initiative_detail_no_target": "No target date",
+    "initiative_detail_parent": "Part of",
+    "initiative_detail_manage_projects": "Manage",
+    "initiative_detail_link_projects": "Link projects",
+    "initiative_detail_add_sub_initiative": "Add sub-initiative",
+    "initiative_detail_no_sub_initiatives": "No sub-initiatives yet."
   },
   "pagesProjects": {
     "metaTitle": "Projects | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {issue} other {issues}}",
     "sprintLabel": "{count, plural, one {sprint} other {sprints}}",
     "dialogDescription": "Projects inherit the current organization and can optionally live in a teamspace.",
-    "closeDialog": "Close dialog",
     "projectName": "Project Name",
     "projectNamePlaceholder": "My Awesome Project",
     "projectKey": "Project Key",
@@ -5062,6 +5178,10 @@
       "body": "We sent you a verification link. Click it to confirm your email address and continue. The link expires in 24 hours.",
       "didntGet": "Didn't get the email? Check your spam folder or resend.",
       "backToSignIn": "Back to sign in"
+    },
+    "signOut": {
+      "title": "Signing you out",
+      "description": "You’ll be taken to the sign-in page in a moment."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Sign in",
           "createWorkspace": "Create workspace"
         },
-        "copyright": "© {year} Orrery. All rights reserved.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear, and Plane are trademarks of their respective owners."
       },
       "finalCta": {
@@ -5879,7 +5999,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Connect with an Atlassian email + API token. Sprints and attachments are not yet supported."
+          "description": "Uses your connected Jira site, or an Atlassian email + API token. Imports issue types, comments, sprints, and attachments."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "linearTeamPlaceholder": "ENG",
       "jiraSitePlaceholder": "acme.atlassian.net",
       "planeCsvFile": "Plane CSV export",
-      "planeCsvHint": "Export issues from Plane as CSV, then use the CSV mapping step below."
+      "planeCsvHint": "Export issues from Plane as CSV, then use the CSV mapping step below.",
+      "jiraUseConnection": "Use the connected Jira site ({site})",
+      "jiraUseConnectionHint": "Imports with the Jira account connected in Settings → Integrations. No API token needed.",
+      "errors": {
+        "invalid_request": "The import request was incomplete. Reload the page and try again.",
+        "forbidden": "You don't have permission to import into this workspace or project.",
+        "project_not_found": "The target project no longer exists.",
+        "unknown_source": "This import source is not supported.",
+        "jira_not_connected": "Jira is not connected. Connect it in the integration settings, or use an API token.",
+        "jira_connection_invalid": "The Jira connection is incomplete. Reconnect Jira in the integration settings.",
+        "jira_session_expired": "The Jira session expired. Reconnect Jira in the integration settings.",
+        "jira_settings_permission": "Only workspace admins can import through the connected Jira site.",
+        "jira_credentials_missing": "Enter the Atlassian site, email, and API token.",
+        "jira_auth_failed": "Jira rejected the credentials. Check the email and API token, or reconnect Jira.",
+        "jira_forbidden": "The Jira account can't browse these projects.",
+        "jira_site_not_found": "That Jira site wasn't found. Check the site address.",
+        "jira_query_invalid": "Jira rejected the search. Check the JQL query.",
+        "jira_rate_limited": "Jira is limiting requests. Try again in a few minutes.",
+        "jira_unavailable": "Jira is unavailable right now. Try again later.",
+        "jira_too_many_issues": "More than 20,000 issues match. Narrow the JQL query.",
+        "source_request_failed": "The source rejected the request. Check the credentials and try again."
+      }
     },
     "members": {
       "kicker": "Access",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "edited {count}h ago",
     "editedDaysAgo": "edited {count}d ago",
     "keyboardShortcuts": "Keyboard shortcuts",
-    "keyboardShortcutsDescription": "Move faster across taskNebula with these shortcuts."
+    "keyboardShortcutsDescription": "Move faster across Orrery with these shortcuts."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Sending…",
         "edited": "edited",
         "delete": "Delete",
-        "messageDeleted": "Message deleted"
+        "messageDeleted": "Message deleted",
+        "edit": "Edit",
+        "editLabel": "Edit message",
+        "editHint": "Enter to save · Esc to cancel",
+        "save": "Save",
+        "editFailed": "Failed to edit message",
+        "actions": "Message actions",
+        "react": "React with {emoji}"
       },
       "moderation": {
         "deletedCleared": "Deleted messages cleared",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter to send · Shift+Enter for a new line · @ to mention",
+      "newMessages": "{count, plural, one {# new message} other {# new messages}}",
+      "typing": {
+        "someone": "Someone",
+        "one": "{name} is typing…",
+        "two": "{first} and {second} are typing…",
+        "many": "Several people are typing…"
+      },
+      "mentions": {
+        "listLabel": "Mention a teammate",
+        "noMatches": "No matching teammates"
+      },
+      "day": {
+        "today": "Today",
+        "yesterday": "Yesterday"
+      },
+      "notify": {
+        "newMessageIn": "New message in {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {Sent an attachment} other {Sent # attachments}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Couldn’t update the issue"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7119,7 +7289,7 @@
     "notInstalled": "Orrery isn't installed for this Slack workspace yet. Ask an admin to connect it in Settings → Integrations.",
     "help": "*Orrery commands*\n`/tn new title` — open the new-issue modal with your title\n`/tn list` — list your open assigned issues\n`/tn search query` — show the top 5 accessible matches\n`/tn assign TN-123 @user` — reassign an issue\n`/tn status TN-123 done` — change an issue status (backlog | in_progress | in_review | done | blocked)",
     "unknownCommand": "Unknown command.",
-    "userUnmapped": "I couldn't link your Slack account to a Orrery user. Ask an admin to map Slack profiles to Orrery accounts.",
+    "userUnmapped": "I couldn't link your Slack account to an Orrery user. Ask an admin to map Slack profiles to Orrery accounts.",
     "noOpenAssigned": "You have no open assigned issues.",
     "openIssuesHeader": "Your open issues:",
     "noStatus": "no status",
@@ -7130,7 +7300,7 @@
     "assignUsage": "Usage: `/tn assign TN-123 @user`",
     "invalidUserMention": "`{mention}` doesn't look like a Slack user mention.",
     "issueNotFound": "Issue `{issueKey}` wasn't found in this workspace.",
-    "assigneeUnmapped": "I couldn't link that Slack user to a Orrery account. Ask an admin to add the mapping in Settings → Integrations.",
+    "assigneeUnmapped": "I couldn't link that Slack user to an Orrery account. Ask an admin to add the mapping in Settings → Integrations.",
     "assignmentSuccess": "Reassigned *{issueKey}* to <@{slackUserId}> (requested by <@{requestedBy}>).",
     "statusUsage": "Usage: `/tn status TN-123 done`",
     "statusUnavailable": "That status change isn't available. Check `/tn help` for supported statuses.",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Create your organization",
+    "description": "An organization holds your projects, issues and team. Create one to get started. You'll be its owner and can invite your teammates.",
+    "create_button": "Create organization",
+    "invite_hint": "Joining an existing team? Ask its admin to send you an invitation."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "This issue no longer exists or you can’t access it",
+    "workflowNotFound": "This project has no workflow for status changes",
+    "statusInvalid": "That status isn’t part of this project’s workflow",
+    "notAllowed": "This status change isn’t allowed by the project’s workflow",
+    "actorForbidden": "You don’t have permission to make this status change",
+    "approvalRequired": "This status change needs approval before it can be applied",
+    "policyInvalid": "This workflow transition is misconfigured. Ask an admin to fix it.",
+    "policyUnsupported": "This workflow transition uses rules that can’t be applied yet",
+    "relationshipInvalid": "The selected assignee or sprint doesn’t belong to this project",
+    "conflict": "The issue changed in the meantime. Refresh and try again."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Your project assistant",
+    "openButton": "Ask Orrey",
+    "openFullPage": "Open full page",
+    "emptyState": "Ask for an overview of your projects, or tell me which issue to create or change.",
+    "placeholder": "Message Orrey…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "rateLimited": "You're sending messages too quickly. Wait a moment and try again.",
+    "budgetExhausted": "This workspace's AI budget is used up for now. Add your own key to keep chatting.",
+    "newChat": "New chat",
+    "conversations": "Chats",
+    "noConversations": "No chats yet.",
+    "untitledChat": "Untitled chat",
+    "suggestionOverview": "Give me an overview of all projects",
+    "suggestionMine": "What's assigned to me?",
+    "suggestionUnassigned": "Which issues are unassigned?",
+    "freeRemaining": "Free messages left: {remaining}/{limit}",
+    "freeResets": "Resets {time}",
+    "freeLimitTitle": "You've used your free messages",
+    "freeLimitBody": "Add your own AI key to keep chatting without limits, or wait until your free messages reset.",
+    "noKeyTitle": "Orrey isn't connected to an AI provider yet",
+    "noKeyBody": "Add your own AI key to start chatting.",
+    "addKey": "Add your key",
+    "usingOwnKey": "Using your {provider} key",
+    "usingWorkspaceKey": "Using the workspace's {provider} key",
+    "providerError": "Couldn't reach the AI provider. Try again in a moment.",
+    "providerAuthError": "The AI provider rejected the key. Check it in Model & key.",
+    "providerBusy": "The AI provider is busy right now. Try again in a moment.",
+    "settingsButton": "Model & key",
+    "settingsTitle": "Model and API key",
+    "settingsDescription": "Use your own key for unlimited chats. It's stored encrypted and never shown again after you save it.",
+    "provider": "Provider",
+    "model": "Model",
+    "modelHint": "Pick a suggestion or type any model your key can use.",
+    "apiKey": "API key",
+    "apiKeyKeepHint": "Leave empty to keep your saved key ({preview}).",
+    "getKey": "Get a key",
+    "save": "Save",
+    "removeKey": "Remove my key",
+    "saved": "Orrey settings saved",
+    "removed": "Your key was removed",
+    "saveFailed": "Couldn't save. Please try again.",
+    "keyRequired": "Enter an API key for this provider.",
+    "actionCreate": "Create issue",
+    "actionUpdate": "Update issue",
+    "actionAssign": "Assign issue",
+    "actionTransition": "Change status",
+    "actionComment": "Add comment",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "actionDone": "Done",
+    "actionDoneKey": "Done · {key}",
+    "actionCancelled": "Cancelled",
+    "actionFailed": "Couldn't complete this change",
+    "fieldProject": "Project",
+    "fieldTitle": "Title",
+    "fieldPriority": "Priority",
+    "fieldAssignee": "Assignee",
+    "fieldStatus": "Status",
+    "fieldIssue": "Issue",
+    "fieldComment": "Comment",
+    "fieldDescription": "Description",
+    "unassigned": "Unassigned",
+    "notAllowedForRole": "Part of this request isn't allowed for your role.",
+    "priority": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "none": "None"
+    }
   }
 }

@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import { db, attachments, documentPageAttachments } from '@tasknebula/db';
-import { eq } from 'drizzle-orm';
+import { db, attachments, chatMessages, documentPageAttachments } from '@orrery/db';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { canReadIssue } from '@/lib/auth/access-control';
 import { resolveDocumentPageAccess } from '@/lib/docs/server';
+import { resolveConversationRoomAccess } from '@/lib/chat/server';
 import {
   attachmentContentDisposition,
   readStoredFile,
@@ -118,6 +119,33 @@ async function resolveFileAccess(userId: string, storedPath: string): Promise<Fi
           mimeType: pageAttachment.mimeType,
         }
       : { result: 'forbidden' };
+  }
+
+  // Try chat message attachment (stored inline in the message's JSONB array).
+  const [chatMessage] = await db
+    .select({ roomId: chatMessages.roomId, attachments: chatMessages.attachments })
+    .from(chatMessages)
+    .where(
+      and(
+        isNull(chatMessages.deletedAt),
+        sql`${chatMessages.attachments} @> ${JSON.stringify([{ filePath: storedPath }])}::jsonb`
+      )
+    )
+    .limit(1);
+
+  if (chatMessage) {
+    const access = await resolveConversationRoomAccess(userId, chatMessage.roomId);
+    if (!access) return { result: 'not_found' };
+    const entry = Array.isArray(chatMessage.attachments)
+      ? (chatMessage.attachments as Array<Record<string, unknown>>).find(
+          (item) => item?.filePath === storedPath
+        )
+      : undefined;
+    return {
+      result: 'ok',
+      fileName: typeof entry?.fileName === 'string' ? entry.fileName : storedPath.split('/').pop()!,
+      mimeType: typeof entry?.mimeType === 'string' ? entry.mimeType : null,
+    };
   }
 
   return { result: 'not_found' };

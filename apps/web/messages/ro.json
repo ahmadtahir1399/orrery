@@ -44,7 +44,10 @@
     "audit_logs": "Jurnale de audit",
     "system": "Sistem",
     "updates": "Actualizări",
-    "ai_transparency": "Transparență AI"
+    "ai_transparency": "Transparență AI",
+    "all_projects": "Toate proiectele",
+    "initiatives": "Inițiative",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Creează sarcină",
@@ -410,6 +413,9 @@
       "openInNewTab": "Deschide într-o filă nouă",
       "more": "Mai multe acțiuni",
       "duplicate": "Duplică",
+      "duplicateTitle": "{title} (copie)",
+      "duplicated": "{key} a fost creat",
+      "duplicateFailed": "Duplicarea sarcinii a eșuat",
       "archive": "Arhivează",
       "delete": "Șterge",
       "deleteConfirm": "Ștergi această sarcină? Această acțiune nu poate fi anulată.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Vezi tagul Docker",
     "published": "Publicată pe {date}",
     "lastChecked": "Verificat ultima dată la {time}",
-    "checksDisabledHint": "Verificările de actualizare sunt dezactivate. Setează TASKNEBULA_ENABLE_UPDATE_CHECK=true pentru a vedea aici noile lansări.",
+    "checksDisabledHint": "Verificările de actualizare sunt dezactivate. Setează ORRERY_ENABLE_UPDATE_CHECK=true pentru a vedea aici noile lansări.",
     "notCheckedHint": "Nicio informație despre lansări încă. Rulează o verificare pentru a compara cu cea mai recentă lansare publicată.",
     "releaseNotes": "Note de lansare",
     "viewRelease": "Vezi lansarea pe GitHub",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Elimină marcajul",
     "copyMarkdown": "Copiază ca Markdown",
     "copied": "Copiat în clipboard",
-    "comingSoon": "În curând",
-    "flagFailed": "Actualizarea marcajului a eșuat"
+    "comingSoon": "În curând"
   },
   "issueHeaderExtra": {
     "flagged": "Marcată",
@@ -713,7 +718,10 @@
         "voiceRoom": "Cameră vocală"
       },
       "live": "live",
-      "offline": "offline"
+      "offline": "offline",
+      "callControls": "Comenzi apel",
+      "openCall": "Deschide {room}",
+      "muteShortcut": "{shortcut} pentru a dezactiva sau activa microfonul"
     }
   },
   "dashboardExtra": {
@@ -960,7 +968,9 @@
           "title": "Nicio mențiune încă",
           "hint": "Când colegii te @menționează sau comentează la tine, apar aici."
         }
-      }
+      },
+      "mute_sounds": "Dezactivează sunetele notificărilor",
+      "unmute_sounds": "Activează sunetele notificărilor"
     },
     "filter": {
       "search_placeholder": "Caută notificări…",
@@ -1068,6 +1078,16 @@
         "snooze_title": "Amânat",
         "snooze_description": "Amânat până mâine (stub backend)."
       }
+    },
+    "realtime": {
+      "someone": "Cineva",
+      "mentionTitle": "{name} te-a menționat",
+      "mentionTitleIn": "{name} te-a menționat în {place}",
+      "mentionFallbackBody": "Deschide conversația pentru a răspunde.",
+      "open": "Deschide",
+      "callStartedTitle": "{name} a început un apel în {place}",
+      "callStartedBody": "{project} · Alătură-te pentru a vorbi live.",
+      "joinCall": "Alătură-te"
     }
   },
   "authExtra": {
@@ -1277,6 +1297,8 @@
     },
     "bulk": {
       "selected_count": "{count} selectate",
+      "select_issue": "Selectează {key}",
+      "clear_selection": "Golește selecția",
       "update": "Actualizează",
       "change_status": "Schimbă starea",
       "change_priority": "Schimbă prioritatea",
@@ -1355,7 +1377,8 @@
       "emptyTitle": "Nicio problemă aici încă",
       "emptyBody": "Plasează lucru în <strong>{name}</strong> sau creează unul.",
       "newIssue": "Problemă nouă",
-      "generateWithAi": "Generează cu AI"
+      "generateWithAi": "Generează cu AI",
+      "dropNotAllowed": "Nepermis de fluxul de lucru"
     },
     "card": {
       "urgentPriority": "Prioritate urgentă",
@@ -1560,7 +1583,9 @@
     "log_work": "Înregistrează muncă",
     "add_log_work": "+ Înregistrează muncă",
     "no_work_logged": "Nicio muncă înregistrată încă.",
-    "anon_user_name": "Tu"
+    "anon_user_name": "Tu",
+    "status_transition_not_allowed": "Fluxul de lucru al acestui proiect nu permite trecerea la această stare din cea curentă",
+    "status_transition_not_allowed_short": "Nepermis"
   },
   "appShell": {
     "common": {
@@ -1616,6 +1641,10 @@
     "org_created_title": "Organizație creată",
     "org_created_description": "{name} a fost creată cu succes.",
     "org_create_error_title": "Crearea organizației a eșuat",
+    "org_create_error_description": "Ceva nu a funcționat. Încearcă din nou.",
+    "org_slug_taken": "Acest slug URL este deja folosit. Încearcă altul.",
+    "org_create_limit": "Ai atins numărul maxim de organizații pe care le poți deține.",
+    "org_create_disabled": "Crearea organizațiilor este dezactivată pe acest server. Cere o invitație unui administrator.",
     "org_switch_aria": "Comută organizația",
     "org_select": "Selectează organizația",
     "org_none": "Nicio organizație",
@@ -1927,6 +1956,11 @@
       "coming_soon": "În curând",
       "connect": "Conectează",
       "connect_jira": "Conectează Jira",
+      "connect_slack": "Conectează Slack",
+      "slack_workspace": "Spațiu de lucru: {label}",
+      "slack_disconnect_confirm": "Deconectezi Slack de la acest spațiu de lucru?",
+      "slack_not_configured": "Nu este configurat pe acest server. Un administrator al platformei poate adăuga datele de autentificare Slack în Administrare → Integrări.",
+      "jira_not_configured": "Nu este configurat pe acest server. Un administrator al platformei poate adăuga datele de autentificare Jira în Administrare → Integrări.",
       "connect_github": "Conectează GitHub",
       "connect_sentry": "Conectează Sentry",
       "disconnect": "Deconectează",
@@ -2055,7 +2089,7 @@
       "updated_toast_desc": "Setările webhook-ului au fost salvate cu succes.",
       "created_toast_desc": "Webhook creat cu succes.",
       "save_failed_title": "Salvarea a eșuat",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2221,7 +2255,27 @@
       "quiet_hours_note": "În aceste ore, nu vom trimite e-mailuri. Acceptă intervale peste noapte, precum 22:00–08:00.",
       "working": "Se lucrează…",
       "save_changes": "Salvează modificările",
-      "skeleton_loading": "Se încarcă setările de notificare..."
+      "skeleton_loading": "Se încarcă setările de notificare...",
+      "alerts_heading": "Alerte sonore și pe desktop",
+      "alerts_desc": "Aceste setări se aplică doar acestui browser și se salvează imediat.",
+      "alerts_sound_title": "Sunete pentru notificări",
+      "alerts_sound_desc": "Redă un semnal când cineva te menționează.",
+      "alerts_test_sound": "Testează sunetul",
+      "alerts_chat_title": "Sunete pentru mesajele din chat",
+      "alerts_chat_desc": "Redă un ton discret pentru mesajele noi din chatul de proiect deschis.",
+      "alerts_volume_title": "Volum",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "Notificări pe desktop",
+      "alerts_desktop_desc": "Afișează notificări de sistem cât timp Orrery rulează în fundal.",
+      "alerts_desktop_denied": "Notificările sunt blocate pentru acest site. Permite-le din setările site-ului în browser și încearcă din nou.",
+      "alerts_desktop_unsupported": "Acest browser nu acceptă notificări pe desktop.",
+      "alerts_desktop_test_title": "Notificările pe desktop sunt activate",
+      "alerts_desktop_test_body": "Vei vedea mențiunile aici cât timp Orrery rulează în fundal.",
+      "alerts_call_title": "Alerte pentru apeluri primite",
+      "alerts_call_desc": "Sună și afișează o invitație de alăturare când un coleg începe un apel într-o cameră la care ai acces.",
+      "alerts_call_sounds_title": "Sunete la intrarea și ieșirea din apel",
+      "alerts_call_sounds_desc": "Redă un ton discret când cineva intră sau iese din apelul tău.",
+      "alerts_test_call_sound": "Testează sunetul apelului"
     },
     "appearance": {
       "load_failed": "Încărcarea setărilor de aspect a eșuat",
@@ -2237,10 +2291,6 @@
       "mode_dark": "Întunecat",
       "mode_system": "Sistem",
       "palette_kicker": "Paletă",
-      "color_theme_heading": "Temă de culoare",
-      "color_theme_desc": "Nuanța principală folosită pentru accentele interactive și de brand.",
-      "accent_label": "Accent",
-      "color_theme_sr": "Selecție temă de culoare",
       "appearance_kicker": "Aspect",
       "visual_style_heading": "Stil vizual",
       "visual_style_desc": "Tratamentul general al suprafețelor în spațiul de lucru.",
@@ -2262,13 +2312,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Font geometric compact din versiunile anterioare.",
       "font_sample": "Aa",
-      "theme_default": "Albastru",
-      "theme_ocean": "Turcoaz",
-      "theme_forest": "Verde",
-      "theme_sunset": "Portocaliu",
-      "theme_purple": "Mov",
-      "theme_rose": "Roz",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Personalizarea temei",
+      "themes_desc": "Alege o temă pentru modul luminos și una pentru modul întunecat. Modul de culoare decide care este afișată.",
+      "light_themes_heading": "Teme luminoase",
+      "dark_themes_heading": "Teme întunecate",
+      "themes_on_screen": "Afișată",
+      "switch_to_light": "Comută la modul luminos",
+      "switch_to_dark": "Comută la modul întunecat",
+      "style_modern_desc": "Suprafețe opace, stratificate, cu adâncime discretă.",
+      "style_glass_desc": "Suprafețe translucide, estompate, peste lumina ambientală.",
+      "style_minimal_desc": "Suprafețe plate, cu colțuri mai strânse.",
+      "animations_desc": "Mișcarea interfeței și tranziții line între teme.",
+      "gradients_desc": "Culoare ambientală discretă în spatele spațiului de lucru.",
+      "theme_name_orrery_light": "Orrery luminos",
+      "theme_name_porcelain": "Porțelan",
+      "theme_name_linen": "In",
+      "theme_name_sage": "Salvie",
+      "theme_name_lavender": "Lavandă",
+      "theme_name_blush": "Roz pal",
+      "theme_name_glacier": "Ghețar",
+      "theme_name_dune": "Dună",
+      "theme_name_slate": "Ardezie",
+      "theme_name_plum": "Prună",
+      "theme_name_orrery_dark": "Orrery întunecat",
+      "theme_name_midnight": "Miezul nopții",
+      "theme_name_obsidian": "Obsidian",
+      "theme_name_carbon": "Carbon",
+      "theme_name_ember": "Jar",
+      "theme_name_fjord": "Fiord",
+      "theme_name_evergreen": "Veșnic verde",
+      "theme_name_nebula": "Nebuloasă",
+      "theme_name_merlot": "Merlot",
+      "theme_name_abyss": "Abis"
     },
     "orgComms": {
       "toggle_enabled_label": "Activează modulul",
@@ -2345,6 +2421,8 @@
       "intro": "Alege un furnizor, vom completa automat un model rezonabil. Lipește cheia ta API (sau lasă gol pentru a folosi implicitul platformei). Un clic — gata. Poți ajusta fin mai jos.",
       "provider_label": "Furnizor",
       "provider_native": "Orrery nativ (fără LLM)",
+      "provider_gemini": "Google Gemini (gratuit)",
+      "gemini_catalog": "Modele Gemini",
       "model_label": "Model",
       "manage_profiles": "Gestionează profilurile salvate",
       "select_model": "Selectează un model",
@@ -2472,6 +2550,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Furnizor",
       "provider_native": "Orrery nativ",
+      "provider_gemini": "Google Gemini (gratuit)",
       "provider_custom": "Adaptor personalizat",
       "quick_picks": "Alegeri rapide model curent",
       "custom_model_id": "ID model personalizat",
@@ -2853,6 +2932,10 @@
         "selectPage": "Selectează o pagină din bara laterală pentru a începe.",
         "noPages": "Nicio pagină încă în acest spațiu.",
         "readOnly": "Spațiu doar pentru citire"
+      },
+      "accessDenied": {
+        "title": "Nu ai acces la documentele acestui spațiu de lucru",
+        "description": "Cere unui administrator al spațiului să te adauge sau comută la un spațiu de lucru din care faci parte."
       }
     },
     "editor": {
@@ -3409,7 +3492,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Încă nu există șabloane",
+    "no_templates_yet_hint": "Creează un șablon pentru a reutiliza elemente de lucru, proiecte și pagini.",
+    "no_templates_yet_hint_member": "Cere unui administrator al spațiului de lucru să adauge șabloane."
   },
   "projectConfig": {
     "loading": "Se încarcă…",
@@ -3927,7 +4013,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -4006,7 +4092,8 @@
       "updated": "Actualizat {date}",
       "hint": {
         "openai": "Folosită când un spațiu de lucru nu și-a introdus propria cheie OpenAI. Începe cu sk-…",
-        "anthropic": "Folosită când un spațiu de lucru nu și-a introdus propria cheie Anthropic. Începe cu sk-ant-…"
+        "anthropic": "Folosită când un spațiu de lucru nu și-a introdus propria cheie Anthropic. Începe cu sk-ant-…",
+        "gemini": "Cheie gratuită din Google AI Studio, folosită de fiecare spațiu de lucru fără cheie proprie. Începe cu AIza…"
       },
       "saveFailedDescription": "Acreditarea nu a putut fi salvată. Încearcă din nou.",
       "removeFailedDescription": "Acreditarea nu a putut fi eliminată. Încearcă din nou.",
@@ -4057,7 +4144,7 @@
         "testSent": "E-mail de test trimis",
         "testSentDescription": "Livrat către {recipient} prin configurația {source}.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Gazdă",
         "port": "Port",
         "username": "Nume utilizator",
@@ -4114,8 +4201,8 @@
         "s3SecretKey": "Cheie secretă S3",
         "s3SecretKeyStored": "Cheie secretă S3 (stocată: {preview})",
         "s3SecretPlaceholder": "Secret S3",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Endpoint S3 personalizat",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Anonim",
     "initiative_detail_blockers_label": "Blocaje:",
     "initiative_detail_next_label": "Următor:",
-    "initiative_detail_error_load": "Inițiativa nu a putut fi încărcată."
+    "initiative_detail_error_load": "Inițiativa nu a putut fi încărcată.",
+    "initiative_form_edit_title": "Editează inițiativa",
+    "initiative_form_dialog_description": "Grupează proiectele înrudite într-un singur flux de lucru. Progresul se agregă din fiecare proiect legat.",
+    "initiative_form_target_date": "Data țintă",
+    "initiative_form_parent": "Inițiativă părinte",
+    "initiative_form_parent_none": "Niciuna (nivel superior)",
+    "initiative_form_parent_hint": "Plasează această inițiativă sub alta, până la 5 niveluri adâncime.",
+    "initiative_form_projects": "Proiecte",
+    "initiative_form_projects_hint": "Progresul se calculează din tichetele acestor proiecte.",
+    "initiative_form_projects_empty": "Acest spațiu de lucru nu are încă proiecte.",
+    "initiative_form_projects_create": "Creează un proiect",
+    "initiative_form_save": "Salvează modificările",
+    "initiative_form_saving": "Se salvează...",
+    "initiative_form_saved_title": "Inițiativă actualizată",
+    "initiative_form_saved_description": "Modificările au fost salvate.",
+    "initiative_form_error_depth": "Inițiativele pot fi imbricate pe cel mult 5 niveluri.",
+    "initiative_form_error_name_taken": "Există deja o inițiativă cu acest nume în acest spațiu de lucru.",
+    "initiative_form_error_cycle": "O inițiativă nu poate fi mutată sub una dintre propriile subinițiative.",
+    "initiative_detail_edit": "Editează",
+    "initiative_detail_delete": "Șterge inițiativa",
+    "initiative_detail_delete_title": "Ștergi această inițiativă?",
+    "initiative_detail_delete_description": "„{name}” și actualizările sale de stare vor fi șterse definitiv. Proiectele legate nu sunt afectate.",
+    "initiative_detail_delete_has_children": "Mută sau șterge mai întâi subinițiativele sale.",
+    "initiative_detail_deleted_title": "Inițiativă ștearsă",
+    "initiative_detail_target": "Țintă: {date}",
+    "initiative_detail_no_target": "Fără dată țintă",
+    "initiative_detail_parent": "Parte din",
+    "initiative_detail_manage_projects": "Gestionează",
+    "initiative_detail_link_projects": "Leagă proiecte",
+    "initiative_detail_add_sub_initiative": "Adaugă subinițiativă",
+    "initiative_detail_no_sub_initiatives": "Nicio subinițiativă încă."
   },
   "pagesProjects": {
     "metaTitle": "Proiecte | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {problemă} few {probleme} other {de probleme}}",
     "sprintLabel": "{count, plural, one {sprint} few {sprinturi} other {de sprinturi}}",
     "dialogDescription": "Proiectele moștenesc organizația curentă și pot trăi opțional într-un spațiu de echipă.",
-    "closeDialog": "Închide dialogul",
     "projectName": "Nume proiect",
     "projectNamePlaceholder": "Proiectul meu minunat",
     "projectKey": "Cheie proiect",
@@ -5062,6 +5178,10 @@
       "body": "Ți-am trimis un link de verificare. Apasă pe el pentru a confirma adresa de e-mail și a continua. Linkul expiră în 24 de ore.",
       "didntGet": "Nu ai primit e-mailul? Verifică folderul de spam sau retrimite.",
       "backToSignIn": "Înapoi la conectare"
+    },
+    "signOut": {
+      "title": "Se face deconectarea",
+      "description": "În câteva momente vei fi dus la pagina de autentificare."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Accedi",
           "createWorkspace": "Crea workspace"
         },
-        "copyright": "© {year} Orrery. Toate drepturile rezervate.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear e Plane sono marchi dei rispettivi proprietari."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Conectează-te cu un e-mail Atlassian + token API. Sprinturile și atașamentele nu sunt încă acceptate."
+          "description": "Folosește site-ul Jira conectat sau un e-mail Atlassian + token API. Importă tipuri de tichete, comentarii, sprinturi și atașamente."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Selectați un proiect",
       "noProjectsAvailable": "Creați un proiect înainte de a executa un import.",
       "noPreviewRows": "Nu au fost găsite înregistrări importabile în această sursă.",
-      "networkError": "Eroare de rețea. Vă rugăm să încercați din nou."
+      "networkError": "Eroare de rețea. Vă rugăm să încercați din nou.",
+      "jiraUseConnection": "Folosește site-ul Jira conectat ({site})",
+      "jiraUseConnectionHint": "Importă cu contul Jira conectat în Setări → Integrări. Nu este nevoie de token API.",
+      "errors": {
+        "invalid_request": "Cererea de import a fost incompletă. Reîncarcă pagina și încearcă din nou.",
+        "forbidden": "Nu ai permisiunea de a importa în acest spațiu de lucru sau proiect.",
+        "project_not_found": "Proiectul țintă nu mai există.",
+        "unknown_source": "Această sursă de import nu este acceptată.",
+        "jira_not_connected": "Jira nu este conectat. Conectează-l din setările de integrare sau folosește un token API.",
+        "jira_connection_invalid": "Conexiunea Jira este incompletă. Reconectează Jira din setările de integrare.",
+        "jira_session_expired": "Sesiunea Jira a expirat. Reconectează Jira din setările de integrare.",
+        "jira_settings_permission": "Doar administratorii spațiului de lucru pot importa prin site-ul Jira conectat.",
+        "jira_credentials_missing": "Introdu site-ul Atlassian, e-mailul și tokenul API.",
+        "jira_auth_failed": "Jira a respins datele de autentificare. Verifică e-mailul și tokenul API sau reconectează Jira.",
+        "jira_forbidden": "Contul Jira nu poate vedea aceste proiecte.",
+        "jira_site_not_found": "Site-ul Jira nu a fost găsit. Verifică adresa.",
+        "jira_query_invalid": "Jira a respins căutarea. Verifică interogarea JQL.",
+        "jira_rate_limited": "Jira limitează cererile. Încearcă din nou peste câteva minute.",
+        "jira_unavailable": "Jira nu este disponibil acum. Încearcă din nou mai târziu.",
+        "jira_too_many_issues": "Se potrivesc peste 20.000 de tichete. Restrânge interogarea JQL.",
+        "source_request_failed": "Sursa a respins cererea. Verifică datele de autentificare și încearcă din nou."
+      }
     },
     "members": {
       "kicker": "Acces",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "editat acum {count}h",
     "editedDaysAgo": "editat acum {count}z",
     "keyboardShortcuts": "Comenzi rapide de la tastatură",
-    "keyboardShortcutsDescription": "Deplasează-te mai rapid prin taskNebula cu aceste comenzi rapide."
+    "keyboardShortcutsDescription": "Deplasează-te mai rapid prin Orrery cu aceste comenzi rapide."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Se trimite…",
         "edited": "editat",
         "delete": "Șterge",
-        "messageDeleted": "Mesaj șters"
+        "messageDeleted": "Mesaj șters",
+        "edit": "Editează",
+        "editLabel": "Editează mesajul",
+        "editHint": "Enter pentru salvare · Esc pentru anulare",
+        "save": "Salvează",
+        "editFailed": "Mesajul nu a putut fi editat",
+        "actions": "Acțiuni pentru mesaj",
+        "react": "Reacționează cu {emoji}"
       },
       "moderation": {
         "deletedCleared": "Mesajele șterse au fost eliminate",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter pentru trimitere · Shift+Enter pentru rând nou · @ pentru mențiune",
+      "newMessages": "{count, plural, one {# mesaj nou} few {# mesaje noi} other {# de mesaje noi}}",
+      "typing": {
+        "someone": "Cineva",
+        "one": "{name} scrie…",
+        "two": "{first} și {second} scriu…",
+        "many": "Mai multe persoane scriu…"
+      },
+      "mentions": {
+        "listLabel": "Menționează un coleg",
+        "noMatches": "Niciun coleg potrivit"
+      },
+      "day": {
+        "today": "Astăzi",
+        "yesterday": "Ieri"
+      },
+      "notify": {
+        "newMessageIn": "Mesaj nou în {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {A trimis un atașament} few {A trimis # atașamente} other {A trimis # de atașamente}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Problema nu a putut fi actualizată"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Creează-ți organizația",
+    "description": "O organizație grupează proiectele, sarcinile și echipa ta. Creează una ca să începi. Vei fi proprietarul ei și îți poți invita colegii.",
+    "create_button": "Creează organizația",
+    "invite_hint": "Te alături unei echipe existente? Cere administratorului să îți trimită o invitație."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Această problemă nu mai există sau nu ai acces la ea",
+    "workflowNotFound": "Acest proiect nu are un flux de lucru pentru schimbările de stare",
+    "statusInvalid": "Această stare nu face parte din fluxul de lucru al proiectului",
+    "notAllowed": "Fluxul de lucru al proiectului nu permite această schimbare de stare",
+    "actorForbidden": "Nu ai permisiunea să faci această schimbare de stare",
+    "approvalRequired": "Această schimbare de stare necesită aprobare înainte de a fi aplicată",
+    "policyInvalid": "Această tranziție din fluxul de lucru este configurată greșit. Cere unui administrator să o corecteze.",
+    "policyUnsupported": "Această tranziție folosește reguli care nu pot fi aplicate încă",
+    "relationshipInvalid": "Responsabilul sau sprintul selectat nu aparține acestui proiect",
+    "conflict": "Problema s-a schimbat între timp. Reîmprospătează și încearcă din nou."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Asistentul tău de proiect",
+    "openButton": "Întreabă-l pe Orrey",
+    "openFullPage": "Deschide pe toată pagina",
+    "emptyState": "Cere o privire de ansamblu asupra proiectelor sau spune-mi ce tichet să creez sau să modific.",
+    "placeholder": "Mesaj către Orrey…",
+    "send": "Trimite",
+    "thinking": "Mă gândesc…",
+    "errorGeneric": "Ceva n-a mers bine. Încearcă din nou.",
+    "rateLimited": "Trimiți mesaje prea repede. Așteaptă puțin și încearcă din nou.",
+    "budgetExhausted": "Bugetul AI al acestui spațiu de lucru s-a epuizat deocamdată. Adaugă propria cheie ca să continui conversația.",
+    "newChat": "Conversație nouă",
+    "conversations": "Conversații",
+    "noConversations": "Încă nu există conversații.",
+    "untitledChat": "Conversație fără titlu",
+    "suggestionOverview": "Dă-mi o privire de ansamblu asupra tuturor proiectelor",
+    "suggestionMine": "Ce îmi este atribuit?",
+    "suggestionUnassigned": "Ce tichete nu sunt atribuite?",
+    "freeRemaining": "Mesaje gratuite rămase: {remaining}/{limit}",
+    "freeResets": "Se resetează {time}",
+    "freeLimitTitle": "Ți-ai folosit mesajele gratuite",
+    "freeLimitBody": "Adaugă propria cheie AI ca să conversezi fără limite sau așteaptă resetarea mesajelor gratuite.",
+    "noKeyTitle": "Orrey nu este încă conectat la un furnizor AI",
+    "noKeyBody": "Adaugă propria cheie AI ca să începi conversația.",
+    "addKey": "Adaugă cheia ta",
+    "usingOwnKey": "Folosește cheia ta {provider}",
+    "usingWorkspaceKey": "Folosește cheia {provider} a spațiului de lucru",
+    "providerError": "Furnizorul AI nu a putut fi contactat. Încearcă din nou peste puțin timp.",
+    "providerAuthError": "Furnizorul AI a respins cheia. Verific-o în Model și cheie.",
+    "providerBusy": "Furnizorul AI este ocupat acum. Încearcă din nou peste puțin timp.",
+    "settingsButton": "Model și cheie",
+    "settingsTitle": "Model și cheie API",
+    "settingsDescription": "Folosește propria cheie pentru conversații nelimitate. Este stocată criptat și nu mai este afișată niciodată după salvare.",
+    "provider": "Furnizor",
+    "model": "Model",
+    "modelHint": "Alege o sugestie sau scrie orice model pe care îl poate folosi cheia ta.",
+    "apiKey": "Cheie API",
+    "apiKeyKeepHint": "Lasă gol ca să păstrezi cheia salvată ({preview}).",
+    "getKey": "Obține o cheie",
+    "save": "Salvează",
+    "removeKey": "Elimină cheia mea",
+    "saved": "Setările Orrey au fost salvate",
+    "removed": "Cheia ta a fost eliminată",
+    "saveFailed": "Salvarea a eșuat. Încearcă din nou.",
+    "keyRequired": "Introdu o cheie API pentru acest furnizor.",
+    "actionCreate": "Creează tichet",
+    "actionUpdate": "Actualizează tichet",
+    "actionAssign": "Atribuie tichet",
+    "actionTransition": "Schimbă starea",
+    "actionComment": "Adaugă comentariu",
+    "confirm": "Confirmă",
+    "cancel": "Anulează",
+    "actionDone": "Gata",
+    "actionDoneKey": "Gata · {key}",
+    "actionCancelled": "Anulat",
+    "actionFailed": "Modificarea nu a putut fi efectuată",
+    "fieldProject": "Proiect",
+    "fieldTitle": "Titlu",
+    "fieldPriority": "Prioritate",
+    "fieldAssignee": "Responsabil",
+    "fieldStatus": "Stare",
+    "fieldIssue": "Tichet",
+    "fieldComment": "Comentariu",
+    "fieldDescription": "Descriere",
+    "unassigned": "Neatribuit",
+    "notAllowedForRole": "O parte din această cerere nu este permisă pentru rolul tău.",
+    "priority": {
+      "critical": "Critică",
+      "high": "Ridicată",
+      "medium": "Medie",
+      "low": "Scăzută",
+      "none": "Niciuna"
+    }
   }
 }

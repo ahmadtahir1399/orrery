@@ -20,7 +20,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { db, organizations, sql } from '@tasknebula/db';
+import { db, organizations, sql } from '@orrery/db';
 import { requireCronAuth } from '@/lib/agents/cron-auth';
 import { runJanitorForOrg } from '@/lib/agents/janitor-runner';
 
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Default system user — picked up from env so an operator can pre-create
-  // a "TaskNebula Bot" account and pass its id.
+  // an "Orrery Bot" account and pass its id.
   const systemUserId = body.systemUserId ?? process.env.JANITOR_SYSTEM_USER_ID ?? undefined;
 
   // dry-run resolution: when the caller omits `dryRun`, fall back to
@@ -128,3 +128,7 @@ export async function POST(request: NextRequest) {
     results,
   });
 }
+
+// Vercel Cron invokes scheduled routes with GET and `Authorization: Bearer $CRON_SECRET`,
+// which requireCronAuth accepts; GET runs the same guarded handler.
+export const GET = POST;

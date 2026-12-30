@@ -22,7 +22,7 @@ import {
 } from '@/lib/agents/config';
 import { getModelCatalogForProvider } from '@/lib/agents/model-catalog';
 
-type QuickProvider = Extract<AgentProvider, 'openai' | 'anthropic' | 'native'>;
+type QuickProvider = Extract<AgentProvider, 'gemini' | 'openai' | 'anthropic' | 'native'>;
 
 type WorkspaceAgentsResponse = {
   workspaceSettings: WorkspaceAgentSettings;
@@ -47,12 +47,14 @@ interface AiQuickSetupProps {
 }
 
 const PROVIDER_LABELS: Record<QuickProvider, string> = {
+  gemini: 'Google Gemini',
   openai: 'OpenAI',
   anthropic: 'Anthropic (Claude)',
   native: 'Orrery native (no LLM)',
 };
 
 const PROVIDER_PLACEHOLDERS: Record<QuickProvider, string> = {
+  gemini: 'AIza...',
   openai: 'sk-...',
   anthropic: 'sk-ant-...',
   native: '',
@@ -71,12 +73,9 @@ export function AiQuickSetup({
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Only free options are offered: Gemini's free tier or the built-in planner.
   const startingProvider: QuickProvider =
-    workspaceSettings.provider === 'anthropic' ||
-    workspaceSettings.provider === 'openai' ||
-    workspaceSettings.provider === 'native'
-      ? workspaceSettings.provider
-      : 'openai';
+    workspaceSettings.provider === 'native' ? 'native' : 'gemini';
 
   const [provider, setProvider] = useState<QuickProvider>(startingProvider);
   const [model, setModel] = useState<string>(
@@ -186,8 +185,7 @@ export function AiQuickSetup({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="openai">{'OpenAI'}</SelectItem>
-              <SelectItem value="anthropic">{'Anthropic (Claude)'}</SelectItem>
+              <SelectItem value="gemini">{t('aiQuickSetup.provider_gemini')}</SelectItem>
               <SelectItem value="native">{t('aiQuickSetup.provider_native')}</SelectItem>
             </SelectContent>
           </Select>
@@ -230,9 +228,11 @@ export function AiQuickSetup({
                       ))}
                     <div className="border-border/60 my-1 border-t" />
                     <div className="text-muted-foreground px-2 py-1 text-[10px] font-semibold uppercase tracking-wider">
-                      {provider === 'openai'
-                        ? t('aiQuickSetup.openai_catalog')
-                        : t('aiQuickSetup.anthropic_catalog')}
+                      {provider === 'gemini'
+                        ? t('aiQuickSetup.gemini_catalog')
+                        : provider === 'openai'
+                          ? t('aiQuickSetup.openai_catalog')
+                          : t('aiQuickSetup.anthropic_catalog')}
                     </div>
                   </>
                 )}
@@ -248,9 +248,7 @@ export function AiQuickSetup({
               value={model}
               onChange={(e) => setModel(e.target.value)}
               placeholder={
-                provider === 'native'
-                  ? 'tasknebula-planner-v1'
-                  : t('aiQuickSetup.model_id_placeholder')
+                provider === 'native' ? 'orrery-planner-v1' : t('aiQuickSetup.model_id_placeholder')
               }
               disabled={!canManage || mutation.isPending}
             />

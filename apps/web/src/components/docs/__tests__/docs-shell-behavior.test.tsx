@@ -139,6 +139,7 @@ function buildMockPage(overrides: Partial<MockPage> = {}): MockPage {
 let mockSpaces: Array<Record<string, unknown>> = [];
 let mockPagesData: { space: Record<string, unknown> | null; pages: MockPage[] } | null = null;
 let mockPagesLoading = false;
+let mockPagesError: Error | null = null;
 let mockCurrentPage: MockPage | null = null;
 let mockPageLoading = false;
 let lastDocumentPageId: string | null = null;
@@ -146,7 +147,11 @@ let mockCreatePageMutateAsync = jest.fn();
 
 jest.mock('@/lib/hooks/use-docs', () => ({
   useDocumentSpaces: () => ({ data: mockSpaces }),
-  useDocumentPages: () => ({ data: mockPagesData, isLoading: mockPagesLoading }),
+  useDocumentPages: () => ({
+    data: mockPagesData,
+    isLoading: mockPagesLoading,
+    error: mockPagesError,
+  }),
   useDocumentPage: (pageId: string | null) => {
     lastDocumentPageId = pageId;
     return { data: mockCurrentPage, isLoading: mockPageLoading };
@@ -202,6 +207,7 @@ describe('DocsShell behavior', () => {
     mockSpaces = [];
     mockPagesData = null;
     mockPagesLoading = false;
+    mockPagesError = null;
     mockCurrentPage = null;
     mockPageLoading = false;
     lastDocumentPageId = null;
@@ -275,6 +281,35 @@ describe('DocsShell behavior', () => {
     // of the editor and the presence of the empty-state guidance text.
     expect(screen.getByText(/No pages yet in this space\./i)).toBeInTheDocument();
     expect(screen.queryByTestId('doc-editor')).not.toBeInTheDocument();
+  });
+
+  it('explains a refused workspace instead of offering an empty space to create pages in', () => {
+    mockPagesData = undefined as unknown as null;
+    mockPagesError = new ApiResponseError('You do not have permission to view these docs', 403);
+
+    renderDocsShell();
+
+    const denied = screen.getByTestId('docs-access-denied');
+    expect(
+      within(denied).getByText('You don’t have access to this workspace’s docs')
+    ).toBeInTheDocument();
+    expect(
+      within(denied).getByText(
+        'Ask a workspace admin to add you, or switch to a workspace you belong to.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/No pages yet in this space\./i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /create page/i })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('doc-editor')).not.toBeInTheDocument();
+  });
+
+  it('keeps the regular empty state for errors other than a refused workspace', () => {
+    mockPagesData = undefined as unknown as null;
+    mockPagesError = new ApiResponseError('Failed to fetch document pages', 500);
+
+    renderDocsShell();
+
+    expect(screen.queryByTestId('docs-access-denied')).not.toBeInTheDocument();
   });
 
   it('calls router.replace exactly once per user-click when selecting a page in the tree', async () => {

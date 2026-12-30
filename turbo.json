@@ -13,6 +13,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build", "openapi:gen"],
+      "env": ["NEXT_OUTPUT_STANDALONE"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**", "build/**"]
     },
     "openapi:gen": {

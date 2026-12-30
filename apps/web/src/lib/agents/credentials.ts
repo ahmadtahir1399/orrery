@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { db, eq, organizations } from '@tasknebula/db';
+import { db, eq, organizations } from '@orrery/db';
 import type { AgentProvider } from './config';
 
 export type SecretEnvelope = {
@@ -11,7 +11,7 @@ export type SecretEnvelope = {
   updatedBy: string;
 };
 
-type CredentialKey = 'openai' | 'anthropic';
+type CredentialKey = 'openai' | 'anthropic' | 'gemini';
 
 export type AgentSecretStore = Partial<Record<CredentialKey, SecretEnvelope>>;
 
@@ -25,12 +25,14 @@ export type AgentProviderCredentialStatus = {
 const PROVIDER_ENV_KEYS: Partial<Record<AgentProvider, string>> = {
   openai: 'OPENAI_API_KEY',
   anthropic: 'ANTHROPIC_API_KEY',
+  gemini: 'GEMINI_API_KEY',
   azure: 'AZURE_OPENAI_API_KEY',
 };
 
 const CREDENTIAL_KEY_FOR_PROVIDER: Partial<Record<AgentProvider, CredentialKey>> = {
   openai: 'openai',
   anthropic: 'anthropic',
+  gemini: 'gemini',
 };
 
 function getSecretKey() {
@@ -73,6 +75,25 @@ function toPreview(value: string) {
   return last4 ? `••••${last4}` : 'Configured';
 }
 
+/** Encrypt a user-supplied API key for storage outside the settings JSON stores. */
+export function sealProviderKey(apiKey: string): {
+  iv: string;
+  authTag: string;
+  ciphertext: string;
+  preview: string;
+} {
+  return { ...encryptSecret(apiKey.trim()), preview: toPreview(apiKey) };
+}
+
+/** Decrypt a key sealed with {@link sealProviderKey}. */
+export function openProviderKey(sealed: {
+  iv: string;
+  authTag: string;
+  ciphertext: string;
+}): string {
+  return decryptSecret({ ...sealed, preview: '', updatedAt: '', updatedBy: '' });
+}
+
 function getWorkspaceSecretStore(settings: Record<string, unknown> | null | undefined) {
   const store = settings?.aiAgentSecrets;
   return typeof store === 'object' && store !== null ? (store as AgentSecretStore) : {};
@@ -82,7 +103,7 @@ function getWorkspaceSecretStore(settings: Record<string, unknown> | null | unde
  * Credential resolution chain (in priority order):
  *   1. Workspace-scoped (this org entered its own key in Settings → AI & Agents)
  *   2. Platform-scoped (super-admin entered a default key in Admin → Agent control)
- *   3. Server env var (legacy fallback for dev — OPENAI_API_KEY / ANTHROPIC_API_KEY)
+ *   3. Server env var (OPENAI_API_KEY / ANTHROPIC_API_KEY / GEMINI_API_KEY)
  *
  * Returns null when no credential is configured at any layer.
  */
@@ -257,11 +278,15 @@ export function removePlatformSecretFromStore(params: {
 }
 
 export function sanitizePlatformSecretStore(store: AgentSecretStore | undefined | null) {
-  const out: Record<CredentialKey, { preview: string; updatedAt: string; updatedBy: string } | null> = {
+  const out: Record<
+    CredentialKey,
+    { preview: string; updatedAt: string; updatedBy: string } | null
+  > = {
     openai: null,
     anthropic: null,
+    gemini: null,
   };
-  for (const key of ['openai', 'anthropic'] as const) {
+  for (const key of ['openai', 'anthropic', 'gemini'] as const) {
     const envelope = store?.[key];
     if (envelope) {
       out[key] = {

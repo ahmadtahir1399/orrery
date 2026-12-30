@@ -1,10 +1,10 @@
 # Security Policy
 
-The TaskNebula team and the Neura Parse organization take security seriously. We appreciate the work of independent researchers who help us keep our users safe. This document describes how to report a vulnerability and what you can expect from us.
+The Orrery team takes security seriously. We appreciate the work of independent researchers who help us keep our users safe. This document describes how to report a vulnerability and what you can expect from us.
 
 ## Supported Versions
 
-TaskNebula follows semantic versioning. Security fixes are backported to the **two most recent minor releases** on the active major line.
+Orrery follows semantic versioning. Security fixes are backported to the **two most recent minor releases** on the active major line.
 
 | Release line                                                                   | Support                      |
 | ------------------------------------------------------------------------------ | ---------------------------- |
@@ -18,16 +18,14 @@ Older releases will not receive patches. We strongly recommend running the lates
 
 **Please do not open a public GitHub issue for security vulnerabilities.**
 
-Send a detailed report to **security@neuraparse.com**. Include:
+Send a detailed report through [GitHub private vulnerability reporting](https://github.com/ahmadtahir1399/orrery/security/advisories/new). Include:
 
 - A description of the vulnerability and the impact you believe it could have.
 - Steps to reproduce, including affected version, deployment mode (Docker / source), and any relevant configuration.
 - Proof-of-concept code or screenshots if available.
 - Your name and contact information (optional, used for credit if you wish).
 
-If encrypted communication is required, ask for a current key through the
-security address before sending sensitive reproduction material. The
-repository does not publish a placeholder key.
+Reports sent this way are visible only to you and the maintainers.
 
 ## Our Commitments (SLA)
 
@@ -46,8 +44,8 @@ We follow [coordinated disclosure](https://www.cisa.gov/coordinated-vulnerabilit
 
 In scope:
 
-- The TaskNebula web application (`apps/web`)
-- Official Docker images published by Neura Parse
+- The Orrery web application (`apps/web`)
+- Official Orrery Docker images
 - Database schemas and migration code in `packages/db`
 - Server-side code paths, authentication, authorization, and webhook signing
 
@@ -71,7 +69,7 @@ We will not pursue legal action against researchers who:
 - Only interact with accounts you own or for which you have explicit permission.
 - Report the vulnerability promptly and give us a reasonable window to respond before disclosure.
 
-If in doubt, contact **security@neuraparse.com** before testing.
+If in doubt, ask through [GitHub private vulnerability reporting](https://github.com/ahmadtahir1399/orrery/security/advisories/new) before testing.
 
 ## Related Documents
 

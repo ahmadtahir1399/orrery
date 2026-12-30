@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { auth } from '@/auth';
-import { createAuditLog, db, eq, organizations, projects, agentRuns, users } from '@tasknebula/db';
+import { createAuditLog, db, eq, organizations, projects, agentRuns, users } from '@orrery/db';
 import { getOrgAgentAccess } from '@/lib/agents/access';
 import {
   getAgentProviderReadiness,
@@ -35,7 +35,7 @@ const workspaceAgentSettingsSchema = z.object({
   assistantEnabled: z.boolean().optional(),
   enabled: z.boolean().optional(),
   modelConfigId: z.string().min(1).max(255).nullable().optional(),
-  provider: z.enum(['native', 'openai', 'anthropic', 'azure', 'custom']).optional(),
+  provider: z.enum(['native', 'openai', 'anthropic', 'gemini', 'azure', 'custom']).optional(),
   model: z.string().min(1).max(255).optional(),
   executionMode: z.enum(['manual', 'assistive', 'auto']).optional(),
   allowWriteActions: z.boolean().optional(),
@@ -46,7 +46,7 @@ const workspaceAgentSettingsSchema = z.object({
   capabilities: capabilitySchema.optional(),
   credential: z
     .object({
-      provider: z.enum(['openai', 'anthropic']).default('openai'),
+      provider: z.enum(['gemini', 'openai', 'anthropic']).default('gemini'),
       apiKey: z.string().min(20).max(500).optional(),
       remove: z.boolean().optional(),
     })

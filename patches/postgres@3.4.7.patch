@@ -1,0 +1,69 @@
+diff --git a/cf/src/connection.js b/cf/src/connection.js
+index 203af80d072552c32d5f748b8245c0052e2998bc..f82dcbd9a2796d89e35a59a139a10d6d05d5e5fa 100644
+--- a/cf/src/connection.js
++++ b/cf/src/connection.js
+@@ -167,11 +167,16 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+         : (query = q, query.active = true)
+ 
+       build(q)
+-      return write(toBuffer(q))
++      const written = write(toBuffer(q))
++      // Orrery patch: reserve the connection for a transaction (sql.begin)
++      // before applying the pipeline limit, so `max_pipeline: 0` disables
++      // pipelining without rejecting BEGIN as UNSAFE_TRANSACTION.
++      const reserved = !q.options.onexecute || q.options.onexecute(connection)
++      return written
+         && !q.describeFirst
+         && !q.cursorFn
+         && sent.length < max_pipeline
+-        && (!q.options.onexecute || q.options.onexecute(connection))
++        && reserved
+     } catch (error) {
+       sent.length === 0 && write(Sync)
+       errored(error)
+diff --git a/cjs/src/connection.js b/cjs/src/connection.js
+index 589d36382ca943c90679dbe22aaff06d252f6532..22c36a9cc1138c8c96de79ad94802a9bd60341e9 100644
+--- a/cjs/src/connection.js
++++ b/cjs/src/connection.js
+@@ -165,11 +165,16 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+         : (query = q, query.active = true)
+ 
+       build(q)
+-      return write(toBuffer(q))
++      const written = write(toBuffer(q))
++      // Orrery patch: reserve the connection for a transaction (sql.begin)
++      // before applying the pipeline limit, so `max_pipeline: 0` disables
++      // pipelining without rejecting BEGIN as UNSAFE_TRANSACTION.
++      const reserved = !q.options.onexecute || q.options.onexecute(connection)
++      return written
+         && !q.describeFirst
+         && !q.cursorFn
+         && sent.length < max_pipeline
+-        && (!q.options.onexecute || q.options.onexecute(connection))
++        && reserved
+     } catch (error) {
+       sent.length === 0 && write(Sync)
+       errored(error)
+diff --git a/src/connection.js b/src/connection.js
+index c3f554aada71a79dc3c3cb489b722e9cf53961f3..4af620b4911707f55190b394b7d33dfa00d8a89a 100644
+--- a/src/connection.js
++++ b/src/connection.js
+@@ -165,11 +165,16 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+         : (query = q, query.active = true)
+ 
+       build(q)
+-      return write(toBuffer(q))
++      const written = write(toBuffer(q))
++      // Orrery patch: reserve the connection for a transaction (sql.begin)
++      // before applying the pipeline limit, so `max_pipeline: 0` disables
++      // pipelining without rejecting BEGIN as UNSAFE_TRANSACTION.
++      const reserved = !q.options.onexecute || q.options.onexecute(connection)
++      return written
+         && !q.describeFirst
+         && !q.cursorFn
+         && sent.length < max_pipeline
+-        && (!q.options.onexecute || q.options.onexecute(connection))
++        && reserved
+     } catch (error) {
+       sent.length === 0 && write(Sync)
+       errored(error)

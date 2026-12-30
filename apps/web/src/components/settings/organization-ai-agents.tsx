@@ -81,7 +81,7 @@ import {
 
 const EMPTY_SETTINGS: WorkspaceAgentSettings = {
   provider: 'native',
-  model: 'tasknebula-planner-v1',
+  model: 'orrery-planner-v1',
   modelConfigId: null,
   assistantEnabled: false,
   enabled: false,
@@ -118,9 +118,9 @@ type ModelConfigFormState = {
 
 const EMPTY_MODEL_CONFIG_FORM: ModelConfigFormState = {
   name: '',
-  provider: 'openai',
-  presetModel: 'gpt-5.4',
-  model: 'gpt-5.4',
+  provider: 'gemini',
+  presetModel: 'gemini-flash-lite-latest',
+  model: 'gemini-flash-lite-latest',
   description: '',
   temperature: '',
   maxOutputTokens: '',
@@ -325,7 +325,11 @@ export function OrganizationAiAgentsSettings({ organizationId }: { organizationI
     try {
       const payload: Record<string, unknown> = { ...formState };
 
-      if (formState.provider === 'openai' || formState.provider === 'anthropic') {
+      if (
+        formState.provider === 'openai' ||
+        formState.provider === 'anthropic' ||
+        formState.provider === 'gemini'
+      ) {
         if (credentialInput.trim()) {
           payload.credential = {
             provider: formState.provider,
@@ -423,7 +427,9 @@ export function OrganizationAiAgentsSettings({ organizationId }: { organizationI
       }
 
       if (
-        (modelConfigForm.provider === 'openai' || modelConfigForm.provider === 'anthropic') &&
+        (modelConfigForm.provider === 'openai' ||
+          modelConfigForm.provider === 'anthropic' ||
+          modelConfigForm.provider === 'gemini') &&
         modelConfigForm.workspaceApiKey.trim()
       ) {
         await updateSettings.mutateAsync({
@@ -1225,11 +1231,10 @@ export function OrganizationAiAgentsSettings({ organizationId }: { organizationI
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
+                        {/* Free options only: paid providers (OpenAI, Anthropic, Azure)
+                            are not offered on this installation. */}
+                        <SelectItem value="gemini">{t('orgAi.provider_gemini')}</SelectItem>
                         <SelectItem value="native">{t('orgAi.provider_native')}</SelectItem>
-                        <SelectItem value="openai">{'OpenAI'}</SelectItem>
-                        <SelectItem value="anthropic">{'Anthropic'}</SelectItem>
-                        <SelectItem value="azure">{'Azure OpenAI'}</SelectItem>
-                        <SelectItem value="custom">{t('orgAi.provider_custom')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -1431,16 +1436,28 @@ export function OrganizationAiAgentsSettings({ organizationId }: { organizationI
                     />
                   </div>
 
-                  {modelConfigForm.provider === 'openai' || modelConfigForm.provider === 'anthropic'
+                  {modelConfigForm.provider === 'openai' ||
+                  modelConfigForm.provider === 'anthropic' ||
+                  modelConfigForm.provider === 'gemini'
                     ? (() => {
                         const label =
-                          modelConfigForm.provider === 'openai' ? 'OpenAI' : 'Anthropic';
+                          modelConfigForm.provider === 'gemini'
+                            ? 'Google Gemini'
+                            : modelConfigForm.provider === 'openai'
+                              ? 'OpenAI'
+                              : 'Anthropic';
                         const placeholder =
-                          modelConfigForm.provider === 'openai' ? 'sk-...' : 'sk-ant-...';
+                          modelConfigForm.provider === 'gemini'
+                            ? 'AIza...'
+                            : modelConfigForm.provider === 'openai'
+                              ? 'sk-...'
+                              : 'sk-ant-...';
                         const envVar =
-                          modelConfigForm.provider === 'openai'
-                            ? 'OPENAI_API_KEY'
-                            : 'ANTHROPIC_API_KEY';
+                          modelConfigForm.provider === 'gemini'
+                            ? 'GEMINI_API_KEY'
+                            : modelConfigForm.provider === 'openai'
+                              ? 'OPENAI_API_KEY'
+                              : 'ANTHROPIC_API_KEY';
                         return (
                           <div className="border-border/60 space-y-2 rounded-lg border px-4 py-3">
                             <Label htmlFor="model-config-provider-key">

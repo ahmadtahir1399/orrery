@@ -3,6 +3,8 @@ import { auth } from '@/auth';
 import { getImporter, isImportSource } from '@/lib/importers';
 import { suggestColumnMapping, parseCsvText } from '@/lib/importers/csv';
 import { resolveOrganizationAccess } from '@/lib/auth/access-control';
+import { resolveJiraSourceInput } from '@/lib/importers/jira-source';
+import { importErrorResponse } from '@/lib/importers/errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,11 +19,15 @@ export const dynamic = 'force-dynamic';
  * Request body shape varies by source:
  *   csv:    { workspaceId, csvText, columns? }
  *   linear: { workspaceId, apiKey, teamKey?, first? }
- *   jira:   { workspaceId, site, email, apiToken, jql?, maxResults? }
+ *   jira:   { workspaceId, useConnection: true, jql?, maxResults? }
+ *           or { workspaceId, site, email, apiToken, jql?, maxResults? }
  *   github: { workspaceId, accessToken, owner, repo, perPage? }
  *
  * `workspaceId` is required on every request — we check membership so
  * one workspace's API key can't be used to preview another's data.
+ *
+ * Errors are `{ error, code }`; `code` (see lib/importers/errors) lets the
+ * wizard show a translated reason.
  */
 export async function POST(
   request: NextRequest,
@@ -34,23 +40,32 @@ export async function POST(
 
   const { source } = await params;
   if (!isImportSource(source)) {
-    return NextResponse.json({ error: `Unknown import source: ${source}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `Unknown import source: ${source}`, code: 'unknown_source' },
+      { status: 400 }
+    );
   }
 
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Invalid JSON body', code: 'invalid_request' },
+      { status: 400 }
+    );
   }
 
   const workspaceId = typeof body.workspaceId === 'string' ? body.workspaceId : null;
   if (!workspaceId) {
-    return NextResponse.json({ error: 'workspaceId is required' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'workspaceId is required', code: 'invalid_request' },
+      { status: 400 }
+    );
   }
 
   if (!(await resolveOrganizationAccess(session.user.id, workspaceId)).allowed) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    return NextResponse.json({ error: 'Forbidden', code: 'forbidden' }, { status: 403 });
   }
 
   const adapter = getImporter(source);
@@ -72,6 +87,9 @@ export async function POST(
         text: csvText,
         columns: typeof body.columns === 'object' && body.columns ? body.columns : suggestedMapping,
       };
+    } else if (source === 'jira') {
+      // Jira may borrow the organization's OAuth connection; resolved here.
+      parseInput = await resolveJiraSourceInput(body, workspaceId);
     } else {
       // Non-CSV: pass the body through; the adapter validates required
       // fields and surfaces a clear error if any are missing.
@@ -86,9 +104,7 @@ export async function POST(
       suggestedMapping,
     });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Preview failed' },
-      { status: 400 }
-    );
+    const { body: errorBody, status } = importErrorResponse(err);
+    return NextResponse.json(errorBody, { status });
   }
 }

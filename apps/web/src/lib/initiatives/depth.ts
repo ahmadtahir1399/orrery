@@ -1,4 +1,4 @@
-import { MAX_INITIATIVE_DEPTH } from '@tasknebula/db';
+import { MAX_INITIATIVE_DEPTH } from '@orrery/db';
 
 /**
  * Initiative depth helpers.
@@ -123,4 +123,50 @@ export function wouldCreateInitiativeCycle(
     cursor = node.parentInitiativeId;
   }
   return false;
+}
+
+/**
+ * Number of levels in the subtree rooted at `rootId` (a leaf is 1).
+ */
+export function getInitiativeSubtreeHeight(
+  rootId: string,
+  byId: Map<string, InitiativeNode>
+): number {
+  const childrenByParent = new Map<string, string[]>();
+  for (const node of byId.values()) {
+    if (!node.parentInitiativeId) continue;
+    const siblings = childrenByParent.get(node.parentInitiativeId) ?? [];
+    siblings.push(node.id);
+    childrenByParent.set(node.parentInitiativeId, siblings);
+  }
+
+  const visited = new Set<string>();
+  const heightOf = (id: string, guard: number): number => {
+    if (visited.has(id) || guard > MAX_INITIATIVE_DEPTH + 10) return 1;
+    visited.add(id);
+    const kids = childrenByParent.get(id) ?? [];
+    let tallest = 0;
+    for (const kid of kids) tallest = Math.max(tallest, heightOf(kid, guard + 1));
+    return tallest + 1;
+  };
+  return heightOf(rootId, 0);
+}
+
+/**
+ * Validate moving an existing initiative (and everything beneath it) under
+ * `newParentId`. Unlike {@link validateInitiativeDepth}, this accounts for the
+ * height of the moved subtree, so re-parenting a branch cannot push its
+ * deepest descendant past `MAX_INITIATIVE_DEPTH`.
+ */
+export function validateInitiativeMove(
+  childId: string,
+  newParentId: string | null,
+  byId: Map<string, InitiativeNode>
+): { allowed: false; depth: number; max: number } | { allowed: true } {
+  if (!newParentId) return { allowed: true };
+  const deepest = getInitiativeDepth(newParentId, byId) + getInitiativeSubtreeHeight(childId, byId);
+  if (deepest > MAX_INITIATIVE_DEPTH) {
+    return { allowed: false, depth: deepest, max: MAX_INITIATIVE_DEPTH };
+  }
+  return { allowed: true };
 }

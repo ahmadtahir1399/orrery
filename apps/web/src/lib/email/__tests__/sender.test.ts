@@ -17,8 +17,8 @@ jest.mock('nodemailer', () => ({
   },
 }));
 
-jest.mock('@tasknebula/db', () => {
-  const actual = jest.requireActual('@tasknebula/db/src/utils/resend');
+jest.mock('@orrery/db', () => {
+  const actual = jest.requireActual('@orrery/db/src/utils/resend');
   return {
     ...actual,
     sendWithResend: (...args: unknown[]) => sendWithResendMock(...args),
@@ -85,7 +85,7 @@ describe('email sender provider selection', () => {
       expect.objectContaining({
         to: 'patient@clinic.test',
         tags: [
-          { name: 'app', value: 'tasknebula' },
+          { name: 'app', value: 'orrery' },
           { name: 'category', value: 'password_reset' },
         ],
       })

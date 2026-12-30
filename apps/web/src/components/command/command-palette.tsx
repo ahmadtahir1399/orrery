@@ -442,7 +442,7 @@ export function CommandPalette({
       }
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
-          new CustomEvent('tasknebula:ask-ai', {
+          new CustomEvent('orrery:ask-ai', {
             detail: { prompt, organizationId: effectiveOrganizationId },
           })
         );
@@ -571,7 +571,7 @@ export function CommandPalette({
             <div
               role="alert"
               data-testid="omnibar-search-error"
-              className="mx-3 mt-2 flex items-center gap-2 rounded-md border border-red-500/20 bg-red-500/10 px-2.5 py-1.5 text-[11px] text-red-300"
+              className="border-destructive/25 bg-destructive-soft text-destructive mx-3 mt-2 flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-[11px]"
             >
               <X className="h-3 w-3 shrink-0" aria-hidden />
               <span className="truncate">{search.error}</span>
@@ -594,9 +594,9 @@ export function CommandPalette({
                 <CommandItem
                   value={`ask:${askPrompt}`}
                   onSelect={() => askAi(askPrompt)}
-                  className="text-foreground group flex items-center gap-2 rounded-md data-[selected=true]:bg-violet-500/10 data-[selected=true]:text-violet-100"
+                  className="text-foreground data-[selected=true]:bg-highlight-soft data-[selected=true]:text-foreground group flex items-center gap-2 rounded-md"
                 >
-                  <Sparkles className="h-4 w-4 text-violet-400" aria-hidden />
+                  <Sparkles className="text-accent-violet h-4 w-4" aria-hidden />
                   <span className="flex-1 truncate">
                     {t('askLabel')}{' '}
                     <span className="text-muted-foreground">
@@ -605,7 +605,7 @@ export function CommandPalette({
                       {'”'}
                     </span>
                   </span>
-                  <ArrowRight className="text-muted-foreground h-3 w-3 group-data-[selected=true]:text-violet-300" />
+                  <ArrowRight className="text-muted-foreground group-data-[selected=true]:text-accent-violet h-3 w-3" />
                 </CommandItem>
               </CommandGroup>
             ) : null}
@@ -622,7 +622,7 @@ export function CommandPalette({
                     onSelect={() => setRawInput(entry.query)}
                     className="text-foreground data-[selected=true]:bg-accent group flex items-center gap-2 rounded-md"
                   >
-                    <Pin className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden />
+                    <Pin className="text-accent-amber h-3.5 w-3.5 shrink-0" aria-hidden />
                     <span className="flex-1 truncate">{entry.query}</span>
                     <button
                       type="button"
@@ -696,7 +696,7 @@ export function CommandPalette({
                       onSelect={() => navigate(result.href ?? '#')}
                       className="text-foreground data-[selected=true]:bg-accent flex items-center gap-2 rounded-md"
                     >
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-blue-400" aria-hidden />
+                      <Icon className="text-accent-blue h-3.5 w-3.5 shrink-0" aria-hidden />
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <div className="flex min-w-0 items-center gap-2">
                           {result.badge ? (

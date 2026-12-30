@@ -4,6 +4,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useCreateIssue, useDeleteIssue, useIssue, useIssues, useUpdateIssue } from '../use-issues';
 
 const fetchMock = jest.fn();
+const mockToast = jest.fn();
+
+jest.mock('@/hooks/use-toast', () => ({
+  useToast: () => ({ toast: mockToast }),
+}));
 
 function createQueryClient() {
   return new QueryClient({
@@ -407,6 +412,69 @@ describe('use-issues hooks', () => {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: 'Renamed' }),
+      });
+    });
+  });
+
+  describe('useUpdateIssue workflow rejections', () => {
+    it.each([
+      [
+        'workflow_transition_not_allowed',
+        409,
+        'This status change isn’t allowed by the project’s workflow',
+      ],
+      [
+        'workflow_transition_actor_forbidden',
+        403,
+        'You don’t have permission to make this status change',
+      ],
+      [
+        'workflow_transition_approval_required',
+        409,
+        'This status change needs approval before it can be applied',
+      ],
+    ])('shows the translated message for %s', async (code, status, message) => {
+      mockToast.mockClear();
+      fetchMock.mockResolvedValue({
+        ok: false,
+        status,
+        json: async () => ({ error: code, code }),
+      });
+
+      const { result } = renderHook(() => useUpdateIssue(), {
+        wrapper: createWrapper(createQueryClient()),
+      });
+
+      await act(async () => {
+        await result.current
+          .mutateAsync({ issueId: 'issue-1', data: { statusId: 'status-2' } })
+          .catch(() => undefined);
+      });
+
+      expect(mockToast).toHaveBeenCalledWith({ title: message, variant: 'destructive' });
+    });
+
+    it('keeps the generic message for non-workflow failures', async () => {
+      mockToast.mockClear();
+      fetchMock.mockResolvedValue({
+        ok: false,
+        status: 500,
+        json: async () => ({ error: 'Failed to update issue' }),
+      });
+
+      const { result } = renderHook(() => useUpdateIssue(), {
+        wrapper: createWrapper(createQueryClient()),
+      });
+
+      await act(async () => {
+        await result.current
+          .mutateAsync({ issueId: 'issue-1', data: { statusId: 'status-2' } })
+          .catch(() => undefined);
+      });
+
+      expect(mockToast).toHaveBeenCalledWith({
+        title: 'Couldn’t update the issue',
+        variant: 'destructive',
       });
     });
   });

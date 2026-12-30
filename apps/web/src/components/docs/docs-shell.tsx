@@ -27,11 +27,13 @@ import {
   type DocumentTreeNode,
 } from '@/lib/hooks/use-docs';
 import { DocsGettingStarted } from './docs-getting-started';
+import { DocsAccessDenied } from './docs-access-denied';
 import { extractDocumentHeadings } from '@/lib/docs/content';
 import { buildDocumentTree } from '@/lib/docs/tree';
 import { formatFileSize } from '@/lib/hooks/use-attachments';
 import { useToast } from '@/hooks/use-toast';
 import {
+  ApiResponseError,
   isApiConflictError,
   isApiPermissionError,
   throwApiResponseError,
@@ -148,11 +150,19 @@ export function DocsShell({ projectId }: DocsShellProps) {
     projectId: projectId || null,
   });
 
-  const { data: pagesData, isLoading: pagesLoading } = useDocumentPages({
+  const {
+    data: pagesData,
+    isLoading: pagesLoading,
+    error: pagesError,
+  } = useDocumentPages({
     spaceId: selectedSpaceId,
     organizationId: currentOrganizationId,
     projectId: projectId || null,
   });
+  // The pages API answers 403 when the caller cannot browse this workspace's
+  // (or project's) docs, e.g. a guest. Say so instead of offering an empty
+  // space to create pages in.
+  const docsAccessDenied = pagesError instanceof ApiResponseError && pagesError.status === 403;
 
   const defaultPageId = !requestedPageId ? (pagesData?.pages?.[0]?.id ?? null) : null;
   const selectedPageId = requestedPageId ?? defaultPageId;
@@ -186,9 +196,10 @@ export function DocsShell({ projectId }: DocsShellProps) {
   );
   const canCreateChildPages = !!pagePermissions?.canCreate;
   const canCreateInContext =
-    createTargetSpace?.permissions?.canCreate ??
-    spaces?.some((space) => space.permissions?.canCreate) ??
-    Boolean(projectId || currentOrganizationId);
+    !docsAccessDenied &&
+    (createTargetSpace?.permissions?.canCreate ??
+      spaces?.some((space) => space.permissions?.canCreate) ??
+      Boolean(projectId || currentOrganizationId));
   const scopeLabel = projectId ? t('shell.scope.project') : t('shell.scope.organization');
 
   const filteredPages = pageSearch.trim()
@@ -716,7 +727,7 @@ export function DocsShell({ projectId }: DocsShellProps) {
           </div>
         ) : pagesLoading ? (
           <DocsTreeSkeleton />
-        ) : (
+        ) : docsAccessDenied ? null : (
           <div className="px-3 py-8 text-center">
             <p className="text-muted-foreground text-sm">{t('shell.noPagesYet')}</p>
             {canCreateInContext ? (
@@ -1276,6 +1287,12 @@ export function DocsShell({ projectId }: DocsShellProps) {
                     : undefined
                 }
               />
+            ) : docsAccessDenied ? (
+              <div className="flex h-full items-center justify-center">
+                <div className="mx-auto max-w-xl px-6">
+                  <DocsAccessDenied />
+                </div>
+              </div>
             ) : (
               <div className="flex h-full items-center justify-center">
                 <div className="mx-auto max-w-xl px-6">

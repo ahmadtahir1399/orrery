@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { throwApiResponseError } from '@/lib/client-api-errors';
+import { useIsClientReady } from './use-organizations';
 
 export interface Project {
   id: string;
@@ -37,10 +38,26 @@ interface ProjectsFilters {
   enabled?: boolean;
 }
 
+/**
+ * Query key for a project list. Only the filters that change the request URL
+ * belong in it (normalised to null), so the sidebar, projects page and
+ * dashboard share one cache entry instead of keying on `enabled` or on
+ * undefined-vs-null differences.
+ */
+export function projectsQueryKey(filters?: Pick<ProjectsFilters, 'organizationId' | 'teamId'>) {
+  return [
+    'projects',
+    { organizationId: filters?.organizationId ?? null, teamId: filters?.teamId ?? null },
+  ] as const;
+}
+
 // Get all projects
 export function useProjects(filters?: ProjectsFilters) {
+  // Wait for client hydration: the persisted organization store reports no
+  // organization during the hydration pass, which fetched the list twice.
+  const clientReady = useIsClientReady();
   return useQuery<Project[]>({
-    queryKey: ['projects', filters],
+    queryKey: projectsQueryKey(filters),
     queryFn: async () => {
       const params = new URLSearchParams();
       if (filters?.organizationId) params.append('organizationId', filters.organizationId);
@@ -54,7 +71,7 @@ export function useProjects(filters?: ProjectsFilters) {
       }
       return response.json();
     },
-    enabled: filters?.enabled ?? true,
+    enabled: clientReady && (filters?.enabled ?? true),
   });
 }
 

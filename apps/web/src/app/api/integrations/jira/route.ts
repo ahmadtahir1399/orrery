@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import { db, integrationConnections, eq, and } from '@tasknebula/db';
+import { db, integrationConnections, eq, and } from '@orrery/db';
 import { JIRA_PROVIDER } from '@/lib/integrations/jira';
+import { getClientCredentials } from '@/lib/integrations/client-credentials';
 import { hasPermission } from '@/lib/auth/permissions';
 
 /**
@@ -60,13 +61,18 @@ export async function GET(request: NextRequest) {
     )
     .limit(1);
 
+  // Lets the settings card explain a missing server-side OAuth app instead of
+  // sending the browser to the authorize route's error response.
+  const configured = (await getClientCredentials('jira')) !== null;
+
   if (!row) {
-    return NextResponse.json({ connected: false });
+    return NextResponse.json({ connected: false, configured });
   }
 
   const metadata = (row.metadata ?? {}) as Record<string, unknown>;
   return NextResponse.json({
     connected: true,
+    configured,
     id: row.id,
     externalAccountId: row.externalAccountId,
     externalAccountLabel: row.externalAccountLabel,

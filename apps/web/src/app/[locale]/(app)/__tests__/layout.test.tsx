@@ -70,6 +70,10 @@ jest.mock('@/components/ai/ai-sidecar-provider', () => ({
   AiSidecarProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 
+jest.mock('@/components/ai/orrey/orrey-provider', () => ({
+  OrreyProvider: () => null,
+}));
+
 jest.mock('@/components/auth/email-verification-banner', () => ({
   EmailVerificationBanner: () => null,
 }));
@@ -80,6 +84,14 @@ jest.mock('@/components/mobile/mobile-nav', () => ({
 
 jest.mock('@/components/admin/global-version-update-banner', () => ({
   GlobalVersionUpdateBanner: () => <div data-testid="version-banner" />,
+}));
+
+jest.mock('@/components/notifications/realtime-notification-listener', () => ({
+  RealtimeNotificationListener: () => null,
+}));
+
+jest.mock('@/components/chat/floating-call-bar', () => ({
+  FloatingCallBar: () => null,
 }));
 
 const authMock = auth as jest.MockedFunction<typeof auth>;

@@ -1,10 +1,10 @@
-# TaskNebula architecture
+# Orrery architecture
 
 **Verified:** 2026-08-12
 
-TaskNebula is a pnpm/Turborepo modular monolith centered on a Next.js web
+Orrery is a pnpm/Turborepo modular monolith centered on a Next.js web
 application and PostgreSQL. Hocuspocus is the separately deployed
-TaskNebula-owned application service; Redis is part of the maintained Compose
+Orrery-owned application service; Redis is part of the maintained Compose
 baseline and LiveKit is an optional `voice` profile
 infrastructure capabilities with explicit degraded modes.
 
@@ -129,6 +129,11 @@ Issue/sprint/project events stream over `/api/events/stream`.
 - A local in-process emitter provides the single-process path.
 - When `REDIS_URL` is configured, origin-tagged Redis pub/sub fans events out
   across web replicas.
+- Each stream ends before serverless function limits: after
+  `SSE_STREAM_MAX_LIFETIME_MS` (default 240s, minus up to 10% jitter) the route
+  sends a `reconnect` event, keeps delivering for a 15s handover, then closes.
+  The browser opens its replacement immediately and closes the old stream once
+  the new one is open (`lib/realtime/event-stream-client.ts`).
 - The current bus is live delivery, not a durable event log. Agent/research
   progress needs persisted ordered events and cursor replay.
 

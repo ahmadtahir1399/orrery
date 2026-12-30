@@ -230,10 +230,10 @@ export default async function TrustCenterPage() {
       <Section title={t('trustSectionSecurityContact')} id="contact">
         <p className="text-muted-foreground text-sm">
           {t.rich('trustSecurityContact', {
-            email: TRUST_CENTER.contact.email,
+            email: TRUST_CENTER.contact.label,
             link: (chunks) => (
               <a
-                href={`mailto:${TRUST_CENTER.contact.email}`}
+                href={TRUST_CENTER.contact.href}
                 className="text-foreground font-medium hover:underline"
               >
                 {chunks}

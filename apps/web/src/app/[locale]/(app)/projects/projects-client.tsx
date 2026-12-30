@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -18,6 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { isApiPermissionError } from '@/lib/client-api-errors';
 import { useCreateProject, useProjects } from '@/lib/hooks/use-projects';
 import { useOrganization } from '@/lib/hooks/use-organization';
+import { useOrganizations } from '@/lib/hooks/use-organizations';
 import { useOrganizationPermissions } from '@/lib/hooks/use-permissions';
 import { useTeamspaces } from '@/lib/hooks/use-teamspaces';
 import {
@@ -25,33 +25,18 @@ import {
   normalizeProjectKey,
   suggestProjectKey,
 } from '@/lib/projects/project-key';
-import { FolderKanban, Layers3, Plus, X } from 'lucide-react';
+import { FolderKanban, Layers3, Plus } from 'lucide-react';
 import { ViewTransition } from '@/components/ui/view-transition';
 import { PageFrame } from '@/components/ui/page-frame';
 import { PageHeader } from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
-interface Organization {
-  id: string;
-  name: string;
-  slug: string;
-  role: string;
-}
-
 export function ProjectsClient() {
   const t = useTranslations('pagesProjects');
-  const errorT = useTranslations('componentErrors.projects');
   const [showDialog, setShowDialog] = useState(false);
   const { currentOrganizationId, currentTeamId, setCurrentOrganization } = useOrganization();
 
-  const { data: orgsData } = useQuery<{ organizations: Organization[] }>({
-    queryKey: ['organizations'],
-    queryFn: async () => {
-      const response = await fetch('/api/organizations');
-      if (!response.ok) throw new Error(errorT('fetchOrganizations'));
-      return response.json();
-    },
-  });
+  const { data: orgsData } = useOrganizations();
 
   const firstOrganizationId = orgsData?.organizations?.[0]?.id ?? null;
   const { has: hasOrgPermission, isLoading: permissionsLoading } = useOrganizationPermissions(
@@ -78,11 +63,16 @@ export function ProjectsClient() {
   }, [currentOrganizationId, firstOrganizationId, setCurrentOrganization]);
 
   const { data: teamspaces = [] } = useTeamspaces(currentOrganizationId);
+  // List projects once the organization is known; fetching without it first
+  // and refetching with it doubled the request on every first visit.
+  const hasNoOrganizations = orgsData !== undefined && !firstOrganizationId;
   const { data: projects = [], isLoading } = useProjects({
     organizationId: currentOrganizationId,
     teamId: currentTeamId,
+    enabled: Boolean(currentOrganizationId),
   });
-  const isProjectListLoading = isLoading || permissionsLoading;
+  const isProjectListLoading =
+    isLoading || permissionsLoading || (!currentOrganizationId && !hasNoOrganizations);
 
   const activeTeamspace = useMemo(
     () => teamspaces.find((teamspace) => teamspace.id === currentTeamId) ?? null,
@@ -310,21 +300,12 @@ function CreateProjectDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="border-border bg-background w-full max-w-[460px] rounded-lg border p-6 shadow-md">
-        <div className="mb-5 flex items-center justify-between">
-          <div>
-            <DialogTitle className="text-lg font-semibold">{t('createProject')}</DialogTitle>
-            <DialogDescription className="text-muted-foreground mt-1 text-xs">
-              {t('dialogDescription')}
-            </DialogDescription>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="hover:bg-muted focus-visible:ring-ring flex h-10 w-10 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 sm:h-8 sm:w-8"
-            aria-label={t('closeDialog')}
-          >
-            <X className="h-4 w-4" />
-          </button>
+        {/* DialogContent renders the close button; a second one here duplicated it. */}
+        <div className="mb-5 pe-8">
+          <DialogTitle className="text-lg font-semibold">{t('createProject')}</DialogTitle>
+          <DialogDescription className="text-muted-foreground mt-1 text-xs">
+            {t('dialogDescription')}
+          </DialogDescription>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

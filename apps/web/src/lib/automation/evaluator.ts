@@ -28,13 +28,14 @@ import {
   or,
   isNull,
   sql,
-} from '@tasknebula/db';
+} from '@orrery/db';
 // automationExecutions is declared in the schema package but not yet
 // re-exported from the barrel index (schema/index.ts). Importing the table
 // directly via the subpath follows the existing pattern used for
 // password-reset-tokens / email-verification-tokens / project-modules.
-import { automationExecutions } from '@tasknebula/db/src/schema/automation-executions';
+import { automationExecutions } from '@orrery/db/src/schema/automation-executions';
 import { evaluateConditions, type AutomationCondition } from './conditions';
+import { syncIssueLabelsBestEffort } from '@/lib/labels/sync';
 import {
   applyPreparedIssueStatusTransition,
   prepareIssueStatusTransition,
@@ -121,20 +122,39 @@ function getString(obj: unknown, key: string): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
-function getIssueIdFromPayload(payload: Record<string, unknown>): string | undefined {
-  // Common conventions we accept: `issueId`, or nested `issue.id`.
+const ISSUE_TRIGGERS: ReadonlySet<AutomationTrigger> = new Set([
+  'issue.created',
+  'issue.updated',
+  'issue.status_changed',
+  'issue.assigned',
+]);
+
+/**
+ * The issue an action applies to. Accepts the explicit conventions
+ * (`issueId`, nested `issue.id`) plus the payloads the issue routes actually
+ * send: the created issue row itself for `issue.created`, and
+ * `{ before, after }` for update/status/assignee triggers.
+ */
+export function getIssueIdFromPayload(
+  trigger: AutomationTrigger,
+  payload: Record<string, unknown>
+): string | undefined {
   const direct = getString(payload, 'issueId');
   if (direct) return direct;
-  const issue = payload.issue;
-  if (issue && typeof issue === 'object') {
-    return getString(issue, 'id');
-  }
-  return undefined;
+  const nested = getString(payload.issue, 'id');
+  if (nested) return nested;
+  if (!ISSUE_TRIGGERS.has(trigger)) return undefined;
+  return getString(payload.after, 'id') ?? getString(payload, 'id');
+}
+
+/** Every action write is confined to the rule's organization. */
+function issueInOrganization(ctx: ActionContext, issueId: string) {
+  return and(eq(issues.id, issueId), eq(issues.organizationId, ctx.organizationId));
 }
 
 // set_status — sets issue.statusId to the configured value.
 const setStatusAction: ActionHandler = async (ctx, action) => {
-  const issueId = getIssueIdFromPayload(ctx.payload);
+  const issueId = getIssueIdFromPayload(ctx.trigger, ctx.payload);
   if (!issueId) throw new Error('set_status: no issue id in payload');
 
   const statusId = getString(action, 'statusId') || getString(action, 'value');
@@ -170,7 +190,7 @@ const setStatusAction: ActionHandler = async (ctx, action) => {
 
 // assign — sets issue.assigneeId.
 const assignAction: ActionHandler = async (ctx, action) => {
-  const issueId = getIssueIdFromPayload(ctx.payload);
+  const issueId = getIssueIdFromPayload(ctx.trigger, ctx.payload);
   if (!issueId) throw new Error('assign: no issue id in payload');
 
   const assigneeId =
@@ -184,12 +204,12 @@ const assignAction: ActionHandler = async (ctx, action) => {
       updatedAt: new Date(),
       ...(ctx.actorUserId ? { updatedBy: ctx.actorUserId } : {}),
     })
-    .where(eq(issues.id, issueId));
+    .where(issueInOrganization(ctx, issueId));
 };
 
 // add_label — appends the configured label to issue.labels if not present.
 const addLabelAction: ActionHandler = async (ctx, action) => {
-  const issueId = getIssueIdFromPayload(ctx.payload);
+  const issueId = getIssueIdFromPayload(ctx.trigger, ctx.payload);
   if (!issueId) throw new Error('add_label: no issue id in payload');
 
   const label = getString(action, 'label') || getString(action, 'value');
@@ -208,12 +228,12 @@ const addLabelAction: ActionHandler = async (ctx, action) => {
         updatedAt: new Date(),
         ...(ctx.actorUserId ? { updatedBy: ctx.actorUserId } : {}),
       })
-      .where(eq(issues.id, issueId));
+      .where(issueInOrganization(ctx, issueId));
   } catch {
     const [row] = await db
       .select({ labels: issues.labels })
       .from(issues)
-      .where(eq(issues.id, issueId))
+      .where(issueInOrganization(ctx, issueId))
       .limit(1);
     const existing = Array.isArray(row?.labels) ? (row!.labels as unknown[]) : [];
     if (!existing.includes(label)) {
@@ -224,30 +244,46 @@ const addLabelAction: ActionHandler = async (ctx, action) => {
           updatedAt: new Date(),
           ...(ctx.actorUserId ? { updatedBy: ctx.actorUserId } : {}),
         })
-        .where(eq(issues.id, issueId));
+        .where(issueInOrganization(ctx, issueId));
     }
   }
+
+  // Mirror the jsonb list into the first-class labels layer, as the issue
+  // routes do. Best-effort: a sync failure never fails the action.
+  const [updated] = await db
+    .select({ labels: issues.labels, reporterId: issues.reporterId })
+    .from(issues)
+    .where(issueInOrganization(ctx, issueId))
+    .limit(1);
+  if (!updated) throw new Error('add_label: issue not found');
+  const names = Array.isArray(updated.labels)
+    ? updated.labels.filter((value): value is string => typeof value === 'string')
+    : [];
+  await syncIssueLabelsBestEffort({
+    organizationId: ctx.organizationId,
+    issueId,
+    labels: names,
+    createdBy: ctx.actorUserId ?? updated.reporterId,
+  });
 };
 
 // add_comment — inserts a comment. Uses actorUserId if provided; otherwise
 // falls back to the issue reporter so the NOT NULL created_by constraint
 // is still satisfied.
 const addCommentAction: ActionHandler = async (ctx, action) => {
-  const issueId = getIssueIdFromPayload(ctx.payload);
+  const issueId = getIssueIdFromPayload(ctx.trigger, ctx.payload);
   if (!issueId) throw new Error('add_comment: no issue id in payload');
 
   const content = getString(action, 'content') || getString(action, 'value');
   if (!content) throw new Error('add_comment: missing content');
 
-  let authorId = ctx.actorUserId ?? undefined;
-  if (!authorId) {
-    const [row] = await db
-      .select({ reporterId: issues.reporterId })
-      .from(issues)
-      .where(eq(issues.id, issueId))
-      .limit(1);
-    authorId = row?.reporterId;
-  }
+  const [target] = await db
+    .select({ reporterId: issues.reporterId })
+    .from(issues)
+    .where(issueInOrganization(ctx, issueId))
+    .limit(1);
+  if (!target) throw new Error('add_comment: issue not found');
+  const authorId = ctx.actorUserId ?? target.reporterId;
   if (!authorId) throw new Error('add_comment: no author available');
 
   await db.insert(issueComments).values({
@@ -260,7 +296,7 @@ const addCommentAction: ActionHandler = async (ctx, action) => {
 
 // set_priority — sets issue.priority.
 const setPriorityAction: ActionHandler = async (ctx, action) => {
-  const issueId = getIssueIdFromPayload(ctx.payload);
+  const issueId = getIssueIdFromPayload(ctx.trigger, ctx.payload);
   if (!issueId) throw new Error('set_priority: no issue id in payload');
 
   const priority = getString(action, 'priority') || getString(action, 'value');
@@ -278,7 +314,7 @@ const setPriorityAction: ActionHandler = async (ctx, action) => {
       updatedAt: new Date(),
       ...(ctx.actorUserId ? { updatedBy: ctx.actorUserId } : {}),
     })
-    .where(eq(issues.id, issueId));
+    .where(issueInOrganization(ctx, issueId));
 };
 
 // notify_user — inserts an in-app notification.
@@ -290,7 +326,7 @@ const notifyUserAction: ActionHandler = async (ctx, action) => {
   const title = getString(action, 'title') || 'Automation';
   const message = getString(action, 'message') || `Automation triggered: ${ctx.trigger}`;
 
-  const issueId = getIssueIdFromPayload(ctx.payload) ?? null;
+  const issueId = getIssueIdFromPayload(ctx.trigger, ctx.payload) ?? null;
   const projectId = ctx.projectId ?? null;
 
   // The notifications.type column is a pgEnum. Pick the closest existing

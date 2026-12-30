@@ -44,7 +44,10 @@
     "audit_logs": "監査ログ",
     "system": "システム",
     "updates": "アップデート",
-    "ai_transparency": "AI 透明性"
+    "ai_transparency": "AI 透明性",
+    "all_projects": "すべてのプロジェクト",
+    "initiatives": "イニシアチブ",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "課題を作成",
@@ -410,6 +413,9 @@
       "openInNewTab": "新しいタブで開く",
       "more": "その他のアクション",
       "duplicate": "複製",
+      "duplicateTitle": "{title}（コピー）",
+      "duplicated": "{key} を作成しました",
+      "duplicateFailed": "課題を複製できませんでした",
       "archive": "アーカイブ",
       "delete": "削除",
       "deleteConfirm": "この課題を削除しますか？この操作は取り消せません。",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Docker タグを表示",
     "published": "{date} に公開",
     "lastChecked": "最終確認 {time}",
-    "checksDisabledHint": "アップデートチェックはオフです。新しいリリースをここに表示するには TASKNEBULA_ENABLE_UPDATE_CHECK=true を設定してください。",
+    "checksDisabledHint": "アップデートチェックはオフです。新しいリリースをここに表示するには ORRERY_ENABLE_UPDATE_CHECK=true を設定してください。",
     "notCheckedHint": "リリース情報はまだありません。チェックを実行して、最新の公開リリースと比較してください。",
     "releaseNotes": "リリースノート",
     "viewRelease": "GitHub でリリースを表示",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "フラグを削除",
     "copyMarkdown": "Markdown としてコピー",
     "copied": "クリップボードにコピーしました",
-    "comingSoon": "近日公開",
-    "flagFailed": "フラグの更新に失敗しました"
+    "comingSoon": "近日公開"
   },
   "issueHeaderExtra": {
     "flagged": "フラグ付き",
@@ -713,7 +718,10 @@
         "voiceRoom": "音声ルーム"
       },
       "live": "ライブ",
-      "offline": "オフライン"
+      "offline": "オフライン",
+      "callControls": "通話コントロール",
+      "openCall": "{room}を開く",
+      "muteShortcut": "{shortcut}でミュート/ミュート解除"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "メンションはまだありません",
           "hint": "チームメイトが @ であなたをメンションしたりコメントしたりすると、ここに表示されます。"
         }
-      }
+      },
+      "mute_sounds": "通知音をミュート",
+      "unmute_sounds": "通知音をオン"
     },
     "filter": {
       "search_placeholder": "通知を検索…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "スヌーズしました",
         "snooze_description": "明日までスヌーズします（バックエンドはスタブ）。"
       }
+    },
+    "realtime": {
+      "someone": "誰か",
+      "mentionTitle": "{name}さんがあなたをメンションしました",
+      "mentionTitleIn": "{name}さんが{place}であなたをメンションしました",
+      "mentionFallbackBody": "会話を開いて返信してください。",
+      "open": "開く",
+      "callStartedTitle": "{name}さんが{place}で通話を開始しました",
+      "callStartedBody": "{project} · 参加してライブで話しましょう。",
+      "joinCall": "参加"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} 件選択中",
+      "select_issue": "{key} を選択",
+      "clear_selection": "選択を解除",
       "update": "更新",
       "change_status": "ステータスを変更",
       "change_priority": "優先度を変更",
@@ -1463,7 +1485,9 @@
     "log_work": "作業を記録",
     "add_log_work": "+ 作業を記録",
     "no_work_logged": "記録された作業はまだありません。",
-    "anon_user_name": "あなた"
+    "anon_user_name": "あなた",
+    "status_transition_not_allowed": "このプロジェクトのワークフローでは、現在のステータスからこのステータスへの移動は許可されていません",
+    "status_transition_not_allowed_short": "許可されていません"
   },
   "kanban": {
     "loadFailed": "課題の読み込みに失敗しました",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "ここにはまだ課題がありません",
       "emptyBody": "<strong>{name}</strong> に作業をドロップするか、新しく作成してください。",
       "newIssue": "新しい課題",
-      "generateWithAi": "AI で生成"
+      "generateWithAi": "AI で生成",
+      "dropNotAllowed": "ワークフローで許可されていません"
     },
     "card": {
       "urgentPriority": "緊急の優先度",
@@ -1550,6 +1575,10 @@
     "org_created_title": "組織を作成しました",
     "org_created_description": "{name} を正常に作成しました。",
     "org_create_error_title": "組織の作成に失敗しました",
+    "org_create_error_description": "問題が発生しました。もう一度お試しください。",
+    "org_slug_taken": "このURLスラッグは既に使われています。別のものを試してください。",
+    "org_create_limit": "所有できる組織の上限に達しました。",
+    "org_create_disabled": "このサーバーでは組織の作成が無効になっています。管理者に招待を依頼してください。",
     "org_switch_aria": "組織を切り替え",
     "org_select": "組織を選択",
     "org_none": "組織はありません",
@@ -1800,6 +1829,11 @@
       "coming_soon": "近日公開",
       "connect": "接続",
       "connect_jira": "Jira を接続",
+      "connect_slack": "Slack を接続",
+      "slack_workspace": "ワークスペース: {label}",
+      "slack_disconnect_confirm": "このワークスペースから Slack を切断しますか？",
+      "slack_not_configured": "このサーバーでは未設定です。プラットフォーム管理者が「管理 → 連携」で Slack の認証情報を追加できます。",
+      "jira_not_configured": "このサーバーでは未設定です。プラットフォーム管理者が「管理 → 連携」で Jira の認証情報を追加できます。",
       "connect_github": "GitHub を接続",
       "connect_sentry": "Sentry を接続",
       "disconnect": "切断",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Webhook 設定を正常に保存しました。",
       "created_toast_desc": "Webhook を正常に作成しました。",
       "save_failed_title": "保存に失敗しました",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "この時間帯はメールを送信しません。22:00〜08:00 のような夜間にまたがる範囲にも対応しています。",
       "working": "処理中…",
       "save_changes": "変更を保存",
-      "skeleton_loading": "通知設定を読み込み中..."
+      "skeleton_loading": "通知設定を読み込み中...",
+      "alerts_heading": "サウンドとデスクトップ通知",
+      "alerts_desc": "これらの設定はこのブラウザーにのみ適用され、すぐに保存されます。",
+      "alerts_sound_title": "通知音",
+      "alerts_sound_desc": "メンションされたときにチャイムを鳴らします。",
+      "alerts_test_sound": "テスト再生",
+      "alerts_chat_title": "チャットメッセージの音",
+      "alerts_chat_desc": "開いているプロジェクトチャットの新着メッセージで控えめな音を鳴らします。",
+      "alerts_volume_title": "音量",
+      "alerts_volume_desc": "{percent}%",
+      "alerts_desktop_title": "デスクトップ通知",
+      "alerts_desktop_desc": "Orreryがバックグラウンドにあるときにシステム通知を表示します。",
+      "alerts_desktop_denied": "このサイトの通知はブロックされています。ブラウザーのサイト設定で許可してから、もう一度お試しください。",
+      "alerts_desktop_unsupported": "このブラウザーはデスクトップ通知に対応していません。",
+      "alerts_desktop_test_title": "デスクトップ通知がオンになりました",
+      "alerts_desktop_test_body": "Orreryがバックグラウンドにあるとき、メンションがここに表示されます。",
+      "alerts_call_title": "着信通話の通知",
+      "alerts_call_desc": "アクセスできるルームでメンバーが通話を開始したら、呼び出し音と参加の案内を表示します。",
+      "alerts_call_sounds_title": "通話の参加・退出音",
+      "alerts_call_sounds_desc": "通話に誰かが参加・退出したときに控えめな音を鳴らします。",
+      "alerts_test_call_sound": "通話音をテスト"
     },
     "appearance": {
       "load_failed": "外観設定の読み込みに失敗しました",
@@ -2110,10 +2164,6 @@
       "mode_dark": "ダーク",
       "mode_system": "システム",
       "palette_kicker": "パレット",
-      "color_theme_heading": "カラーテーマ",
-      "color_theme_desc": "操作要素やブランドのアクセントに使用するメインの色相。",
-      "accent_label": "アクセント",
-      "color_theme_sr": "カラーテーマの選択",
       "appearance_kicker": "外観",
       "visual_style_heading": "ビジュアルスタイル",
       "visual_style_desc": "ワークスペース全体の表面処理。",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "以前のバージョンのコンパクトな幾何学的書体。",
       "font_sample": "Aa",
-      "theme_default": "ブルー",
-      "theme_ocean": "ティール",
-      "theme_forest": "グリーン",
-      "theme_sunset": "オレンジ",
-      "theme_purple": "パープル",
-      "theme_rose": "ローズ",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "テーマのカスタマイズ",
+      "themes_desc": "ライトモード用とダークモード用にテーマを1つずつ選びます。どちらを表示するかはカラーモードで決まります。",
+      "light_themes_heading": "ライトテーマ",
+      "dark_themes_heading": "ダークテーマ",
+      "themes_on_screen": "表示中",
+      "switch_to_light": "ライトモードに切り替え",
+      "switch_to_dark": "ダークモードに切り替え",
+      "style_modern_desc": "柔らかな奥行きのある、不透明で重なりのある面。",
+      "style_glass_desc": "環境光の上に重なる、半透明でぼかしの効いた面。",
+      "style_minimal_desc": "角を詰めたフラットな面。",
+      "animations_desc": "インターフェースの動きと滑らかなテーマ切り替え。",
+      "gradients_desc": "ワークスペースの背後に広がる柔らかな環境色。",
+      "theme_name_orrery_light": "Orrery ライト",
+      "theme_name_porcelain": "ポーセリン",
+      "theme_name_linen": "リネン",
+      "theme_name_sage": "セージ",
+      "theme_name_lavender": "ラベンダー",
+      "theme_name_blush": "ブラッシュ",
+      "theme_name_glacier": "グレイシャー",
+      "theme_name_dune": "デューン",
+      "theme_name_slate": "スレート",
+      "theme_name_plum": "プラム",
+      "theme_name_orrery_dark": "Orrery ダーク",
+      "theme_name_midnight": "ミッドナイト",
+      "theme_name_obsidian": "オブシディアン",
+      "theme_name_carbon": "カーボン",
+      "theme_name_ember": "エンバー",
+      "theme_name_fjord": "フィヨルド",
+      "theme_name_evergreen": "エバーグリーン",
+      "theme_name_nebula": "ネビュラ",
+      "theme_name_merlot": "メルロー",
+      "theme_name_abyss": "アビス"
     },
     "orgComms": {
       "toggle_enabled_label": "モジュールを有効化",
@@ -2218,6 +2294,8 @@
       "intro": "プロバイダーを選択すると、適切なモデルが自動入力されます。API キーを貼り付けてください（またはプラットフォームのデフォルトを使用する場合は空欄のままに）。ワンクリックで完了です。以下で詳細に調整できます。",
       "provider_label": "プロバイダー",
       "provider_native": "Orrery ネイティブ（LLM なし）",
+      "provider_gemini": "Google Gemini（無料）",
+      "gemini_catalog": "Gemini モデル",
       "model_label": "モデル",
       "manage_profiles": "保存済みプロファイルを管理",
       "select_model": "モデルを選択",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "プロバイダー",
       "provider_native": "Orrery ネイティブ",
+      "provider_gemini": "Google Gemini（無料）",
       "provider_custom": "カスタムアダプター",
       "quick_picks": "現在のモデルのクイック選択",
       "custom_model_id": "カスタムモデル ID",
@@ -2726,6 +2805,10 @@
         "selectPage": "サイドバーからページを選択して始めましょう。",
         "noPages": "このスペースにはまだページがありません。",
         "readOnly": "読み取り専用スペース"
+      },
+      "accessDenied": {
+        "title": "このワークスペースのドキュメントにアクセスする権限がありません",
+        "description": "ワークスペースの管理者に追加を依頼するか、所属しているワークスペースに切り替えてください。"
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "テンプレートはまだありません",
+    "no_templates_yet_hint": "テンプレートを作成すると、作業項目・プロジェクト・ページを再利用できます。",
+    "no_templates_yet_hint_member": "ワークスペース管理者にテンプレートの追加を依頼してください。"
   },
   "projectConfig": {
     "loading": "読み込み中…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "{date} に更新",
       "hint": {
         "openai": "ワークスペースが独自の OpenAI キーを入力していないときに使用されます。sk-… で始まります",
-        "anthropic": "ワークスペースが独自の Anthropic キーを入力していないときに使用されます。sk-ant-… で始まります"
+        "anthropic": "ワークスペースが独自の Anthropic キーを入力していないときに使用されます。sk-ant-… で始まります",
+        "gemini": "Google AI Studio の無料キー。独自のキーがないワークスペースで使用されます。AIza… で始まります"
       },
       "saveFailedDescription": "認証情報を保存できませんでした。もう一度お試しください。",
       "removeFailedDescription": "認証情報を削除できませんでした。もう一度お試しください。",
@@ -3930,7 +4017,7 @@
         "testSent": "テストメールを送信しました",
         "testSentDescription": "{source} の設定を使って {recipient} に配信しました。",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "ホスト",
         "port": "ポート",
         "username": "ユーザー名",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3 シークレットキー",
         "s3SecretKeyStored": "S3 シークレットキー（保存済み: {preview}）",
         "s3SecretPlaceholder": "S3 シークレット",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "カスタム S3 エンドポイント",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "匿名",
     "initiative_detail_blockers_label": "ブロッカー:",
     "initiative_detail_next_label": "次:",
-    "initiative_detail_error_load": "イニシアチブを読み込めませんでした。"
+    "initiative_detail_error_load": "イニシアチブを読み込めませんでした。",
+    "initiative_form_edit_title": "イニシアチブを編集",
+    "initiative_form_dialog_description": "関連するプロジェクトを1つのワークストリームにまとめます。進捗はリンクされた各プロジェクトから集計されます。",
+    "initiative_form_target_date": "目標日",
+    "initiative_form_parent": "親イニシアチブ",
+    "initiative_form_parent_none": "なし（最上位）",
+    "initiative_form_parent_hint": "このイニシアチブを別のイニシアチブの下に配置します（最大5階層）。",
+    "initiative_form_projects": "プロジェクト",
+    "initiative_form_projects_hint": "進捗はこれらのプロジェクトの課題から集計されます。",
+    "initiative_form_projects_empty": "このワークスペースにはまだプロジェクトがありません。",
+    "initiative_form_projects_create": "プロジェクトを作成",
+    "initiative_form_save": "変更を保存",
+    "initiative_form_saving": "保存中...",
+    "initiative_form_saved_title": "イニシアチブを更新しました",
+    "initiative_form_saved_description": "変更が保存されました。",
+    "initiative_form_error_depth": "イニシアチブの入れ子は最大5階層までです。",
+    "initiative_form_error_name_taken": "このワークスペースには同じ名前のイニシアチブがすでにあります。",
+    "initiative_form_error_cycle": "イニシアチブを自身のサブイニシアチブの下に移動することはできません。",
+    "initiative_detail_edit": "編集",
+    "initiative_detail_delete": "イニシアチブを削除",
+    "initiative_detail_delete_title": "このイニシアチブを削除しますか？",
+    "initiative_detail_delete_description": "「{name}」とそのステータス更新は完全に削除されます。リンクされたプロジェクトには影響しません。",
+    "initiative_detail_delete_has_children": "先にサブイニシアチブを移動または削除してください。",
+    "initiative_detail_deleted_title": "イニシアチブを削除しました",
+    "initiative_detail_target": "目標: {date}",
+    "initiative_detail_no_target": "目標日なし",
+    "initiative_detail_parent": "所属",
+    "initiative_detail_manage_projects": "管理",
+    "initiative_detail_link_projects": "プロジェクトをリンク",
+    "initiative_detail_add_sub_initiative": "サブイニシアチブを追加",
+    "initiative_detail_no_sub_initiatives": "サブイニシアチブはまだありません。"
   },
   "pagesProjectTabs": {
     "modules": {
@@ -4685,7 +4802,6 @@
     "issueLabel": "{count, plural, one {課題} other {課題}}",
     "sprintLabel": "{count, plural, one {スプリント} other {スプリント}}",
     "dialogDescription": "プロジェクトは現在の組織を継承し、必要に応じてチームスペースに配置できます。",
-    "closeDialog": "ダイアログを閉じる",
     "projectName": "プロジェクト名",
     "projectNamePlaceholder": "素晴らしいプロジェクト",
     "projectKey": "プロジェクトキー",
@@ -5062,6 +5178,10 @@
       "body": "確認リンクを送信しました。リンクをクリックしてメールアドレスを確認し、続行してください。リンクの有効期限は24時間です。",
       "didntGet": "メールが届きませんか？迷惑メールフォルダを確認するか、再送信してください。",
       "backToSignIn": "サインインに戻る"
+    },
+    "signOut": {
+      "title": "サインアウトしています",
+      "description": "まもなくサインインページに移動します。"
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Sign in",
           "createWorkspace": "Create workspace"
         },
-        "copyright": "© {year} Orrery. 無断複写・転載を禁じます。",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear, and Plane are trademarks of their respective owners."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Atlassian のメールアドレスとAPIトークンで接続します。スプリントと添付ファイルはまだサポートされていません。"
+          "description": "接続済みの Jira サイト、または Atlassian のメールアドレスと API トークンを使用します。課題タイプ、コメント、スプリント、添付ファイルをインポートします。"
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "プロジェクトを選択してください",
       "noProjectsAvailable": "インポートを実行する前にプロジェクトを作成します。",
       "noPreviewRows": "このソースにはインポート可能なレコードが見つかりませんでした。",
-      "networkError": "ネットワークエラー。もう一度試してください。"
+      "networkError": "ネットワークエラー。もう一度試してください。",
+      "jiraUseConnection": "接続済みの Jira サイトを使用（{site}）",
+      "jiraUseConnectionHint": "設定 → 連携 で接続した Jira アカウントでインポートします。API トークンは不要です。",
+      "errors": {
+        "invalid_request": "インポートのリクエストが不完全です。ページを再読み込みしてもう一度お試しください。",
+        "forbidden": "このワークスペースまたはプロジェクトにインポートする権限がありません。",
+        "project_not_found": "インポート先のプロジェクトはもう存在しません。",
+        "unknown_source": "このインポート元はサポートされていません。",
+        "jira_not_connected": "Jira が接続されていません。連携設定で接続するか、API トークンを使用してください。",
+        "jira_connection_invalid": "Jira の接続が不完全です。連携設定で Jira を再接続してください。",
+        "jira_session_expired": "Jira のセッションの有効期限が切れました。連携設定で Jira を再接続してください。",
+        "jira_settings_permission": "接続済みの Jira サイト経由でインポートできるのはワークスペース管理者のみです。",
+        "jira_credentials_missing": "Atlassian サイト、メールアドレス、API トークンを入力してください。",
+        "jira_auth_failed": "Jira が認証情報を拒否しました。メールアドレスと API トークンを確認するか、Jira を再接続してください。",
+        "jira_forbidden": "この Jira アカウントではこれらのプロジェクトを参照できません。",
+        "jira_site_not_found": "その Jira サイトが見つかりません。アドレスを確認してください。",
+        "jira_query_invalid": "Jira が検索を拒否しました。JQL クエリを確認してください。",
+        "jira_rate_limited": "Jira がリクエストを制限しています。数分後にもう一度お試しください。",
+        "jira_unavailable": "現在 Jira を利用できません。しばらくしてからもう一度お試しください。",
+        "jira_too_many_issues": "20,000 件を超える課題が一致します。JQL クエリを絞り込んでください。",
+        "source_request_failed": "インポート元がリクエストを拒否しました。認証情報を確認してもう一度お試しください。"
+      }
     },
     "members": {
       "kicker": "アクセス",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "{count}時間前に編集",
     "editedDaysAgo": "{count}日前に編集",
     "keyboardShortcuts": "キーボードショートカット",
-    "keyboardShortcutsDescription": "これらのショートカットで taskNebula をより速く操作できます。"
+    "keyboardShortcutsDescription": "これらのショートカットで Orrery をより速く操作できます。"
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "送信中…",
         "edited": "編集済み",
         "delete": "削除",
-        "messageDeleted": "メッセージを削除しました"
+        "messageDeleted": "メッセージを削除しました",
+        "edit": "編集",
+        "editLabel": "メッセージを編集",
+        "editHint": "Enterで保存 · Escでキャンセル",
+        "save": "保存",
+        "editFailed": "メッセージを編集できませんでした",
+        "actions": "メッセージの操作",
+        "react": "{emoji}でリアクション"
       },
       "moderation": {
         "deletedCleared": "削除されたメッセージをクリアしました",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enterで送信 · Shift+Enterで改行 · @でメンション",
+      "newMessages": "{count, plural, other {新着メッセージ#件}}",
+      "typing": {
+        "someone": "誰か",
+        "one": "{name}さんが入力中…",
+        "two": "{first}さんと{second}さんが入力中…",
+        "many": "複数の人が入力中…"
+      },
+      "mentions": {
+        "listLabel": "チームメンバーをメンション",
+        "noMatches": "一致するメンバーがいません"
+      },
+      "day": {
+        "today": "今日",
+        "yesterday": "昨日"
+      },
+      "notify": {
+        "newMessageIn": "{place}に新着メッセージ",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, other {添付ファイルを#件送信しました}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "課題を更新できませんでした"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "組織を作成しましょう",
+    "description": "組織にはプロジェクト、課題、チームが含まれます。まず組織を作成しましょう。あなたがオーナーになり、メンバーを招待できます。",
+    "create_button": "組織を作成",
+    "invite_hint": "既存のチームに参加する場合は、管理者に招待を送ってもらってください。"
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "この課題は存在しないか、アクセス権がありません",
+    "workflowNotFound": "このプロジェクトにはステータス変更用のワークフローがありません",
+    "statusInvalid": "そのステータスはこのプロジェクトのワークフローに含まれていません",
+    "notAllowed": "このステータス変更はプロジェクトのワークフローで許可されていません",
+    "actorForbidden": "このステータス変更を行う権限がありません",
+    "approvalRequired": "このステータス変更を適用するには承認が必要です",
+    "policyInvalid": "このワークフロー遷移の設定に誤りがあります。管理者に修正を依頼してください。",
+    "policyUnsupported": "この遷移はまだ適用できないルールを使用しています",
+    "relationshipInvalid": "選択した担当者またはスプリントはこのプロジェクトに属していません",
+    "conflict": "課題がその間に変更されました。再読み込みしてもう一度お試しください。"
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "プロジェクトアシスタント",
+    "openButton": "Orrey に聞く",
+    "openFullPage": "フルページで開く",
+    "emptyState": "プロジェクトの概要を尋ねるか、作成・変更したい課題を伝えてください。",
+    "placeholder": "Orrey にメッセージ…",
+    "send": "送信",
+    "thinking": "考え中…",
+    "errorGeneric": "問題が発生しました。もう一度お試しください。",
+    "rateLimited": "メッセージの送信が速すぎます。少し待ってからもう一度お試しください。",
+    "budgetExhausted": "このワークスペースの AI 予算は現在使い切られています。チャットを続けるには自分のキーを追加してください。",
+    "newChat": "新しいチャット",
+    "conversations": "チャット",
+    "noConversations": "まだチャットはありません。",
+    "untitledChat": "無題のチャット",
+    "suggestionOverview": "すべてのプロジェクトの概要を教えて",
+    "suggestionMine": "自分に割り当てられているものは？",
+    "suggestionUnassigned": "未割り当ての課題はどれ？",
+    "freeRemaining": "残りの無料メッセージ: {remaining}/{limit}",
+    "freeResets": "リセット: {time}",
+    "freeLimitTitle": "無料メッセージを使い切りました",
+    "freeLimitBody": "自分の AI キーを追加すると無制限にチャットできます。または無料メッセージのリセットをお待ちください。",
+    "noKeyTitle": "Orrey はまだ AI プロバイダーに接続されていません",
+    "noKeyBody": "チャットを始めるには自分の AI キーを追加してください。",
+    "addKey": "キーを追加",
+    "usingOwnKey": "あなたの {provider} キーを使用中",
+    "usingWorkspaceKey": "ワークスペースの {provider} キーを使用中",
+    "providerError": "AI プロバイダーに接続できませんでした。しばらくしてからお試しください。",
+    "providerAuthError": "AI プロバイダーがキーを拒否しました。「モデルとキー」で確認してください。",
+    "providerBusy": "AI プロバイダーが混み合っています。しばらくしてからお試しください。",
+    "settingsButton": "モデルとキー",
+    "settingsTitle": "モデルと API キー",
+    "settingsDescription": "自分のキーを使うと無制限にチャットできます。キーは暗号化して保存され、保存後は二度と表示されません。",
+    "provider": "プロバイダー",
+    "model": "モデル",
+    "modelHint": "候補から選ぶか、キーで使える任意のモデルを入力してください。",
+    "apiKey": "API キー",
+    "apiKeyKeepHint": "保存済みのキー（{preview}）をそのまま使う場合は空欄にしてください。",
+    "getKey": "キーを取得",
+    "save": "保存",
+    "removeKey": "キーを削除",
+    "saved": "Orrey の設定を保存しました",
+    "removed": "キーを削除しました",
+    "saveFailed": "保存できませんでした。もう一度お試しください。",
+    "keyRequired": "このプロバイダーの API キーを入力してください。",
+    "actionCreate": "課題を作成",
+    "actionUpdate": "課題を更新",
+    "actionAssign": "課題を割り当て",
+    "actionTransition": "ステータスを変更",
+    "actionComment": "コメントを追加",
+    "confirm": "確認",
+    "cancel": "キャンセル",
+    "actionDone": "完了",
+    "actionDoneKey": "完了 · {key}",
+    "actionCancelled": "キャンセルしました",
+    "actionFailed": "この変更を完了できませんでした",
+    "fieldProject": "プロジェクト",
+    "fieldTitle": "タイトル",
+    "fieldPriority": "優先度",
+    "fieldAssignee": "担当者",
+    "fieldStatus": "ステータス",
+    "fieldIssue": "課題",
+    "fieldComment": "コメント",
+    "fieldDescription": "説明",
+    "unassigned": "未割り当て",
+    "notAllowedForRole": "このリクエストの一部は、あなたのロールでは許可されていません。",
+    "priority": {
+      "critical": "緊急",
+      "high": "高",
+      "medium": "中",
+      "low": "低",
+      "none": "なし"
+    }
   }
 }

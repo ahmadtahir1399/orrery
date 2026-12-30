@@ -11,8 +11,12 @@ import { IssueQuickActions } from './issue-quick-actions';
 import { IssueTriagePanel } from './issue-triage-panel';
 import { TimeInStatusPanel } from './time-in-status-panel';
 import { TimeTrackingPanel } from './time-tracking-panel';
-import { useIssue, useDeleteIssue, type Issue } from '@/lib/hooks/use-issues';
+import { useIssue, useDeleteIssue, useCreateIssue, type Issue } from '@/lib/hooks/use-issues';
+
+/** Issue types the create API accepts; anything else is duplicated as a task. */
+const DUPLICABLE_TYPES = new Set(['story', 'task', 'bug', 'epic']);
 import { useAiCapability } from '@/lib/hooks/use-ai-capability';
+import { useIssueDetailBundle } from '@/lib/hooks/use-issue-detail-bundle';
 import { useToast } from '@/hooks/use-toast';
 import { isApiPermissionError } from '@/lib/client-api-errors';
 import { FileText, AlertCircle, ChevronDown, Clock, Sparkles } from 'lucide-react';
@@ -84,11 +88,17 @@ export function IssueDetailView({
 }) {
   const t = useTranslations('issueDetail');
   const tHome = useTranslations('pagesHome');
-  const { data: issue, isLoading, error, refetch } = useIssue(issueId);
+  // One request loads every panel's data (see /api/issues/[issueId]/detail);
+  // panels mount once their caches are seeded so they do not fetch again.
+  const { ready: detailReady } = useIssueDetailBundle(issueId);
+  const issueQuery = useIssue(detailReady ? issueId : null);
+  const { data: issue, error, refetch } = issueQuery;
+  const isLoading = !detailReady || issueQuery.isLoading;
   const queryClient = useQueryClient();
   const router = useRouter();
   const { toast } = useToast();
   const deleteIssue = useDeleteIssue();
+  const createIssue = useCreateIssue();
   const { canRunAgents } = useAiCapability();
 
   const handleIssueUpdate = () => {
@@ -97,6 +107,37 @@ export function IssueDetailView({
     queryClient.invalidateQueries({ queryKey: ['my-issues'] });
     queryClient.invalidateQueries({ queryKey: ['your-work'] });
     queryClient.invalidateQueries({ queryKey: ['recent-activities'] });
+  };
+
+  const handleDuplicate = () => {
+    if (!issue) return;
+    // Reuse the regular create path so permissions, workflow defaults, numbering
+    // and realtime fan-out are identical to a manually created issue.
+    createIssue.mutate(
+      {
+        projectId: issue.projectId,
+        type: DUPLICABLE_TYPES.has(issue.type) ? issue.type : 'task',
+        title: t('quickActions.duplicateTitle', { title: issue.title }).slice(0, 500),
+        description: issue.description,
+        priority: issue.priority,
+        ...(issue.assigneeId ? { assigneeId: issue.assigneeId } : {}),
+        ...(issue.sprintId ? { sprintId: issue.sprintId } : {}),
+        ...(issue.estimate != null ? { estimate: issue.estimate } : {}),
+        ...(issue.dueDate ? { dueDate: issue.dueDate } : {}),
+        ...(issue.labels?.length ? { labels: issue.labels } : {}),
+        ...(issue.customFields ? { customFields: issue.customFields } : {}),
+      },
+      {
+        onSuccess: (created: { key?: string; id?: string }) => {
+          toast({ title: t('quickActions.duplicated', { key: created.key ?? '' }) });
+          const target = created.key ?? created.id;
+          if (target) router.push(`/issues/${target}`);
+        },
+        onError: () => {
+          toast({ title: t('quickActions.duplicateFailed'), variant: 'destructive' });
+        },
+      }
+    );
   };
 
   const handleDelete = () => {
@@ -224,18 +265,21 @@ export function IssueDetailView({
             // In modal mode the Dialog's absolute close (X) sits at top-right;
             // pad the header so the title row / action buttons never slip
             // underneath it. Full-page view (no onClose) keeps the normal inset.
-            onClose && 'pe-14'
+            // `sm:pe-14` is required: `sm:px-6` would otherwise reset the end
+            // padding on desktop and "Copy link" would sit under the close X.
+            onClose && 'pe-14 sm:pe-14'
           )}
         >
           <IssueHeader issue={issue} />
-          {/* Contextual quick actions stay adjacent to the issue identity.
-              Duplicate/Archive callbacks are intentionally not passed — no backend yet. */}
+          {/* Contextual quick actions stay adjacent to the issue identity. */}
           <div className="custom-scrollbar mt-2.5 overflow-x-auto pb-0.5">
             <IssueQuickActions
               issueId={issue.id}
               issueKey={issue.key}
               title={issue.title}
               flagged={issue.flagged ?? false}
+              onDuplicate={handleDuplicate}
+              duplicating={createIssue.isPending}
               onDelete={handleDelete}
             />
           </div>

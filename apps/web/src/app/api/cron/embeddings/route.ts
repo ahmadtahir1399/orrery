@@ -54,3 +54,7 @@ export async function POST(request: NextRequest) {
     finishedAt: new Date().toISOString(),
   });
 }
+
+// Vercel Cron invokes scheduled routes with GET and `Authorization: Bearer $CRON_SECRET`,
+// which requireCronAuth accepts; GET runs the same guarded handler.
+export const GET = POST;

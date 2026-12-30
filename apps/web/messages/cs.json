@@ -44,7 +44,10 @@
     "audit_logs": "Protokoly auditu",
     "system": "Systém",
     "updates": "Aktualizace",
-    "ai_transparency": "Transparentnost AI"
+    "ai_transparency": "Transparentnost AI",
+    "all_projects": "Všechny projekty",
+    "initiatives": "Iniciativy",
+    "orrey": "Orrey"
   },
   "actions": {
     "create_issue": "Vytvořit úkol",
@@ -410,6 +413,9 @@
       "openInNewTab": "Otevřít na nové kartě",
       "more": "Další akce",
       "duplicate": "Duplikovat",
+      "duplicateTitle": "{title} (kopie)",
+      "duplicated": "Vytvořeno {key}",
+      "duplicateFailed": "Úkol se nepodařilo duplikovat",
       "archive": "Archivovat",
       "delete": "Smazat",
       "deleteConfirm": "Smazat tento úkol? Tuto akci nelze vrátit zpět.",
@@ -481,7 +487,7 @@
     "viewDockerTag": "Zobrazit Docker tag",
     "published": "Publikováno {date}",
     "lastChecked": "Naposledy zkontrolováno {time}",
-    "checksDisabledHint": "Kontroly aktualizací jsou vypnuté. Nastavte TASKNEBULA_ENABLE_UPDATE_CHECK=true, abyste zde viděli nová vydání.",
+    "checksDisabledHint": "Kontroly aktualizací jsou vypnuté. Nastavte ORRERY_ENABLE_UPDATE_CHECK=true, abyste zde viděli nová vydání.",
     "notCheckedHint": "Zatím žádné informace o vydání. Spusťte kontrolu pro porovnání s nejnovějším publikovaným vydáním.",
     "releaseNotes": "Poznámky k vydání",
     "viewRelease": "Zobrazit vydání na GitHubu",
@@ -519,9 +525,9 @@
       "jobTitle": "Last update request: {version}",
       "jobUpdated": "Last updated {time}",
       "blocked": {
-        "disabled": "Self-update is disabled. Set TASKNEBULA_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
-        "missing_webhook": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
-        "missing_secret": "Self-update is enabled, but TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET is missing.",
+        "disabled": "Self-update is disabled. Set ORRERY_SELF_UPDATE_ENABLED=true and configure the updater webhook to enable it.",
+        "missing_webhook": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_URL is missing or invalid.",
+        "missing_secret": "Self-update is enabled, but ORRERY_SELF_UPDATE_WEBHOOK_SECRET is missing.",
         "checks_disabled": "Update checks are disabled, so the app cannot safely choose a target Docker image.",
         "no_update": "No newer Docker image is available.",
         "missing_docker_image": "Docker Hub did not return a semver image tag to install.",
@@ -529,7 +535,7 @@
         "active_job": "Another update request is already active. Wait for it to finish before starting a new one.",
         "missing_digest": "Docker Hub did not return an immutable image digest. Wait for tag metadata to settle, then check again.",
         "backup_unavailable": "Backup preflight is not ready, so the app will not dispatch an update request.",
-        "weak_secret": "TASKNEBULA_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
+        "weak_secret": "ORRERY_SELF_UPDATE_WEBHOOK_SECRET must contain at least 32 bytes of unpredictable secret material."
       },
       "jobStatus": {
         "queued": "Queued",
@@ -644,8 +650,7 @@
     "unflag": "Odebrat příznak",
     "copyMarkdown": "Kopírovat jako Markdown",
     "copied": "Zkopírováno do schránky",
-    "comingSoon": "Již brzy",
-    "flagFailed": "Příznak se nepodařilo aktualizovat"
+    "comingSoon": "Již brzy"
   },
   "issueHeaderExtra": {
     "flagged": "Označeno příznakem",
@@ -713,7 +718,10 @@
         "voiceRoom": "Hlasová místnost"
       },
       "live": "živě",
-      "offline": "offline"
+      "offline": "offline",
+      "callControls": "Ovládání hovoru",
+      "openCall": "Otevřít {room}",
+      "muteShortcut": "{shortcut} ztlumí nebo zapne mikrofon"
     }
   },
   "dashboardExtra": {
@@ -896,7 +904,9 @@
           "title": "Zatím žádné zmínky",
           "hint": "Když vás kolegové @zmíní nebo okomentují, objeví se zde."
         }
-      }
+      },
+      "mute_sounds": "Ztlumit zvuky oznámení",
+      "unmute_sounds": "Zapnout zvuky oznámení"
     },
     "filter": {
       "search_placeholder": "Hledat oznámení…",
@@ -1004,6 +1014,16 @@
         "snooze_title": "Odloženo",
         "snooze_description": "Odloženo do zítřka (záložka backendu)."
       }
+    },
+    "realtime": {
+      "someone": "Někdo",
+      "mentionTitle": "{name} vás zmínil(a)",
+      "mentionTitleIn": "{name} vás zmínil(a) v {place}",
+      "mentionFallbackBody": "Otevřete konverzaci a odpovězte.",
+      "open": "Otevřít",
+      "callStartedTitle": "{name} zahájil(a) hovor v {place}",
+      "callStartedBody": "{project} · Připojte se a mluvte naživo.",
+      "joinCall": "Připojit"
     }
   },
   "mobileNav": {
@@ -1244,6 +1264,8 @@
     },
     "bulk": {
       "selected_count": "{count} vybráno",
+      "select_issue": "Vybrat {key}",
+      "clear_selection": "Zrušit výběr",
       "update": "Aktualizovat",
       "change_status": "Změnit stav",
       "change_priority": "Změnit prioritu",
@@ -1463,7 +1485,9 @@
     "log_work": "Zaznamenat práci",
     "add_log_work": "+ Zaznamenat práci",
     "no_work_logged": "Zatím nebyla zaznamenána žádná práce.",
-    "anon_user_name": "Vy"
+    "anon_user_name": "Vy",
+    "status_transition_not_allowed": "Pracovní postup tohoto projektu nepovoluje přechod do tohoto stavu z aktuálního",
+    "status_transition_not_allowed_short": "Nepovoleno"
   },
   "kanban": {
     "loadFailed": "Úkoly se nepodařilo načíst",
@@ -1504,7 +1528,8 @@
       "emptyTitle": "Zatím zde nejsou žádné úkoly",
       "emptyBody": "Přetáhněte práci do <strong>{name}</strong> nebo nějakou vytvořte.",
       "newIssue": "Nový úkol",
-      "generateWithAi": "Vygenerovat pomocí AI"
+      "generateWithAi": "Vygenerovat pomocí AI",
+      "dropNotAllowed": "Pracovní postup nepovoluje"
     },
     "card": {
       "urgentPriority": "Naléhavá priorita",
@@ -1550,6 +1575,10 @@
     "org_created_title": "Organizace vytvořena",
     "org_created_description": "{name} byla úspěšně vytvořena.",
     "org_create_error_title": "Organizaci se nepodařilo vytvořit",
+    "org_create_error_description": "Něco se pokazilo. Zkuste to prosím znovu.",
+    "org_slug_taken": "Tento URL slug je už obsazený. Zkuste jiný.",
+    "org_create_limit": "Dosáhli jste maximálního počtu organizací, které můžete vlastnit.",
+    "org_create_disabled": "Vytváření organizací je na tomto serveru vypnuté. Požádejte správce o pozvánku.",
     "org_switch_aria": "Přepnout organizaci",
     "org_select": "Vyberte org.",
     "org_none": "Žádné organizace",
@@ -1800,6 +1829,11 @@
       "coming_soon": "Již brzy",
       "connect": "Připojit",
       "connect_jira": "Připojit Jira",
+      "connect_slack": "Připojit Slack",
+      "slack_workspace": "Pracovní prostor: {label}",
+      "slack_disconnect_confirm": "Odpojit Slack od tohoto pracovního prostoru?",
+      "slack_not_configured": "Na tomto serveru není nastaveno. Správce platformy může přidat přihlašovací údaje Slack v části Správa → Integrace.",
+      "jira_not_configured": "Na tomto serveru není nastaveno. Správce platformy může přidat přihlašovací údaje Jira v části Správa → Integrace.",
       "connect_github": "Připojit GitHub",
       "connect_sentry": "Připojit Sentry",
       "disconnect": "Odpojit",
@@ -1928,7 +1962,7 @@
       "updated_toast_desc": "Nastavení webhooku bylo úspěšně uloženo.",
       "created_toast_desc": "Webhook byl úspěšně vytvořen.",
       "save_failed_title": "Uložení selhalo",
-      "url_placeholder": "https://example.com/webhooks/tasknebula"
+      "url_placeholder": "https://example.com/webhooks/orrery"
     },
     "sso": {
       "tab_saml": "SAML 2.0",
@@ -2094,7 +2128,27 @@
       "quiet_hours_note": "Během těchto hodin nebudeme posílat e-maily. Podporuje rozsahy přes noc jako 22:00–08:00.",
       "working": "Pracuji…",
       "save_changes": "Uložit změny",
-      "skeleton_loading": "Načítání nastavení oznámení..."
+      "skeleton_loading": "Načítání nastavení oznámení...",
+      "alerts_heading": "Zvuková a desktopová upozornění",
+      "alerts_desc": "Tato nastavení platí jen pro tento prohlížeč a ukládají se okamžitě.",
+      "alerts_sound_title": "Zvuky oznámení",
+      "alerts_sound_desc": "Přehrát tón, když vás někdo zmíní.",
+      "alerts_test_sound": "Vyzkoušet zvuk",
+      "alerts_chat_title": "Zvuky zpráv v chatu",
+      "alerts_chat_desc": "Přehrát jemný tón pro nové zprávy v otevřeném chatu projektu.",
+      "alerts_volume_title": "Hlasitost",
+      "alerts_volume_desc": "{percent} %",
+      "alerts_desktop_title": "Desktopová oznámení",
+      "alerts_desktop_desc": "Zobrazovat systémová oznámení, když běží Orrery na pozadí.",
+      "alerts_desktop_denied": "Oznámení jsou pro tento web blokována. Povolte je v nastavení webu v prohlížeči a zkuste to znovu.",
+      "alerts_desktop_unsupported": "Tento prohlížeč nepodporuje desktopová oznámení.",
+      "alerts_desktop_test_title": "Desktopová oznámení jsou zapnutá",
+      "alerts_desktop_test_body": "Zmínky se zde zobrazí, když poběží Orrery na pozadí.",
+      "alerts_call_title": "Upozornění na příchozí hovory",
+      "alerts_call_desc": "Zazvonit a nabídnout připojení, když kolega zahájí hovor v místnosti, do které máte přístup.",
+      "alerts_call_sounds_title": "Zvuky připojení a odchodu z hovoru",
+      "alerts_call_sounds_desc": "Přehrát jemný tón, když se někdo připojí k vašemu hovoru nebo ho opustí.",
+      "alerts_test_call_sound": "Vyzkoušet zvuk hovoru"
     },
     "appearance": {
       "load_failed": "Nastavení vzhledu se nepodařilo načíst",
@@ -2110,10 +2164,6 @@
       "mode_dark": "Tmavý",
       "mode_system": "Systém",
       "palette_kicker": "Paleta",
-      "color_theme_heading": "Barevné téma",
-      "color_theme_desc": "Primární odstín použitý pro interaktivní a značkové akcenty.",
-      "accent_label": "Akcent",
-      "color_theme_sr": "Výběr barevného tématu",
       "appearance_kicker": "Vzhled",
       "visual_style_heading": "Vizuální styl",
       "visual_style_desc": "Celkové zpracování povrchů v celém pracovním prostoru.",
@@ -2135,13 +2185,39 @@
       "font_brand": "Orrery classic",
       "font_brand_desc": "Kompaktní geometrické písmo z dřívějších verzí.",
       "font_sample": "Aa",
-      "theme_default": "Modrá",
-      "theme_ocean": "Tyrkysová",
-      "theme_forest": "Zelená",
-      "theme_sunset": "Oranžová",
-      "theme_purple": "Fialová",
-      "theme_rose": "Růžová",
-      "save_failed": "Failed to save appearance settings"
+      "save_failed": "Failed to save appearance settings",
+      "themes_heading": "Přizpůsobení motivu",
+      "themes_desc": "Vyberte jeden motiv pro světlý režim a jeden pro tmavý. Barevný režim určuje, který se zobrazí.",
+      "light_themes_heading": "Světlé motivy",
+      "dark_themes_heading": "Tmavé motivy",
+      "themes_on_screen": "Zobrazeno",
+      "switch_to_light": "Přepnout na světlý režim",
+      "switch_to_dark": "Přepnout na tmavý režim",
+      "style_modern_desc": "Neprůhledné vrstvené plochy s jemnou hloubkou.",
+      "style_glass_desc": "Průsvitné rozmazané plochy nad okolním světlem.",
+      "style_minimal_desc": "Ploché plochy s ostřejšími rohy.",
+      "animations_desc": "Pohyb v rozhraní a plynulé přechody motivů.",
+      "gradients_desc": "Jemná okolní barva za pracovní plochou.",
+      "theme_name_orrery_light": "Orrery světlý",
+      "theme_name_porcelain": "Porcelán",
+      "theme_name_linen": "Len",
+      "theme_name_sage": "Šalvěj",
+      "theme_name_lavender": "Levandule",
+      "theme_name_blush": "Ruměnec",
+      "theme_name_glacier": "Ledovec",
+      "theme_name_dune": "Duna",
+      "theme_name_slate": "Břidlice",
+      "theme_name_plum": "Švestka",
+      "theme_name_orrery_dark": "Orrery tmavý",
+      "theme_name_midnight": "Půlnoc",
+      "theme_name_obsidian": "Obsidián",
+      "theme_name_carbon": "Uhlík",
+      "theme_name_ember": "Žhavé uhlíky",
+      "theme_name_fjord": "Fjord",
+      "theme_name_evergreen": "Stálezelený",
+      "theme_name_nebula": "Mlhovina",
+      "theme_name_merlot": "Merlot",
+      "theme_name_abyss": "Propast"
     },
     "orgComms": {
       "toggle_enabled_label": "Povolit modul",
@@ -2218,6 +2294,8 @@
       "intro": "Vyberte poskytovatele, automaticky vyplníme rozumný model. Vložte svůj API klíč (nebo ponechte prázdné pro použití výchozího klíče platformy). Jedním kliknutím hotovo. Doladit můžete níže.",
       "provider_label": "Poskytovatel",
       "provider_native": "Orrery nativní (bez LLM)",
+      "provider_gemini": "Google Gemini (zdarma)",
+      "gemini_catalog": "Modely Gemini",
       "model_label": "Model",
       "manage_profiles": "Spravovat uložené profily",
       "select_model": "Vyberte model",
@@ -2345,6 +2423,7 @@
       "profile_name_placeholder": "OpenAI GPT-5 Ops",
       "provider": "Poskytovatel",
       "provider_native": "Orrery nativní",
+      "provider_gemini": "Google Gemini (zdarma)",
       "provider_custom": "Vlastní adaptér",
       "quick_picks": "Rychlé volby aktuálního modelu",
       "custom_model_id": "Vlastní ID modelu",
@@ -2726,6 +2805,10 @@
         "selectPage": "Začněte výběrem stránky z postranního panelu.",
         "noPages": "V tomto prostoru zatím žádné stránky.",
         "readOnly": "Prostor jen pro čtení"
+      },
+      "accessDenied": {
+        "title": "Nemáte přístup k dokumentům tohoto pracovního prostoru",
+        "description": "Požádejte správce prostoru, aby vás přidal, nebo přepněte do prostoru, jehož jste členem."
       }
     },
     "editor": {
@@ -3282,7 +3365,10 @@
         "description": "Pitch a structural change with motivation, alternatives, and a migration plan.",
         "body": "## Motivation\n{{motivation}}\n\n## Current state\n{{current}}\n\n## Proposed state\n{{proposed}}\n\n## Alternatives considered\n- \n\n## Migration plan\n1. \n2. \n3. \n\n## Rollback plan\n- "
       }
-    }
+    },
+    "no_templates_yet": "Zatím žádné šablony",
+    "no_templates_yet_hint": "Vytvořte šablonu pro opakované použití pracovních položek, projektů a stránek.",
+    "no_templates_yet_hint_member": "Požádejte správce pracovního prostoru o přidání šablon."
   },
   "projectConfig": {
     "loading": "Načítání…",
@@ -3800,7 +3886,7 @@
           "codex": "Codex CLI"
         },
         "reason": {
-          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set TASKNEBULA_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
+          "disabled": "Local CLI dispatch is off. Turn on this provider here, or set ORRERY_LOCAL_AGENT_RUNNER_ENABLED=true as a server-wide default.",
           "cwd_missing": "Working directory does not exist: {value}",
           "command_missing": "Command is not available on PATH: {value}"
         }
@@ -3879,7 +3965,8 @@
       "updated": "Aktualizováno {date}",
       "hint": {
         "openai": "Použito, když pracovní prostor nezadal vlastní klíč OpenAI. Začíná na sk-…",
-        "anthropic": "Použito, když pracovní prostor nezadal vlastní klíč Anthropic. Začíná na sk-ant-…"
+        "anthropic": "Použito, když pracovní prostor nezadal vlastní klíč Anthropic. Začíná na sk-ant-…",
+        "gemini": "Bezplatný klíč z Google AI Studio, který používá každý pracovní prostor bez vlastního klíče. Začíná na AIza…"
       },
       "saveFailedDescription": "Přihlašovací údaje se nepodařilo uložit. Zkuste to prosím znovu.",
       "removeFailedDescription": "Přihlašovací údaje se nepodařilo odebrat. Zkuste to prosím znovu.",
@@ -3930,7 +4017,7 @@
         "testSent": "Testovací e-mail odeslán",
         "testSentDescription": "Doručeno na {recipient} prostřednictvím konfigurace {source}.",
         "testEmailSubject": "Orrery SMTP test email",
-        "testEmailText": "This is a Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
+        "testEmailText": "This is an Orrery SMTP test sent through the {source} configuration. If you received it, outbound email is working.",
         "host": "Hostitel",
         "port": "Port",
         "username": "Uživatelské jméno",
@@ -3987,8 +4074,8 @@
         "s3SecretKey": "S3 tajný klíč",
         "s3SecretKeyStored": "S3 tajný klíč (uloženo: {preview})",
         "s3SecretPlaceholder": "Tajný klíč S3",
-        "uploadsDirPlaceholder": "/var/tasknebula/uploads",
-        "s3BucketPlaceholder": "tasknebula-prod",
+        "uploadsDirPlaceholder": "/var/orrery/uploads",
+        "s3BucketPlaceholder": "orrery-prod",
         "s3RegionPlaceholder": "us-east-1",
         "s3AccessKeyPlaceholder": "AKIA…",
         "s3Endpoint": "Vlastní koncový bod S3",
@@ -4581,7 +4668,37 @@
     "initiative_detail_anonymous": "Anonymní",
     "initiative_detail_blockers_label": "Překážky:",
     "initiative_detail_next_label": "Další:",
-    "initiative_detail_error_load": "Iniciativu se nepodařilo načíst."
+    "initiative_detail_error_load": "Iniciativu se nepodařilo načíst.",
+    "initiative_form_edit_title": "Upravit iniciativu",
+    "initiative_form_dialog_description": "Seskupte související projekty do jednoho pracovního proudu. Postup se sčítá ze všech propojených projektů.",
+    "initiative_form_target_date": "Cílové datum",
+    "initiative_form_parent": "Nadřazená iniciativa",
+    "initiative_form_parent_none": "Žádná (nejvyšší úroveň)",
+    "initiative_form_parent_hint": "Vnořte tuto iniciativu pod jinou, až do hloubky 5 úrovní.",
+    "initiative_form_projects": "Projekty",
+    "initiative_form_projects_hint": "Postup se sčítá z úkolů v těchto projektech.",
+    "initiative_form_projects_empty": "Tento pracovní prostor zatím nemá žádné projekty.",
+    "initiative_form_projects_create": "Vytvořit projekt",
+    "initiative_form_save": "Uložit změny",
+    "initiative_form_saving": "Ukládání...",
+    "initiative_form_saved_title": "Iniciativa aktualizována",
+    "initiative_form_saved_description": "Vaše změny byly uloženy.",
+    "initiative_form_error_depth": "Iniciativy lze vnořit nejvýše do 5 úrovní.",
+    "initiative_form_error_name_taken": "Iniciativa s tímto názvem už v tomto pracovním prostoru existuje.",
+    "initiative_form_error_cycle": "Iniciativu nelze přesunout pod některou z jejích podiniciativ.",
+    "initiative_detail_edit": "Upravit",
+    "initiative_detail_delete": "Smazat iniciativu",
+    "initiative_detail_delete_title": "Smazat tuto iniciativu?",
+    "initiative_detail_delete_description": "„{name}“ a její aktualizace stavu budou trvale smazány. Propojené projekty nebudou ovlivněny.",
+    "initiative_detail_delete_has_children": "Nejprve přesuňte nebo smažte její podiniciativy.",
+    "initiative_detail_deleted_title": "Iniciativa smazána",
+    "initiative_detail_target": "Cíl: {date}",
+    "initiative_detail_no_target": "Bez cílového data",
+    "initiative_detail_parent": "Součást",
+    "initiative_detail_manage_projects": "Spravovat",
+    "initiative_detail_link_projects": "Propojit projekty",
+    "initiative_detail_add_sub_initiative": "Přidat podiniciativu",
+    "initiative_detail_no_sub_initiatives": "Zatím žádné podiniciativy."
   },
   "pagesProjects": {
     "metaTitle": "Projekty | Orrery",
@@ -4600,7 +4717,6 @@
     "issueLabel": "{count, plural, one {úkol} few {úkoly} many {úkolu} other {úkolů}}",
     "sprintLabel": "{count, plural, one {sprint} few {sprinty} many {sprintu} other {sprintů}}",
     "dialogDescription": "Projekty dědí aktuální organizaci a mohou volitelně být v týmovém prostoru.",
-    "closeDialog": "Zavřít dialog",
     "projectName": "Název projektu",
     "projectNamePlaceholder": "Můj skvělý projekt",
     "projectKey": "Klíč projektu",
@@ -5062,6 +5178,10 @@
       "body": "Odeslali jsme vám ověřovací odkaz. Kliknutím na něj potvrďte svou e-mailovou adresu a pokračujte. Platnost odkazu vyprší za 24 hodin.",
       "didntGet": "E-mail nedorazil? Zkontrolujte složku se spamem nebo jej odešlete znovu.",
       "backToSignIn": "Zpět na přihlášení"
+    },
+    "signOut": {
+      "title": "Probíhá odhlášení",
+      "description": "Za okamžik budete přesměrováni na přihlašovací stránku."
     }
   },
   "errorPages": {
@@ -5230,7 +5350,7 @@
           "signIn": "Přihlásit se",
           "createWorkspace": "Vytvořit workspace"
         },
-        "copyright": "© {year} Orrery. Všechna práva vyhrazena.",
+        "copyright": "© {year} Orrery",
         "trademarks": "Jira, Linear a Plane jsou ochranné známky svých vlastníků."
       },
       "finalCta": {
@@ -5874,7 +5994,7 @@
         },
         "jira": {
           "label": "Jira",
-          "description": "Připojte se pomocí e-mailu Atlassian a API tokenu. Sprinty a přílohy zatím nejsou podporovány."
+          "description": "Použije připojený web Jira nebo e-mail a API token Atlassian. Importuje typy úkolů, komentáře, sprinty a přílohy."
         },
         "github": {
           "label": "GitHub Issues",
@@ -5912,7 +6032,28 @@
       "selectProjectPlaceholder": "Vyberte projekt",
       "noProjectsAvailable": "Před spuštěním importu vytvořte projekt.",
       "noPreviewRows": "V tomto zdroji nebyly nalezeny žádné importovatelné záznamy.",
-      "networkError": "Chyba sítě. Zkuste to prosím znovu."
+      "networkError": "Chyba sítě. Zkuste to prosím znovu.",
+      "jiraUseConnection": "Použít připojený web Jira ({site})",
+      "jiraUseConnectionHint": "Importuje pomocí účtu Jira připojeného v Nastavení → Integrace. API token není potřeba.",
+      "errors": {
+        "invalid_request": "Požadavek na import nebyl úplný. Obnovte stránku a zkuste to znovu.",
+        "forbidden": "Nemáte oprávnění importovat do tohoto pracovního prostoru nebo projektu.",
+        "project_not_found": "Cílový projekt již neexistuje.",
+        "unknown_source": "Tento zdroj importu není podporován.",
+        "jira_not_connected": "Jira není připojena. Připojte ji v nastavení integrací, nebo použijte API token.",
+        "jira_connection_invalid": "Připojení k Jira není úplné. Znovu připojte Jira v nastavení integrací.",
+        "jira_session_expired": "Relace Jira vypršela. Znovu připojte Jira v nastavení integrací.",
+        "jira_settings_permission": "Přes připojený web Jira mohou importovat jen správci pracovního prostoru.",
+        "jira_credentials_missing": "Zadejte web Atlassian, e-mail a API token.",
+        "jira_auth_failed": "Jira odmítla přihlašovací údaje. Zkontrolujte e-mail a API token, nebo Jira znovu připojte.",
+        "jira_forbidden": "Účet Jira nemá přístup k těmto projektům.",
+        "jira_site_not_found": "Tento web Jira nebyl nalezen. Zkontrolujte adresu.",
+        "jira_query_invalid": "Jira odmítla vyhledávání. Zkontrolujte dotaz JQL.",
+        "jira_rate_limited": "Jira omezuje požadavky. Zkuste to znovu za pár minut.",
+        "jira_unavailable": "Jira je momentálně nedostupná. Zkuste to později.",
+        "jira_too_many_issues": "Odpovídá více než 20 000 úkolů. Zužte dotaz JQL.",
+        "source_request_failed": "Zdroj požadavek odmítl. Zkontrolujte přihlašovací údaje a zkuste to znovu."
+      }
     },
     "members": {
       "kicker": "Přístup",
@@ -6225,7 +6366,7 @@
     "editedHoursAgo": "upraveno před {count} h",
     "editedDaysAgo": "upraveno před {count} dny",
     "keyboardShortcuts": "Klávesové zkratky",
-    "keyboardShortcutsDescription": "Pohybujte se v taskNebula rychleji pomocí těchto zkratek."
+    "keyboardShortcutsDescription": "Pohybujte se v Orrery rychleji pomocí těchto zkratek."
   },
   "workspaceTools": {
     "activity": {
@@ -6455,7 +6596,14 @@
         "sending": "Odesílání…",
         "edited": "upraveno",
         "delete": "Smazat",
-        "messageDeleted": "Zpráva smazána"
+        "messageDeleted": "Zpráva smazána",
+        "edit": "Upravit",
+        "editLabel": "Upravit zprávu",
+        "editHint": "Enter uloží · Esc zruší",
+        "save": "Uložit",
+        "editFailed": "Zprávu se nepodařilo upravit",
+        "actions": "Akce zprávy",
+        "react": "Reagovat {emoji}"
       },
       "moderation": {
         "deletedCleared": "Smazané zprávy vyčištěny",
@@ -6618,6 +6766,27 @@
           "prompt": "This browser is still waiting for a microphone decision. {hint}{labelsHiddenNote}",
           "unknown": "This browser does not expose a reliable microphone permission state before access. {hint}{labelsHiddenNote}"
         }
+      },
+      "composerShortcutsHint": "Enter odešle · Shift+Enter nový řádek · @ zmínka",
+      "newMessages": "{count, plural, one {# nová zpráva} few {# nové zprávy} many {# nové zprávy} other {# nových zpráv}}",
+      "typing": {
+        "someone": "Někdo",
+        "one": "{name} píše…",
+        "two": "{first} a {second} píší…",
+        "many": "Několik lidí píše…"
+      },
+      "mentions": {
+        "listLabel": "Zmínit kolegu",
+        "noMatches": "Žádní odpovídající kolegové"
+      },
+      "day": {
+        "today": "Dnes",
+        "yesterday": "Včera"
+      },
+      "notify": {
+        "newMessageIn": "Nová zpráva v {place}",
+        "messageBody": "{name}: {preview}",
+        "attachment": "{count, plural, one {Poslal(a) přílohu} few {Poslal(a) # přílohy} many {Poslal(a) # přílohy} other {Poslal(a) # příloh}}"
       }
     }
   },
@@ -6957,7 +7126,8 @@
       "idRequired": "Issue ID is required",
       "fetchOne": "Failed to fetch issue",
       "create": "Failed to create issue",
-      "delete": "Failed to delete issue"
+      "delete": "Failed to delete issue",
+      "update": "Úkol se nepodařilo aktualizovat"
     },
     "projectPermissions": {
       "fetchPermissions": "Failed to fetch permissions",
@@ -7164,5 +7334,98 @@
     "modalOpenFailed": "The new-issue modal could not be opened. Try again.",
     "modalDescriptionStandaloneLabel": "Description",
     "modalStandaloneProjectLabel": "Project key (required, e.g. TN)"
+  },
+  "workspaceOnboarding": {
+    "title": "Vytvořte svou organizaci",
+    "description": "Organizace obsahuje vaše projekty, úkoly a tým. Vytvořte ji a začněte. Budete jejím vlastníkem a můžete pozvat kolegy.",
+    "create_button": "Vytvořit organizaci",
+    "invite_hint": "Přidáváte se k existujícímu týmu? Požádejte jeho správce o pozvánku."
+  },
+  "workflowTransitionErrors": {
+    "issueNotFound": "Tento úkol už neexistuje nebo k němu nemáte přístup",
+    "workflowNotFound": "Tento projekt nemá pracovní postup pro změny stavu",
+    "statusInvalid": "Tento stav není součástí pracovního postupu projektu",
+    "notAllowed": "Pracovní postup projektu tuto změnu stavu nepovoluje",
+    "actorForbidden": "K této změně stavu nemáte oprávnění",
+    "approvalRequired": "Tato změna stavu vyžaduje před použitím schválení",
+    "policyInvalid": "Tento přechod pracovního postupu je špatně nastaven. Požádejte správce o opravu.",
+    "policyUnsupported": "Tento přechod pracovního postupu používá pravidla, která zatím nelze použít",
+    "relationshipInvalid": "Vybraný řešitel nebo sprint nepatří do tohoto projektu",
+    "conflict": "Úkol se mezitím změnil. Obnovte stránku a zkuste to znovu."
+  },
+  "orrey": {
+    "title": "Orrey",
+    "subtitle": "Váš asistent pro projekty",
+    "openButton": "Zeptat se Orrey",
+    "openFullPage": "Otevřít na celou stránku",
+    "emptyState": "Požádejte o přehled svých projektů nebo mi řekněte, který úkol mám vytvořit či změnit.",
+    "placeholder": "Zpráva pro Orrey…",
+    "send": "Odeslat",
+    "thinking": "Přemýšlím…",
+    "errorGeneric": "Něco se pokazilo. Zkuste to znovu.",
+    "rateLimited": "Posíláte zprávy příliš rychle. Chvíli počkejte a zkuste to znovu.",
+    "budgetExhausted": "Rozpočet AI tohoto pracovního prostoru je zatím vyčerpán. Přidejte vlastní klíč a pokračujte v chatu.",
+    "newChat": "Nový chat",
+    "conversations": "Chaty",
+    "noConversations": "Zatím žádné chaty.",
+    "untitledChat": "Chat bez názvu",
+    "suggestionOverview": "Dej mi přehled všech projektů",
+    "suggestionMine": "Co mám přiřazeno?",
+    "suggestionUnassigned": "Které úkoly nejsou přiřazené?",
+    "freeRemaining": "Zbývající zprávy zdarma: {remaining}/{limit}",
+    "freeResets": "Obnoví se {time}",
+    "freeLimitTitle": "Vyčerpali jste zprávy zdarma",
+    "freeLimitBody": "Přidejte vlastní klíč AI a chatujte bez omezení, nebo počkejte, až se zprávy zdarma obnoví.",
+    "noKeyTitle": "Orrey zatím není připojen k žádnému poskytovateli AI",
+    "noKeyBody": "Přidejte vlastní klíč AI a začněte chatovat.",
+    "addKey": "Přidat klíč",
+    "usingOwnKey": "Používá váš klíč {provider}",
+    "usingWorkspaceKey": "Používá klíč {provider} pracovního prostoru",
+    "providerError": "Poskytovatel AI není dostupný. Zkuste to za chvíli znovu.",
+    "providerAuthError": "Poskytovatel AI klíč odmítl. Zkontrolujte ho v části Model a klíč.",
+    "providerBusy": "Poskytovatel AI je právě vytížený. Zkuste to za chvíli znovu.",
+    "settingsButton": "Model a klíč",
+    "settingsTitle": "Model a klíč API",
+    "settingsDescription": "S vlastním klíčem můžete chatovat bez omezení. Ukládá se šifrovaně a po uložení se už nikdy nezobrazí.",
+    "provider": "Poskytovatel",
+    "model": "Model",
+    "modelHint": "Vyberte návrh nebo zadejte libovolný model, který váš klíč podporuje.",
+    "apiKey": "Klíč API",
+    "apiKeyKeepHint": "Ponechte prázdné, chcete-li zachovat uložený klíč ({preview}).",
+    "getKey": "Získat klíč",
+    "save": "Uložit",
+    "removeKey": "Odebrat můj klíč",
+    "saved": "Nastavení Orrey uloženo",
+    "removed": "Váš klíč byl odebrán",
+    "saveFailed": "Uložení se nezdařilo. Zkuste to znovu.",
+    "keyRequired": "Zadejte klíč API pro tohoto poskytovatele.",
+    "actionCreate": "Vytvořit úkol",
+    "actionUpdate": "Upravit úkol",
+    "actionAssign": "Přiřadit úkol",
+    "actionTransition": "Změnit stav",
+    "actionComment": "Přidat komentář",
+    "confirm": "Potvrdit",
+    "cancel": "Zrušit",
+    "actionDone": "Hotovo",
+    "actionDoneKey": "Hotovo · {key}",
+    "actionCancelled": "Zrušeno",
+    "actionFailed": "Tuto změnu se nepodařilo provést",
+    "fieldProject": "Projekt",
+    "fieldTitle": "Název",
+    "fieldPriority": "Priorita",
+    "fieldAssignee": "Řešitel",
+    "fieldStatus": "Stav",
+    "fieldIssue": "Úkol",
+    "fieldComment": "Komentář",
+    "fieldDescription": "Popis",
+    "unassigned": "Nepřiřazeno",
+    "notAllowedForRole": "Část tohoto požadavku vaše role neumožňuje.",
+    "priority": {
+      "critical": "Kritická",
+      "high": "Vysoká",
+      "medium": "Střední",
+      "low": "Nízká",
+      "none": "Žádná"
+    }
   }
 }

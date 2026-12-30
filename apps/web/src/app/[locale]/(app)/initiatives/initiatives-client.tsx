@@ -3,25 +3,18 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight, Layers3, Loader2, Plus, Target } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { PageFrame } from '@/components/ui/page-frame';
 import { PageHeader } from '@/components/ui/page-header';
 import { useOrganization } from '@/lib/hooks/use-organization';
-import { useToast } from '@/hooks/use-toast';
+import {
+  InitiativeFormDialog,
+  useInitiativeStatusLabel,
+} from '@/components/initiatives/initiative-form-dialog';
 import { cn } from '@/lib/utils';
 
 interface InitiativeNode {
@@ -51,8 +44,7 @@ interface RollUpResponse {
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const t = useTranslations('planning');
-  const tProjects = useTranslations('pagesProjects');
+  const statusLabel = useInitiativeStatusLabel();
   const variant: Record<string, string> = {
     planned: 'bg-muted text-muted-foreground',
     active: 'bg-accent-blue/10 text-accent-blue',
@@ -60,18 +52,12 @@ function StatusBadge({ status }: { status: string }) {
     complete: 'bg-accent-emerald/10 text-accent-emerald',
     cancelled: 'bg-accent-rose/10 text-accent-rose',
   };
-  const labelKey: Record<string, string> = {
-    planned: 'status_planned',
-    paused: 'status_paused',
-    complete: 'status_completed',
-    cancelled: 'status_cancelled',
-  };
   return (
     <Badge
       variant="outline"
       className={cn('text-[10px] uppercase tracking-wider', variant[status] ?? variant.planned)}
     >
-      {status === 'active' ? tProjects('statusActive') : t(labelKey[status] ?? 'status_planned')}
+      {statusLabel(status)}
     </Badge>
   );
 }
@@ -157,13 +143,9 @@ function InitiativeRow({ node, depth }: { node: InitiativeNode; depth: number })
 export function InitiativesClient() {
   const t = useTranslations('pagesHome');
   const errorT = useTranslations('componentErrors.initiatives');
-  const queryClient = useQueryClient();
   const { currentOrganizationId } = useOrganization();
-  const { toast } = useToast();
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
 
   const { data, isLoading } = useQuery<InitiativesListResponse>({
     queryKey: ['initiatives-list'],
@@ -174,53 +156,8 @@ export function InitiativesClient() {
     },
   });
 
-  const createInitiative = useMutation({
-    mutationFn: async (input: { name: string; description: string }) => {
-      if (!currentOrganizationId) {
-        throw new Error(t('initiatives_error_no_workspace'));
-      }
-      const res = await fetch('/api/initiatives', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          workspaceId: currentOrganizationId,
-          name: input.name,
-          description: input.description || undefined,
-        }),
-      });
-      const payload = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(payload?.error || t('initiatives_error_create'));
-      }
-      return payload;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['initiatives-list'] });
-      setIsCreateOpen(false);
-      setName('');
-      setDescription('');
-      toast({
-        title: t('initiatives_toast_created_title'),
-        description: t('initiatives_toast_created_description'),
-      });
-    },
-    onError: () => {
-      toast({
-        title: t('initiatives_toast_error_title'),
-        description: t('initiatives_error_generic'),
-        variant: 'destructive',
-      });
-    },
-  });
-
   const canCreate = Boolean(currentOrganizationId);
   const isEmpty = !data?.initiatives || data.initiatives.length === 0;
-
-  function resetDialog() {
-    setIsCreateOpen(false);
-    setName('');
-    setDescription('');
-  }
 
   return (
     <>
@@ -285,53 +222,11 @@ export function InitiativesClient() {
         )}
       </PageFrame>
 
-      <Dialog
+      <InitiativeFormDialog
         open={isCreateOpen}
-        onOpenChange={(open) => (open ? setIsCreateOpen(true) : resetDialog())}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('initiatives_new')}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="initiative-name">{t('initiatives_form_name')}</Label>
-              <Input
-                id="initiative-name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder={t('initiatives_form_name_placeholder')}
-                autoFocus
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="initiative-description">{t('initiatives_form_description')}</Label>
-              <Textarea
-                id="initiative-description"
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                placeholder={t('initiatives_form_description_placeholder')}
-                rows={3}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={resetDialog}>
-              {t('initiatives_form_cancel')}
-            </Button>
-            <Button
-              onClick={() =>
-                createInitiative.mutate({ name: name.trim(), description: description.trim() })
-              }
-              disabled={!name.trim() || !canCreate || createInitiative.isPending}
-            >
-              {createInitiative.isPending
-                ? t('initiatives_form_creating')
-                : t('initiatives_form_submit')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        onOpenChange={setIsCreateOpen}
+        workspaceId={currentOrganizationId ?? null}
+      />
     </>
   );
 }

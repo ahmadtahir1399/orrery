@@ -129,20 +129,20 @@ export function getNotificationTone(type: string): NotificationTone {
  * so the icon reads stronger when a notification is new.
  */
 const TONE_BADGE_BASE: Record<NotificationTone, string> = {
-  brand: 'bg-indigo-500/10 text-indigo-500 dark:text-indigo-400',
-  info: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
-  success: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-  warning: 'bg-amber-500/10 text-amber-600 dark:text-amber-500',
-  danger: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
+  brand: 'bg-primary-soft text-primary',
+  info: 'bg-info-soft text-info',
+  success: 'bg-success-soft text-success',
+  warning: 'bg-warning-soft text-warning',
+  danger: 'bg-destructive-soft text-destructive',
   neutral: 'bg-muted text-muted-foreground',
 };
 
 const TONE_BADGE_UNREAD_RING: Record<NotificationTone, string> = {
-  brand: 'ring-1 ring-indigo-500/30',
-  info: 'ring-1 ring-sky-500/30',
-  success: 'ring-1 ring-emerald-500/30',
-  warning: 'ring-1 ring-amber-500/30',
-  danger: 'ring-1 ring-rose-500/30',
+  brand: 'ring-1 ring-primary/30',
+  info: 'ring-1 ring-info/30',
+  success: 'ring-1 ring-success/30',
+  warning: 'ring-1 ring-warning/30',
+  danger: 'ring-1 ring-destructive/30',
   neutral: 'ring-1 ring-border',
 };
 

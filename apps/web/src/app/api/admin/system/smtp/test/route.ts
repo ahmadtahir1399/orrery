@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createId } from '@paralleldrive/cuid2';
 import { auth } from '@/auth';
 import { isSuperAdmin } from '@/lib/auth/permissions';
-import { db, sendWithResend, systemAuditLogs, users, eq } from '@tasknebula/db';
+import { db, sendWithResend, systemAuditLogs, users, eq } from '@orrery/db';
 import { resolveSmtpConfig } from '@/lib/admin/system-settings';
 import { resolveEmailDelivery } from '@/lib/email/sender';
 import { getTranslations } from 'next-intl/server';
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
         text: t('testEmailText', { source }),
         idempotencyKey: `smtp-test-${testId}`,
         tags: [
-          { name: 'app', value: 'tasknebula' },
+          { name: 'app', value: 'orrery' },
           { name: 'category', value: 'delivery_test' },
         ],
       });

@@ -1,22 +1,21 @@
 {
-  "name": "@tasknebula/mcp-server",
+  "name": "@orrery/mcp-server",
   "version": "0.1.0",
-  "description": "TaskNebula Model Context Protocol (MCP) server \u2014 exposes issues, projects, and workload tools to Claude / Cursor / Claude Code / Claude.ai.",
+  "description": "Orrery Model Context Protocol (MCP) server — exposes issues, projects, and workload tools to Claude / Cursor / Claude Code / Claude.ai.",
   "license": "MIT",
-  "author": "Neura Parse <hello@neuraparse.com>",
   "repository": {
     "type": "git",
-    "url": "https://github.com/neuraparse/tasknebula.git",
+    "url": "https://github.com/ahmadtahir1399/orrery.git",
     "directory": "packages/mcp-server"
   },
-  "homepage": "https://tasknebula.io",
+  "homepage": "https://github.com/ahmadtahir1399/orrery",
   "bugs": {
-    "url": "https://github.com/neuraparse/tasknebula/issues"
+    "url": "https://github.com/ahmadtahir1399/orrery/issues"
   },
   "keywords": [
     "mcp",
     "model-context-protocol",
-    "tasknebula",
+    "orrery",
     "claude",
     "cursor",
     "ai-agents",
@@ -40,7 +39,7 @@
     }
   },
   "bin": {
-    "tasknebula-mcp": "./bin/tasknebula-mcp.mjs"
+    "orrery-mcp": "./bin/orrery-mcp.mjs"
   },
   "files": [
     "dist",
@@ -51,7 +50,7 @@
     "build": "tsc -p tsconfig.build.json",
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext .ts",
-    "start": "node ./bin/tasknebula-mcp.mjs",
+    "start": "node ./bin/orrery-mcp.mjs",
     "test": "jest --passWithNoTests"
   },
   "dependencies": {
@@ -59,7 +58,7 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@tasknebula/config": "workspace:*",
+    "@orrery/config": "workspace:*",
     "@types/jest": "^29.5.14",
     "@types/node": "^22.10.2",
     "eslint": "^8.57.1",
