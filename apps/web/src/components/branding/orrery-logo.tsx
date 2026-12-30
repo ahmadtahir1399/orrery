@@ -63,7 +63,10 @@ export function OrreryLogo({
   );
 }
 
-type OrreryWordmarkProps = SVGProps<SVGSVGElement>;
+type OrreryWordmarkProps = SVGProps<SVGSVGElement> & {
+  /** `auto` (default) follows the theme; `on-dark` is for always-dark bands. */
+  tone?: 'auto' | 'on-dark';
+};
 
 /**
  * Full "ORRERY" wordmark from the Orrery logo kit. The two "R"s after the "O"
@@ -71,9 +74,10 @@ type OrreryWordmarkProps = SVGProps<SVGSVGElement>;
  * off-white on dark), matching the kit's `orrery-full-on-{light,dark}` files.
  * The viewBox is cropped tight to the letterforms so height classes size it.
  */
-export function OrreryWordmark({ className, ...props }: OrreryWordmarkProps) {
-  const ink = 'fill-[#141414] dark:fill-[#F1F4EF]';
-  const accent = 'fill-[#176A47] dark:fill-[#3FCF8E]';
+export function OrreryWordmark({ tone = 'auto', className, ...props }: OrreryWordmarkProps) {
+  const onDark = tone === 'on-dark';
+  const ink = onDark ? 'fill-[#F1F4EF]' : 'fill-[#141414] dark:fill-[#F1F4EF]';
+  const accent = onDark ? 'fill-[#3FCF8E]' : 'fill-[#176A47] dark:fill-[#3FCF8E]';
 
   return (
     <svg

@@ -18,6 +18,7 @@ import {
   LEGACY_COLOR_THEME_MAP,
   LIGHT_THEME_IDS,
 } from '@/lib/theme/palettes';
+import { getMetadataBaseUrl } from '@/lib/url/app-url';
 import {
   LOCALE_COOKIE,
   defaultLocale,
@@ -26,21 +27,11 @@ import {
   type Locale,
 } from '@/lib/i18n/config';
 
-function resolveMetadataBase(): URL {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? process.env.APP_URL ?? 'http://localhost:3000';
-
-  try {
-    return new URL(appUrl);
-  } catch {
-    return new URL('http://localhost:3000');
-  }
-}
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('metadata.root');
 
   return {
-    metadataBase: resolveMetadataBase(),
+    metadataBase: getMetadataBaseUrl(),
     title: t('title'),
     description: t('description'),
     manifest: '/manifest.json',

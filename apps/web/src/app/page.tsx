@@ -13,8 +13,7 @@ import { MarketingNav } from '@/components/marketing/marketing-nav';
 import { LandingMotionScript } from '@/components/marketing/landing-motion-script';
 import { PrinciplesSection } from '@/components/marketing/principles-section';
 import { StorySection } from '@/components/marketing/story-section';
-
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+import { getMetadataBaseUrl } from '@/lib/url/app-url';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('publicPages.landing.meta');
@@ -22,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = t('description');
 
   return {
-    metadataBase: new URL(APP_URL),
+    metadataBase: getMetadataBaseUrl(),
     title,
     description,
     alternates: { canonical: '/' },
@@ -64,7 +63,7 @@ export default async function HomePage() {
     '@type': 'SoftwareApplication',
     name: 'Orrery',
     description: t('description'),
-    url: APP_URL,
+    url: getMetadataBaseUrl().origin,
     applicationCategory: 'BusinessApplication',
     applicationSubCategory: 'Project Management',
     operatingSystem: 'Web',

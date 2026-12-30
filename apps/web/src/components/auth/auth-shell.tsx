@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { OrreryWordmark } from '@/components/branding/orrery-logo';
 import { cn } from '@/lib/utils';
 
 interface AuthShellProps {
@@ -8,12 +9,15 @@ interface AuthShellProps {
   contentClassName?: string;
 }
 
-const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || 'Orrery';
+const PRODUCT_NAME = 'Orrery';
+const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || PRODUCT_NAME;
+// Self-hosted instances with their own name keep a neutral initials tile.
+const HAS_CUSTOM_NAME = APP_NAME !== PRODUCT_NAME;
 const BRAND_INITIALS =
   APP_NAME.match(/\b[\p{L}\p{N}]/gu)
     ?.join('')
     .slice(0, 2)
-    .toUpperCase() || 'TN';
+    .toUpperCase() || 'O';
 
 export function AuthShell({ children, contentClassName }: AuthShellProps) {
   const footer = useTranslations('publicPages.landing.footer');
@@ -69,13 +73,19 @@ function BrandLink({ inverse = false }: { inverse?: boolean }) {
       )}
       aria-label={APP_NAME}
     >
-      <span
-        className="bg-primary text-primary-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xs font-semibold"
-        aria-hidden="true"
-      >
-        {BRAND_INITIALS}
-      </span>
-      <span className="truncate">{APP_NAME}</span>
+      {HAS_CUSTOM_NAME ? (
+        <>
+          <span
+            className="bg-primary text-primary-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xs font-semibold"
+            aria-hidden="true"
+          >
+            {BRAND_INITIALS}
+          </span>
+          <span className="truncate">{APP_NAME}</span>
+        </>
+      ) : (
+        <OrreryWordmark tone={inverse ? 'on-dark' : 'auto'} className="h-5 w-auto shrink-0" />
+      )}
     </Link>
   );
 }
