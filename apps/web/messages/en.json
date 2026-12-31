@@ -47,7 +47,7 @@
     "ai_transparency": "AI Transparency",
     "all_projects": "All projects",
     "initiatives": "Initiatives",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Create issue",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "The selected assignee or sprint doesn’t belong to this project",
     "conflict": "The issue changed in the meantime. Refresh and try again."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Your project assistant",
-    "openButton": "Ask Orrey",
+    "openButton": "Ask Orrery",
     "openFullPage": "Open full page",
     "emptyState": "Ask for an overview of your projects, or tell me which issue to create or change.",
-    "placeholder": "Message Orrey…",
+    "placeholder": "Message Orrery…",
     "send": "Send",
     "thinking": "Thinking…",
     "errorGeneric": "Something went wrong. Please try again.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Resets {time}",
     "freeLimitTitle": "You've used your free messages",
     "freeLimitBody": "Add your own AI key to keep chatting without limits, or wait until your free messages reset.",
-    "noKeyTitle": "Orrey isn't connected to an AI provider yet",
+    "noKeyTitle": "Orrery isn't connected to an AI provider yet",
     "noKeyBody": "Add your own AI key to start chatting.",
     "addKey": "Add your key",
     "usingOwnKey": "Using your {provider} key",
@@ -7395,7 +7395,7 @@
     "getKey": "Get a key",
     "save": "Save",
     "removeKey": "Remove my key",
-    "saved": "Orrey settings saved",
+    "saved": "Orrery settings saved",
     "removed": "Your key was removed",
     "saveFailed": "Couldn't save. Please try again.",
     "keyRequired": "Enter an API key for this provider.",

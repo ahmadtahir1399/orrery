@@ -47,7 +47,7 @@
     "ai_transparency": "ความโปร่งใส AI",
     "all_projects": "โปรเจกต์ทั้งหมด",
     "initiatives": "ความริเริ่ม",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "สร้างงาน",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "ผู้รับผิดชอบหรือสปรินต์ที่เลือกไม่ได้อยู่ในโปรเจกต์นี้",
     "conflict": "ปัญหามีการเปลี่ยนแปลงระหว่างนี้ โปรดรีเฟรชแล้วลองอีกครั้ง"
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "ผู้ช่วยด้านโปรเจกต์ของคุณ",
-    "openButton": "ถาม Orrey",
+    "openButton": "ถาม Orrery",
     "openFullPage": "เปิดแบบเต็มหน้า",
     "emptyState": "ขอภาพรวมของโปรเจกต์ หรือบอกว่าต้องการให้สร้างหรือแก้ไขงานใด",
-    "placeholder": "พิมพ์ข้อความถึง Orrey…",
+    "placeholder": "พิมพ์ข้อความถึง Orrery…",
     "send": "ส่ง",
     "thinking": "กำลังคิด…",
     "errorGeneric": "เกิดข้อผิดพลาด โปรดลองอีกครั้ง",
@@ -7376,7 +7376,7 @@
     "freeResets": "รีเซ็ต {time}",
     "freeLimitTitle": "คุณใช้ข้อความฟรีหมดแล้ว",
     "freeLimitBody": "เพิ่มคีย์ AI ของคุณเองเพื่อแชตได้ไม่จำกัด หรือรอจนกว่าข้อความฟรีจะรีเซ็ต",
-    "noKeyTitle": "Orrey ยังไม่ได้เชื่อมต่อกับผู้ให้บริการ AI",
+    "noKeyTitle": "Orrery ยังไม่ได้เชื่อมต่อกับผู้ให้บริการ AI",
     "noKeyBody": "เพิ่มคีย์ AI ของคุณเองเพื่อเริ่มแชต",
     "addKey": "เพิ่มคีย์ของคุณ",
     "usingOwnKey": "กำลังใช้คีย์ {provider} ของคุณ",
@@ -7395,7 +7395,7 @@
     "getKey": "รับคีย์",
     "save": "บันทึก",
     "removeKey": "ลบคีย์ของฉัน",
-    "saved": "บันทึกการตั้งค่า Orrey แล้ว",
+    "saved": "บันทึกการตั้งค่า Orrery แล้ว",
     "removed": "ลบคีย์ของคุณแล้ว",
     "saveFailed": "บันทึกไม่สำเร็จ โปรดลองอีกครั้ง",
     "keyRequired": "ใส่คีย์ API สำหรับผู้ให้บริการนี้",

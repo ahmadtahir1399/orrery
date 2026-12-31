@@ -47,7 +47,7 @@
     "ai_transparency": "AI-transparantie",
     "all_projects": "Alle projecten",
     "initiatives": "Initiatieven",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Issue aanmaken",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "De gekozen toegewezene of sprint hoort niet bij dit project",
     "conflict": "Het issue is intussen gewijzigd. Vernieuw en probeer het opnieuw."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Je projectassistent",
-    "openButton": "Vraag Orrey",
+    "openButton": "Vraag Orrery",
     "openFullPage": "Volledige pagina openen",
     "emptyState": "Vraag om een overzicht van je projecten, of zeg welke issue ik moet aanmaken of wijzigen.",
-    "placeholder": "Bericht aan Orrey…",
+    "placeholder": "Bericht aan Orrery…",
     "send": "Versturen",
     "thinking": "Aan het denken…",
     "errorGeneric": "Er ging iets mis. Probeer het opnieuw.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Wordt gereset {time}",
     "freeLimitTitle": "Je hebt je gratis berichten gebruikt",
     "freeLimitBody": "Voeg je eigen AI-sleutel toe om onbeperkt te chatten, of wacht tot je gratis berichten worden gereset.",
-    "noKeyTitle": "Orrey is nog niet verbonden met een AI-provider",
+    "noKeyTitle": "Orrery is nog niet verbonden met een AI-provider",
     "noKeyBody": "Voeg je eigen AI-sleutel toe om te beginnen met chatten.",
     "addKey": "Sleutel toevoegen",
     "usingOwnKey": "Gebruikt je {provider}-sleutel",
@@ -7395,7 +7395,7 @@
     "getKey": "Sleutel aanvragen",
     "save": "Opslaan",
     "removeKey": "Mijn sleutel verwijderen",
-    "saved": "Orrey-instellingen opgeslagen",
+    "saved": "Orrery-instellingen opgeslagen",
     "removed": "Je sleutel is verwijderd",
     "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
     "keyRequired": "Voer een API-sleutel in voor deze provider.",

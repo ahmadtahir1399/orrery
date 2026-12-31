@@ -60,5 +60,5 @@ export * from './labels';
 export * from './versions';
 export * from './components';
 
-// Orrey chat assistant
-export * from './orrey';
+// Orrery chat assistant
+export * from './orrery';

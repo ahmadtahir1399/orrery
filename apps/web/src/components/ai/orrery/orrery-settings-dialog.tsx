@@ -24,19 +24,19 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import {
-  ORREY_PROVIDERS,
-  ORREY_PROVIDER_INFO,
-  isOrreyProvider,
-  type OrreyProvider,
-} from '@/lib/ai/orrey/catalog';
+  ORRERY_PROVIDERS,
+  ORRERY_PROVIDER_INFO,
+  isOrreryProvider,
+  type OrreryProvider,
+} from '@/lib/ai/orrery/catalog';
 import {
-  invalidateOrreySettings,
-  removeOrreyKey,
-  saveOrreySettings,
-  type OrreySettingsResponse,
-} from './use-orrey';
+  invalidateOrrerySettings,
+  removeOrreryKey,
+  saveOrrerySettings,
+  type OrrerySettingsResponse,
+} from './use-orrery';
 
-export function OrreySettingsDialog({
+export function OrrerySettingsDialog({
   open,
   onOpenChange,
   organizationId,
@@ -45,15 +45,15 @@ export function OrreySettingsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   organizationId: string | null;
-  settings: OrreySettingsResponse | undefined;
+  settings: OrrerySettingsResponse | undefined;
 }) {
-  const t = useTranslations('orrey');
+  const t = useTranslations('orrery');
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const modelListId = useId();
   const personal = settings?.personal ?? null;
 
-  const [provider, setProvider] = useState<OrreyProvider>('gemini');
+  const [provider, setProvider] = useState<OrreryProvider>('gemini');
   const [model, setModel] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [saving, setSaving] = useState(false);
@@ -64,18 +64,18 @@ export function OrreySettingsDialog({
     if (!open) return;
     const initial = personal?.provider ?? 'gemini';
     setProvider(initial);
-    setModel(personal?.model ?? ORREY_PROVIDER_INFO[initial].defaultModel);
+    setModel(personal?.model ?? ORRERY_PROVIDER_INFO[initial].defaultModel);
     setApiKey('');
   }, [open, personal?.provider, personal?.model]);
 
-  const info = ORREY_PROVIDER_INFO[provider];
+  const info = ORRERY_PROVIDER_INFO[provider];
   const keepsSavedKey = Boolean(personal && personal.provider === provider);
 
   const onProviderChange = (value: string) => {
-    if (!isOrreyProvider(value)) return;
+    if (!isOrreryProvider(value)) return;
     setProvider(value);
     setModel(
-      personal?.provider === value ? personal.model : ORREY_PROVIDER_INFO[value].defaultModel
+      personal?.provider === value ? personal.model : ORRERY_PROVIDER_INFO[value].defaultModel
     );
   };
 
@@ -85,7 +85,7 @@ export function OrreySettingsDialog({
       return;
     }
     setSaving(true);
-    const result = await saveOrreySettings({
+    const result = await saveOrrerySettings({
       provider,
       model: model.trim(),
       apiKey: apiKey.trim() || null,
@@ -98,20 +98,20 @@ export function OrreySettingsDialog({
       });
       return;
     }
-    await invalidateOrreySettings(queryClient, organizationId);
+    await invalidateOrrerySettings(queryClient, organizationId);
     toast({ title: t('saved') });
     onOpenChange(false);
   };
 
   const remove = async () => {
     setRemoving(true);
-    const ok = await removeOrreyKey();
+    const ok = await removeOrreryKey();
     setRemoving(false);
     if (!ok) {
       toast({ title: t('saveFailed'), variant: 'destructive' });
       return;
     }
-    await invalidateOrreySettings(queryClient, organizationId);
+    await invalidateOrrerySettings(queryClient, organizationId);
     toast({ title: t('removed') });
     onOpenChange(false);
   };
@@ -126,15 +126,15 @@ export function OrreySettingsDialog({
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="orrey-provider">{t('provider')}</Label>
+            <Label htmlFor="orrery-provider">{t('provider')}</Label>
             <Select value={provider} onValueChange={onProviderChange}>
-              <SelectTrigger id="orrey-provider">
+              <SelectTrigger id="orrery-provider">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {ORREY_PROVIDERS.map((p) => (
+                {ORRERY_PROVIDERS.map((p) => (
                   <SelectItem key={p} value={p}>
-                    {ORREY_PROVIDER_INFO[p].label}
+                    {ORRERY_PROVIDER_INFO[p].label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -142,9 +142,9 @@ export function OrreySettingsDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="orrey-model">{t('model')}</Label>
+            <Label htmlFor="orrery-model">{t('model')}</Label>
             <Input
-              id="orrey-model"
+              id="orrery-model"
               list={modelListId}
               value={model}
               onChange={(event) => setModel(event.target.value)}
@@ -162,7 +162,7 @@ export function OrreySettingsDialog({
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label htmlFor="orrey-key">{t('apiKey')}</Label>
+              <Label htmlFor="orrery-key">{t('apiKey')}</Label>
               <a
                 href={info.keyUrl}
                 target="_blank"
@@ -174,7 +174,7 @@ export function OrreySettingsDialog({
               </a>
             </div>
             <Input
-              id="orrey-key"
+              id="orrery-key"
               type="password"
               value={apiKey}
               onChange={(event) => setApiKey(event.target.value)}

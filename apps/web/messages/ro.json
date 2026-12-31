@@ -47,7 +47,7 @@
     "ai_transparency": "Transparență AI",
     "all_projects": "Toate proiectele",
     "initiatives": "Inițiative",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Creează sarcină",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "Responsabilul sau sprintul selectat nu aparține acestui proiect",
     "conflict": "Problema s-a schimbat între timp. Reîmprospătează și încearcă din nou."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Asistentul tău de proiect",
-    "openButton": "Întreabă-l pe Orrey",
+    "openButton": "Întreabă-l pe Orrery",
     "openFullPage": "Deschide pe toată pagina",
     "emptyState": "Cere o privire de ansamblu asupra proiectelor sau spune-mi ce tichet să creez sau să modific.",
-    "placeholder": "Mesaj către Orrey…",
+    "placeholder": "Mesaj către Orrery…",
     "send": "Trimite",
     "thinking": "Mă gândesc…",
     "errorGeneric": "Ceva n-a mers bine. Încearcă din nou.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Se resetează {time}",
     "freeLimitTitle": "Ți-ai folosit mesajele gratuite",
     "freeLimitBody": "Adaugă propria cheie AI ca să conversezi fără limite sau așteaptă resetarea mesajelor gratuite.",
-    "noKeyTitle": "Orrey nu este încă conectat la un furnizor AI",
+    "noKeyTitle": "Orrery nu este încă conectat la un furnizor AI",
     "noKeyBody": "Adaugă propria cheie AI ca să începi conversația.",
     "addKey": "Adaugă cheia ta",
     "usingOwnKey": "Folosește cheia ta {provider}",
@@ -7395,7 +7395,7 @@
     "getKey": "Obține o cheie",
     "save": "Salvează",
     "removeKey": "Elimină cheia mea",
-    "saved": "Setările Orrey au fost salvate",
+    "saved": "Setările Orrery au fost salvate",
     "removed": "Cheia ta a fost eliminată",
     "saveFailed": "Salvarea a eșuat. Încearcă din nou.",
     "keyRequired": "Introdu o cheie API pentru acest furnizor.",

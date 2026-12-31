@@ -13,22 +13,22 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { useOrganization } from '@/lib/hooks/use-organization';
-import { OrreyAccessLine, OrreyChat } from './orrey-chat';
-import { OrreySettingsDialog } from './orrey-settings-dialog';
-import { useOrreyChat, useOrreySettings } from './use-orrey';
+import { OrreryAccessLine, OrreryChat } from './orrery-chat';
+import { OrrerySettingsDialog } from './orrery-settings-dialog';
+import { useOrreryChat, useOrrerySettings } from './use-orrery';
 
-/** Slide-in Orrey chat, reachable from every page. The full page is /orrey. */
-export function OrreyPanel({
+/** Slide-in Orrery chat, reachable from every page. The full page is /orrery. */
+export function OrreryPanel({
   open,
   onOpenChange,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const t = useTranslations('orrey');
+  const t = useTranslations('orrery');
   const organizationId = useOrganization((s) => s.currentOrganizationId);
-  const chat = useOrreyChat(organizationId);
-  const settings = useOrreySettings(open ? organizationId : null);
+  const chat = useOrreryChat(organizationId);
+  const settings = useOrrerySettings(open ? organizationId : null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
@@ -57,7 +57,7 @@ export function OrreyPanel({
                 </Button>
                 <Button size="icon" variant="ghost" className="h-7 w-7" asChild>
                   <Link
-                    href="/orrey"
+                    href="/orrery"
                     onClick={() => onOpenChange(false)}
                     aria-label={t('openFullPage')}
                     title={t('openFullPage')}
@@ -68,19 +68,19 @@ export function OrreyPanel({
               </div>
             </div>
             <SheetDescription className="sr-only">{t('subtitle')}</SheetDescription>
-            <OrreyAccessLine
+            <OrreryAccessLine
               settings={settings.data}
               onOpenSettings={() => setSettingsOpen(true)}
             />
           </SheetHeader>
-          <OrreyChat
+          <OrreryChat
             chat={chat}
             disabled={!organizationId}
             onOpenSettings={() => setSettingsOpen(true)}
           />
         </SheetContent>
       </Sheet>
-      <OrreySettingsDialog
+      <OrrerySettingsDialog
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
         organizationId={organizationId}

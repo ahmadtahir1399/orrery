@@ -47,7 +47,7 @@
     "ai_transparency": "شفافية الذكاء الاصطناعي",
     "all_projects": "كل المشاريع",
     "initiatives": "المبادرات",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "إنشاء مهمة",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "المكلَّف أو السبرنت المحدد لا ينتمي إلى هذا المشروع",
     "conflict": "تغيّرت المهمة في هذه الأثناء. حدّث الصفحة وحاول مرة أخرى."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "مساعدك للمشاريع",
-    "openButton": "اسأل Orrey",
+    "openButton": "اسأل Orrery",
     "openFullPage": "فتح في صفحة كاملة",
     "emptyState": "اطلب نظرة عامة على مشاريعك، أو أخبرني بالمهمة التي تريد إنشاءها أو تغييرها.",
-    "placeholder": "اكتب رسالة إلى Orrey…",
+    "placeholder": "اكتب رسالة إلى Orrery…",
     "send": "إرسال",
     "thinking": "جارٍ التفكير…",
     "errorGeneric": "حدث خطأ ما. حاول مرة أخرى.",
@@ -7376,7 +7376,7 @@
     "freeResets": "يُعاد التعيين {time}",
     "freeLimitTitle": "لقد استخدمت رسائلك المجانية",
     "freeLimitBody": "أضف مفتاح الذكاء الاصطناعي الخاص بك للمحادثة بلا حدود، أو انتظر حتى تتجدد رسائلك المجانية.",
-    "noKeyTitle": "لم يتم ربط Orrey بأي مزوّد ذكاء اصطناعي بعد",
+    "noKeyTitle": "لم يتم ربط Orrery بأي مزوّد ذكاء اصطناعي بعد",
     "noKeyBody": "أضف مفتاح الذكاء الاصطناعي الخاص بك لبدء المحادثة.",
     "addKey": "أضف مفتاحك",
     "usingOwnKey": "يستخدم مفتاحك من {provider}",
@@ -7395,7 +7395,7 @@
     "getKey": "احصل على مفتاح",
     "save": "حفظ",
     "removeKey": "إزالة مفتاحي",
-    "saved": "تم حفظ إعدادات Orrey",
+    "saved": "تم حفظ إعدادات Orrery",
     "removed": "تمت إزالة مفتاحك",
     "saveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
     "keyRequired": "أدخل مفتاح API لهذا المزوّد.",

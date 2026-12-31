@@ -47,7 +47,7 @@
     "ai_transparency": "שקיפות AI",
     "all_projects": "כל הפרויקטים",
     "initiatives": "יוזמות",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "יצירת משימה",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "האחראי או הספרינט שנבחרו אינם שייכים לפרויקט הזה",
     "conflict": "המשימה השתנתה בינתיים. רעננו ונסו שוב."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "עוזר הפרויקטים שלך",
-    "openButton": "שאל את Orrey",
+    "openButton": "שאל את Orrery",
     "openFullPage": "פתח בעמוד מלא",
     "emptyState": "בקש סקירה של הפרויקטים שלך, או אמור לי איזו משימה ליצור או לשנות.",
-    "placeholder": "הודעה ל-Orrey…",
+    "placeholder": "הודעה ל-Orrery…",
     "send": "שלח",
     "thinking": "חושב…",
     "errorGeneric": "משהו השתבש. נסה שוב.",
@@ -7376,7 +7376,7 @@
     "freeResets": "מתאפס {time}",
     "freeLimitTitle": "ניצלת את הודעות החינם שלך",
     "freeLimitBody": "הוסף מפתח בינה מלאכותית משלך כדי לשוחח ללא הגבלה, או המתן עד שהודעות החינם יתאפסו.",
-    "noKeyTitle": "Orrey עדיין לא מחובר לספק בינה מלאכותית",
+    "noKeyTitle": "Orrery עדיין לא מחובר לספק בינה מלאכותית",
     "noKeyBody": "הוסף מפתח בינה מלאכותית משלך כדי להתחיל לשוחח.",
     "addKey": "הוסף מפתח",
     "usingOwnKey": "משתמש במפתח {provider} שלך",
@@ -7395,7 +7395,7 @@
     "getKey": "קבל מפתח",
     "save": "שמור",
     "removeKey": "הסר את המפתח שלי",
-    "saved": "הגדרות Orrey נשמרו",
+    "saved": "הגדרות Orrery נשמרו",
     "removed": "המפתח שלך הוסר",
     "saveFailed": "השמירה נכשלה. נסה שוב.",
     "keyRequired": "הזן מפתח API עבור ספק זה.",

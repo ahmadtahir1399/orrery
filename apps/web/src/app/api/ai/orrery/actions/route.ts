@@ -1,5 +1,5 @@
 /**
- * POST /api/ai/orrey/actions — confirm or cancel a change Orrey proposed.
+ * POST /api/ai/orrery/actions — confirm or cancel a change Orrery proposed.
  *
  * Body: { organizationId, messageId, actionId, decision: 'confirm' | 'cancel' }
  *
@@ -13,7 +13,7 @@ import { auth } from '@/auth';
 import { aiDisabledResponse, isAiFeatureEnabled } from '@/lib/ai/feature-gate';
 import { resolveOrganizationAccess } from '@/lib/auth/access-control';
 import { consumeRateLimit } from '@/lib/server/rate-limit';
-import { confirmOrreyAction } from '@/lib/ai/orrey/orchestrator';
+import { confirmOrreryAction } from '@/lib/ai/orrery/orchestrator';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
   }
 
   const rl = await consumeRateLimit({
-    bucket: 'orrey-actions',
+    bucket: 'orrery-actions',
     key: session.user.id,
     limit: 30,
     windowSec: 60,
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const result = await confirmOrreyAction({
+    const result = await confirmOrreryAction({
       request,
       userId: session.user.id,
       organizationId: body.data.organizationId,
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
     }
     return NextResponse.json({ action: result.action });
   } catch (err) {
-    console.error('Orrey action failed:', err);
+    console.error('Orrery action failed:', err);
     return NextResponse.json({ error: 'Unexpected error' }, { status: 500 });
   }
 }

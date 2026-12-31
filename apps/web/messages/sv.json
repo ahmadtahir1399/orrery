@@ -47,7 +47,7 @@
     "ai_transparency": "AI-transparens",
     "all_projects": "Alla projekt",
     "initiatives": "Initiativ",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Skapa ärende",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "Den valda ansvariga eller sprinten tillhör inte det här projektet",
     "conflict": "Ärendet har ändrats under tiden. Uppdatera och försök igen."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Din projektassistent",
-    "openButton": "Fråga Orrey",
+    "openButton": "Fråga Orrery",
     "openFullPage": "Öppna helsida",
     "emptyState": "Be om en översikt över dina projekt, eller säg vilket ärende jag ska skapa eller ändra.",
-    "placeholder": "Skriv till Orrey…",
+    "placeholder": "Skriv till Orrery…",
     "send": "Skicka",
     "thinking": "Tänker…",
     "errorGeneric": "Något gick fel. Försök igen.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Återställs {time}",
     "freeLimitTitle": "Du har använt dina gratis meddelanden",
     "freeLimitBody": "Lägg till din egen AI-nyckel för att chatta utan gräns, eller vänta tills dina gratis meddelanden återställs.",
-    "noKeyTitle": "Orrey är inte anslutet till någon AI-leverantör än",
+    "noKeyTitle": "Orrery är inte anslutet till någon AI-leverantör än",
     "noKeyBody": "Lägg till din egen AI-nyckel för att börja chatta.",
     "addKey": "Lägg till din nyckel",
     "usingOwnKey": "Använder din {provider}-nyckel",
@@ -7395,7 +7395,7 @@
     "getKey": "Skaffa en nyckel",
     "save": "Spara",
     "removeKey": "Ta bort min nyckel",
-    "saved": "Orrey-inställningar sparade",
+    "saved": "Orrery-inställningar sparade",
     "removed": "Din nyckel har tagits bort",
     "saveFailed": "Det gick inte att spara. Försök igen.",
     "keyRequired": "Ange en API-nyckel för den här leverantören.",

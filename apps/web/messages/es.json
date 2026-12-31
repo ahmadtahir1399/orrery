@@ -47,7 +47,7 @@
     "ai_transparency": "Transparencia de IA",
     "all_projects": "Todos los proyectos",
     "initiatives": "Iniciativas",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Crear incidencia",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "La persona asignada o el sprint seleccionado no pertenece a este proyecto",
     "conflict": "La incidencia cambió mientras tanto. Actualiza e inténtalo de nuevo."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Tu asistente de proyectos",
-    "openButton": "Preguntar a Orrey",
+    "openButton": "Preguntar a Orrery",
     "openFullPage": "Abrir en página completa",
     "emptyState": "Pide un resumen de tus proyectos o dime qué incidencia crear o cambiar.",
-    "placeholder": "Escribe a Orrey…",
+    "placeholder": "Escribe a Orrery…",
     "send": "Enviar",
     "thinking": "Pensando…",
     "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Se restablece {time}",
     "freeLimitTitle": "Has usado tus mensajes gratis",
     "freeLimitBody": "Añade tu propia clave de IA para chatear sin límites, o espera a que se restablezcan tus mensajes gratis.",
-    "noKeyTitle": "Orrey aún no está conectado a ningún proveedor de IA",
+    "noKeyTitle": "Orrery aún no está conectado a ningún proveedor de IA",
     "noKeyBody": "Añade tu propia clave de IA para empezar a chatear.",
     "addKey": "Añadir tu clave",
     "usingOwnKey": "Usando tu clave de {provider}",
@@ -7395,7 +7395,7 @@
     "getKey": "Obtener una clave",
     "save": "Guardar",
     "removeKey": "Eliminar mi clave",
-    "saved": "Ajustes de Orrey guardados",
+    "saved": "Ajustes de Orrery guardados",
     "removed": "Se eliminó tu clave",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
     "keyRequired": "Introduce una clave de API para este proveedor.",

@@ -47,7 +47,7 @@
     "ai_transparency": "AI Şeffaflığı",
     "all_projects": "Tüm projeler",
     "initiatives": "İnisiyatifler",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Konu oluştur",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "Seçilen atanan kişi veya sprint bu projeye ait değil",
     "conflict": "Kayıt bu arada değişti. Yenileyip tekrar deneyin."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Proje asistanınız",
-    "openButton": "Orrey’e sor",
+    "openButton": "Orrery’e sor",
     "openFullPage": "Tam sayfada aç",
     "emptyState": "Projelerinize genel bakış isteyin ya da hangi kaydı oluşturmamı veya değiştirmemi istediğinizi söyleyin.",
-    "placeholder": "Orrey’e mesaj yazın…",
+    "placeholder": "Orrery’e mesaj yazın…",
     "send": "Gönder",
     "thinking": "Düşünüyor…",
     "errorGeneric": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Sıfırlanma: {time}",
     "freeLimitTitle": "Ücretsiz mesajlarınızı kullandınız",
     "freeLimitBody": "Sınırsız sohbet için kendi yapay zekâ anahtarınızı ekleyin ya da ücretsiz mesajlarınızın sıfırlanmasını bekleyin.",
-    "noKeyTitle": "Orrey henüz bir yapay zekâ sağlayıcısına bağlı değil",
+    "noKeyTitle": "Orrery henüz bir yapay zekâ sağlayıcısına bağlı değil",
     "noKeyBody": "Sohbete başlamak için kendi yapay zekâ anahtarınızı ekleyin.",
     "addKey": "Anahtarınızı ekleyin",
     "usingOwnKey": "Kendi {provider} anahtarınız kullanılıyor",
@@ -7395,7 +7395,7 @@
     "getKey": "Anahtar al",
     "save": "Kaydet",
     "removeKey": "Anahtarımı kaldır",
-    "saved": "Orrey ayarları kaydedildi",
+    "saved": "Orrery ayarları kaydedildi",
     "removed": "Anahtarınız kaldırıldı",
     "saveFailed": "Kaydedilemedi. Lütfen tekrar deneyin.",
     "keyRequired": "Bu sağlayıcı için bir API anahtarı girin.",

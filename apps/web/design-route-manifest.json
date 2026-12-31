@@ -150,7 +150,7 @@
       "decision": "Choose and act on the most important issue assigned to the current user."
     },
     {
-      "source": "src/app/[locale]/(app)/orrey/page.tsx",
+      "source": "src/app/[locale]/(app)/orrery/page.tsx",
       "archetype": "command",
       "decision": "Ask the project assistant about workspace work and confirm or cancel each change it proposes."
     },

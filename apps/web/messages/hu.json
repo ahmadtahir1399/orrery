@@ -47,7 +47,7 @@
     "ai_transparency": "AI-átláthatóság",
     "all_projects": "Összes projekt",
     "initiatives": "Kezdeményezések",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Feladat létrehozása",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "A kiválasztott felelős vagy sprint nem tartozik ehhez a projekthez",
     "conflict": "A feladat időközben megváltozott. Frissíts, és próbáld újra."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Projektasszisztensed",
-    "openButton": "Kérdezd Orreyt",
+    "openButton": "Kérdezd Orreryt",
     "openFullPage": "Megnyitás teljes oldalon",
     "emptyState": "Kérj áttekintést a projektjeidről, vagy mondd meg, melyik feladatot hozzam létre vagy módosítsam.",
-    "placeholder": "Üzenet Orreynak…",
+    "placeholder": "Üzenet Orrerynak…",
     "send": "Küldés",
     "thinking": "Gondolkodom…",
     "errorGeneric": "Hiba történt. Próbáld újra.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Visszaáll: {time}",
     "freeLimitTitle": "Elhasználtad az ingyenes üzeneteidet",
     "freeLimitBody": "Add meg a saját AI-kulcsodat a korlátlan csevegéshez, vagy várj, amíg az ingyenes üzenetek visszaállnak.",
-    "noKeyTitle": "Orrey még nincs AI-szolgáltatóhoz csatlakoztatva",
+    "noKeyTitle": "Orrery még nincs AI-szolgáltatóhoz csatlakoztatva",
     "noKeyBody": "Add meg a saját AI-kulcsodat a csevegés megkezdéséhez.",
     "addKey": "Kulcs megadása",
     "usingOwnKey": "A saját {provider}-kulcsodat használja",
@@ -7395,7 +7395,7 @@
     "getKey": "Kulcs igénylése",
     "save": "Mentés",
     "removeKey": "Kulcsom eltávolítása",
-    "saved": "Orrey-beállítások mentve",
+    "saved": "Orrery-beállítások mentve",
     "removed": "A kulcsodat eltávolítottuk",
     "saveFailed": "A mentés nem sikerült. Próbáld újra.",
     "keyRequired": "Adj meg egy API-kulcsot ehhez a szolgáltatóhoz.",

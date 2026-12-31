@@ -1,5 +1,5 @@
 /**
- * GET /api/ai/orrey/conversations/:conversationId?organizationId=...
+ * GET /api/ai/orrery/conversations/:conversationId?organizationId=...
  *
  * Returns one conversation's messages, owner-checked against the caller —
  * never trusts the path param alone.
@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { eq, and, asc } from 'drizzle-orm';
-import { db, orreyMessages } from '@orrery/db';
+import { db, orreryMessages } from '@orrery/db';
 import { auth } from '@/auth';
 import { aiDisabledResponse, isAiFeatureEnabled } from '@/lib/ai/feature-gate';
 import { resolveOrganizationAccess } from '@/lib/auth/access-control';
@@ -46,7 +46,7 @@ export async function GET(
     );
   }
 
-  const conversation = await db.query.orreyConversations.findFirst({
+  const conversation = await db.query.orreryConversations.findFirst({
     where: (table, { and: andOp, eq: eqOp }) =>
       andOp(
         eqOp(table.id, resolvedParams.data.conversationId),
@@ -60,20 +60,20 @@ export async function GET(
 
   const messages = await db
     .select({
-      id: orreyMessages.id,
-      role: orreyMessages.role,
-      content: orreyMessages.content,
-      toolCalls: orreyMessages.toolCalls,
-      createdAt: orreyMessages.createdAt,
+      id: orreryMessages.id,
+      role: orreryMessages.role,
+      content: orreryMessages.content,
+      toolCalls: orreryMessages.toolCalls,
+      createdAt: orreryMessages.createdAt,
     })
-    .from(orreyMessages)
+    .from(orreryMessages)
     .where(
       and(
-        eq(orreyMessages.conversationId, conversation.id),
-        eq(orreyMessages.organizationId, query.data.organizationId)
+        eq(orreryMessages.conversationId, conversation.id),
+        eq(orreryMessages.organizationId, query.data.organizationId)
       )
     )
-    .orderBy(asc(orreyMessages.createdAt))
+    .orderBy(asc(orreryMessages.createdAt))
     .limit(200);
 
   return NextResponse.json({ conversation, messages });

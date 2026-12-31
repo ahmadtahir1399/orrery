@@ -47,7 +47,7 @@
     "ai_transparency": "Transparansi AI",
     "all_projects": "Semua proyek",
     "initiatives": "Inisiatif",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Buat isu",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "Penerima tugas atau sprint yang dipilih bukan bagian dari proyek ini",
     "conflict": "Isu telah berubah sementara itu. Muat ulang dan coba lagi."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Asisten proyek Anda",
-    "openButton": "Tanya Orrey",
+    "openButton": "Tanya Orrery",
     "openFullPage": "Buka satu halaman penuh",
     "emptyState": "Minta ringkasan proyek Anda, atau beri tahu isu mana yang perlu dibuat atau diubah.",
-    "placeholder": "Pesan untuk Orrey…",
+    "placeholder": "Pesan untuk Orrery…",
     "send": "Kirim",
     "thinking": "Sedang berpikir…",
     "errorGeneric": "Terjadi kesalahan. Silakan coba lagi.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Direset {time}",
     "freeLimitTitle": "Pesan gratis Anda sudah habis",
     "freeLimitBody": "Tambahkan kunci AI Anda sendiri untuk mengobrol tanpa batas, atau tunggu hingga pesan gratis Anda direset.",
-    "noKeyTitle": "Orrey belum terhubung ke penyedia AI",
+    "noKeyTitle": "Orrery belum terhubung ke penyedia AI",
     "noKeyBody": "Tambahkan kunci AI Anda sendiri untuk mulai mengobrol.",
     "addKey": "Tambahkan kunci Anda",
     "usingOwnKey": "Menggunakan kunci {provider} Anda",
@@ -7395,7 +7395,7 @@
     "getKey": "Dapatkan kunci",
     "save": "Simpan",
     "removeKey": "Hapus kunci saya",
-    "saved": "Pengaturan Orrey disimpan",
+    "saved": "Pengaturan Orrery disimpan",
     "removed": "Kunci Anda telah dihapus",
     "saveFailed": "Gagal menyimpan. Silakan coba lagi.",
     "keyRequired": "Masukkan kunci API untuk penyedia ini.",

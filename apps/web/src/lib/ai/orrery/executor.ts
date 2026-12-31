@@ -1,5 +1,5 @@
 /**
- * Orrey tool executor.
+ * Orrery tool executor.
  *
  * SECURITY-CRITICAL: this is the only place that turns a tool call into a
  * real request. It never writes to the database directly and never
@@ -7,14 +7,14 @@
  * into this same server's REST routes (`/api/issues`, `/api/projects`, ...),
  * forwarding the caller's own session cookie. So:
  *
- *   - Orrey cannot act as anyone other than the user who is chatting, and
+ *   - Orrery cannot act as anyone other than the user who is chatting, and
  *     cannot exceed that user's project role: a member without edit rights
  *     gets the same 403 here that the board UI would give them.
  *   - Tenant scoping, validation and audit logging run inside the target
  *     route exactly as for any other caller.
  *   - Write tools never run from a model's tool call. The orchestrator turns
  *     them into proposals the user must confirm; only the confirm endpoint
- *     calls `executeOrreyTool` for a write. Because a person approves each
+ *     calls `executeOrreryTool` for a write. Because a person approves each
  *     exact change, these requests are the user's own actions and carry no
  *     `agentPolicy` marker.
  *
@@ -26,9 +26,9 @@
 import type { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { resolveProjectCapabilityAccess } from '@/lib/auth/project-access';
-import { orreyToolSchemas, ORREY_WRITE_TOOLS, type OrreyToolName } from './tools';
+import { orreryToolSchemas, ORRERY_WRITE_TOOLS, type OrreryToolName } from './tools';
 
-export type OrreyToolResult =
+export type OrreryToolResult =
   | { outcome: 'ok'; status: number; data: unknown }
   | { outcome: 'denied'; status: number; message: string }
   | {
@@ -52,7 +52,7 @@ interface ProjectRow {
  * Per-request executor state. Caches the project list so resolving several
  * project references in one turn costs one request.
  */
-export class OrreyExecutionContext {
+export class OrreryExecutionContext {
   private projectsPromise: Promise<ProjectRow[]> | null = null;
 
   constructor(
@@ -123,7 +123,7 @@ async function callInternalRoute(
   method: 'GET' | 'POST' | 'PATCH',
   path: string,
   init: { query?: Record<string, unknown>; body?: Record<string, unknown> }
-): Promise<OrreyToolResult> {
+): Promise<OrreryToolResult> {
   const url = new URL(path, request.nextUrl.origin);
   if (init.query) {
     for (const [key, value] of Object.entries(init.query)) {
@@ -188,7 +188,7 @@ async function callInternalRoute(
   return { outcome: 'ok', status: response.status, data: payload };
 }
 
-function issuesFrom(result: OrreyToolResult): Array<Record<string, unknown>> {
+function issuesFrom(result: OrreryToolResult): Array<Record<string, unknown>> {
   if (result.outcome !== 'ok' || !result.data || typeof result.data !== 'object') return [];
   const list = (result.data as { issues?: unknown }).issues;
   return Array.isArray(list) ? (list as Array<Record<string, unknown>>) : [];
@@ -241,12 +241,12 @@ function summarizeIssues(issues: Array<Record<string, unknown>>, projects: Proje
  * Throws `z.ZodError` on invalid arguments — callers feed that back to the
  * model as a tool error instead of letting it become a 500.
  */
-export async function executeOrreyTool(
-  ctx: OrreyExecutionContext,
-  name: OrreyToolName,
+export async function executeOrreryTool(
+  ctx: OrreryExecutionContext,
+  name: OrreryToolName,
   rawArgs: unknown
-): Promise<OrreyToolResult> {
-  const args = orreyToolSchemas[name].parse(rawArgs) as Record<string, unknown>;
+): Promise<OrreryToolResult> {
+  const args = orreryToolSchemas[name].parse(rawArgs) as Record<string, unknown>;
   const { request } = ctx;
 
   const projectIdFor = async (ref: unknown): Promise<string | null> => {
@@ -258,7 +258,7 @@ export async function executeOrreyTool(
     const issue = await ctx.resolveIssue(ref);
     return issue ? String(issue.id) : null;
   };
-  const notFound = (what: string): OrreyToolResult => ({
+  const notFound = (what: string): OrreryToolResult => ({
     outcome: 'error',
     status: 404,
     message: `${what} not found, or you can't see it.`,
@@ -404,12 +404,12 @@ export async function executeOrreyTool(
 
     default: {
       const _never: never = name;
-      throw new Error(`No executor wired for Orrey tool "${_never as string}"`);
+      throw new Error(`No executor wired for Orrery tool "${_never as string}"`);
     }
   }
 }
 
-export interface OrreyProjectAbilities {
+export interface OrreryProjectAbilities {
   canCreate: boolean;
   canEditAny: boolean;
   canEditOwn: boolean;
@@ -422,7 +422,7 @@ export interface OrreyProjectAbilities {
 export async function getProjectAbilities(
   userId: string,
   projectId: string
-): Promise<OrreyProjectAbilities> {
+): Promise<OrreryProjectAbilities> {
   const access = await resolveProjectCapabilityAccess(userId, projectId);
   if (!access.project || !access.canRead) {
     return {
@@ -455,7 +455,7 @@ export async function getProjectAbilities(
   };
 }
 
-export interface OrreyWriteTarget {
+export interface OrreryWriteTarget {
   projectKey: string | null;
   issueKey: string | null;
   issueTitle: string | null;
@@ -465,16 +465,16 @@ export interface OrreyWriteTarget {
   statusName?: string | null;
 }
 
-export type OrreyWriteCheck =
-  | { ok: true; args: Record<string, unknown>; target: OrreyWriteTarget }
+export type OrreryWriteCheck =
+  | { ok: true; args: Record<string, unknown>; target: OrreryWriteTarget }
   | { ok: false; reason: 'invalid' | 'not_found' | 'forbidden'; message: string };
 
 async function memberName(
-  ctx: OrreyExecutionContext,
+  ctx: OrreryExecutionContext,
   projectId: string,
   userId: string
 ): Promise<string | null> {
-  const result = await executeOrreyTool(ctx, 'list_project_members', { projectId });
+  const result = await executeOrreryTool(ctx, 'list_project_members', { projectId });
   if (result.outcome !== 'ok' || !Array.isArray(result.data)) return null;
   const member = (result.data as Array<{ userId?: string; name?: string | null }>).find(
     (m) => m.userId === userId
@@ -483,11 +483,11 @@ async function memberName(
 }
 
 async function statusName(
-  ctx: OrreyExecutionContext,
+  ctx: OrreryExecutionContext,
   projectId: string,
   statusId: string
 ): Promise<string | null> {
-  const result = await executeOrreyTool(ctx, 'list_project_statuses', { projectId });
+  const result = await executeOrreryTool(ctx, 'list_project_statuses', { projectId });
   if (result.outcome !== 'ok' || !Array.isArray(result.data)) return null;
   const status = (result.data as Array<{ id?: string; name?: string }>).find(
     (st) => st.id === statusId
@@ -501,15 +501,15 @@ async function statusName(
  * same role rules the issue routes enforce. The routes check again when the
  * confirmed action runs; this only avoids offering a button that would fail.
  */
-export async function checkOrreyWrite(
-  ctx: OrreyExecutionContext,
-  name: OrreyToolName,
+export async function checkOrreryWrite(
+  ctx: OrreryExecutionContext,
+  name: OrreryToolName,
   rawArgs: unknown
-): Promise<OrreyWriteCheck> {
-  if (!ORREY_WRITE_TOOLS.has(name)) {
+): Promise<OrreryWriteCheck> {
+  if (!ORRERY_WRITE_TOOLS.has(name)) {
     return { ok: false, reason: 'invalid', message: `${name} is not a write tool.` };
   }
-  const parsed = orreyToolSchemas[name].safeParse(rawArgs);
+  const parsed = orreryToolSchemas[name].safeParse(rawArgs);
   if (!parsed.success) {
     return {
       ok: false,
@@ -575,7 +575,7 @@ export async function checkOrreyWrite(
       message: `Your role does not allow that change on ${issueKey ?? 'this issue'}.`,
     };
   }
-  const target: OrreyWriteTarget = {
+  const target: OrreryWriteTarget = {
     projectKey: null,
     issueKey,
     issueTitle: typeof issue.title === 'string' ? issue.title : null,

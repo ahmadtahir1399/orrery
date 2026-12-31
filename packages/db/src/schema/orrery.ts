@@ -1,10 +1,10 @@
 /**
- * Orrey chat assistant — conversation + message persistence.
+ * Orrery chat assistant — conversation + message persistence.
  *
- * Orrey is a natural-language front end over the *existing* issue/project
+ * Orrery is a natural-language front end over the *existing* issue/project
  * REST API: it has no bespoke write path of its own. These two tables only
  * hold conversational state (transcript + in-progress slot-filling) so a
- * user can resume a thread; every actual mutation Orrey performs is still
+ * user can resume a thread; every actual mutation Orrery performs is still
  * authorized, validated, and audited by the same code `/api/issues` and the
  * agent-policy guard already use for every other caller.
  *
@@ -21,10 +21,10 @@ import { users } from './users';
 
 /**
  * One row per chat thread. Conversations are private to the user who
- * started them — Orrey's shared *budget* is org-wide, but transcripts are
+ * started them — Orrery's shared *budget* is org-wide, but transcripts are
  * not; a teammate should not see another user's chat history.
  */
-export const orreyConversations = pgTable(
+export const orreryConversations = pgTable(
   'orrey_conversations',
   {
     id: text('id')
@@ -64,9 +64,9 @@ export const orreyConversations = pgTable(
  * `role` is intentionally a free-form `text` column (not a pg enum) to match
  * the rest of this package's status/kind columns — `'user' | 'assistant' | 'tool'`
  * — kept out of the type system at the DB layer so adding a role never needs
- * a migration; the app-level type (`OrreyMessageRole`) is the source of truth.
+ * a migration; the app-level type (`OrreryMessageRole`) is the source of truth.
  */
-export const orreyMessages = pgTable(
+export const orreryMessages = pgTable(
   'orrey_messages',
   {
     id: text('id')
@@ -74,7 +74,7 @@ export const orreyMessages = pgTable(
       .primaryKey(),
     conversationId: text('conversation_id')
       .notNull()
-      .references(() => orreyConversations.id, { onDelete: 'cascade' }),
+      .references(() => orreryConversations.id, { onDelete: 'cascade' }),
     organizationId: text('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
@@ -110,20 +110,20 @@ export const orreyMessages = pgTable(
   })
 );
 
-export type OrreyConversation = typeof orreyConversations.$inferSelect;
-export type NewOrreyConversation = typeof orreyConversations.$inferInsert;
-export type OrreyMessage = typeof orreyMessages.$inferSelect;
-export type NewOrreyMessage = typeof orreyMessages.$inferInsert;
+export type OrreryConversation = typeof orreryConversations.$inferSelect;
+export type NewOrreryConversation = typeof orreryConversations.$inferInsert;
+export type OrreryMessage = typeof orreryMessages.$inferSelect;
+export type NewOrreryMessage = typeof orreryMessages.$inferInsert;
 
-export type OrreyMessageRole = 'user' | 'assistant' | 'tool';
+export type OrreryMessageRole = 'user' | 'assistant' | 'tool';
 
 /**
- * A user's own AI provider key and model choice for Orrey. When present it
+ * A user's own AI provider key and model choice for Orrery. When present it
  * replaces the free platform allowance for that user. The key is stored as an
  * AES-256-GCM envelope (same scheme as workspace agent credentials) and is
  * never returned to the client after save; only `keyPreview` is.
  */
-export const orreyUserSettings = pgTable('orrey_user_settings', {
+export const orreryUserSettings = pgTable('orrey_user_settings', {
   userId: text('user_id')
     .primaryKey()
     .references(() => users.id, { onDelete: 'cascade' }),
@@ -137,11 +137,11 @@ export const orreyUserSettings = pgTable('orrey_user_settings', {
 });
 
 /**
- * Free Orrey messages a user has spent on the platform key in the current
+ * Free Orrery messages a user has spent on the platform key in the current
  * rolling 24-hour window. The window restarts lazily on the first message
  * after it expires, so no scheduled job is needed.
  */
-export const orreyUsage = pgTable('orrey_usage', {
+export const orreryUsage = pgTable('orrey_usage', {
   userId: text('user_id')
     .primaryKey()
     .references(() => users.id, { onDelete: 'cascade' }),
@@ -149,4 +149,4 @@ export const orreyUsage = pgTable('orrey_usage', {
   messagesUsed: integer('messages_used').notNull().default(0),
 });
 
-export type OrreyUserSettings = typeof orreyUserSettings.$inferSelect;
+export type OrreryUserSettings = typeof orreryUserSettings.$inferSelect;

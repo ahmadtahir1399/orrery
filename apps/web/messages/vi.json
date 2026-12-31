@@ -47,7 +47,7 @@
     "ai_transparency": "Minh bạch AI",
     "all_projects": "Tất cả dự án",
     "initiatives": "Sáng kiến",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Tạo vấn đề",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "Người được giao hoặc sprint đã chọn không thuộc dự án này",
     "conflict": "Vấn đề đã thay đổi trong khi đó. Hãy làm mới và thử lại."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Trợ lý dự án của bạn",
-    "openButton": "Hỏi Orrey",
+    "openButton": "Hỏi Orrery",
     "openFullPage": "Mở toàn trang",
     "emptyState": "Yêu cầu tổng quan về các dự án, hoặc cho tôi biết cần tạo hay thay đổi vấn đề nào.",
-    "placeholder": "Nhắn cho Orrey…",
+    "placeholder": "Nhắn cho Orrery…",
     "send": "Gửi",
     "thinking": "Đang suy nghĩ…",
     "errorGeneric": "Đã xảy ra lỗi. Vui lòng thử lại.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Đặt lại {time}",
     "freeLimitTitle": "Bạn đã dùng hết tin nhắn miễn phí",
     "freeLimitBody": "Thêm khóa AI của riêng bạn để trò chuyện không giới hạn, hoặc đợi đến khi tin nhắn miễn phí được đặt lại.",
-    "noKeyTitle": "Orrey chưa được kết nối với nhà cung cấp AI nào",
+    "noKeyTitle": "Orrery chưa được kết nối với nhà cung cấp AI nào",
     "noKeyBody": "Thêm khóa AI của riêng bạn để bắt đầu trò chuyện.",
     "addKey": "Thêm khóa của bạn",
     "usingOwnKey": "Đang dùng khóa {provider} của bạn",
@@ -7395,7 +7395,7 @@
     "getKey": "Lấy khóa",
     "save": "Lưu",
     "removeKey": "Xóa khóa của tôi",
-    "saved": "Đã lưu cài đặt Orrey",
+    "saved": "Đã lưu cài đặt Orrery",
     "removed": "Đã xóa khóa của bạn",
     "saveFailed": "Không thể lưu. Vui lòng thử lại.",
     "keyRequired": "Nhập khóa API cho nhà cung cấp này.",

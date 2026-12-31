@@ -437,7 +437,7 @@ transcripts/
 conversations/
 # Source code folder (the chat API routes), not a chat export.
 !apps/web/src/app/api/conversations/
-!apps/web/src/app/api/ai/orrey/conversations/
+!apps/web/src/app/api/ai/orrery/conversations/
 
 # ============================================================================
 # OS FILES

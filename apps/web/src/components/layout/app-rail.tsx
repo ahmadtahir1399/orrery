@@ -41,7 +41,7 @@ type RailItemKey =
   | 'home'
   | 'inbox'
   | 'my_issues'
-  | 'orrey'
+  | 'orrery'
   | 'projects'
   | 'docs'
   | 'team'
@@ -51,7 +51,7 @@ const railItems: (Omit<RailItem, 'name'> & { key: RailItemKey })[] = [
   { key: 'home', href: '/dashboard', icon: LayoutDashboard },
   { key: 'inbox', href: '/inbox', icon: Inbox, showBadge: true },
   { key: 'my_issues', href: '/my-issues', icon: Layers },
-  { key: 'orrey', href: '/orrey', icon: Bot },
+  { key: 'orrery', href: '/orrery', icon: Bot },
   { key: 'projects', href: '/projects', icon: FolderKanban },
   { key: 'docs', href: '/docs', icon: BookOpenText },
   { key: 'team', href: '/team', icon: Users, requiredAnyPermissions: ['member:view', 'team:view'] },

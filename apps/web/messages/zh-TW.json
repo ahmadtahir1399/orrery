@@ -47,7 +47,7 @@
     "ai_transparency": "AI 透明度",
     "all_projects": "所有專案",
     "initiatives": "計畫",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "建立工作項目",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "所選負責人或衝刺不屬於此專案",
     "conflict": "議題已在此期間變更，請重新整理後再試。"
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "你的專案助理",
-    "openButton": "問 Orrey",
+    "openButton": "問 Orrery",
     "openFullPage": "以完整頁面開啟",
     "emptyState": "可以請我概覽你的專案，或告訴我要建立或修改哪個議題。",
-    "placeholder": "傳訊息給 Orrey…",
+    "placeholder": "傳訊息給 Orrery…",
     "send": "傳送",
     "thinking": "思考中…",
     "errorGeneric": "發生問題，請再試一次。",
@@ -7376,7 +7376,7 @@
     "freeResets": "重設時間：{time}",
     "freeLimitTitle": "你的免費訊息已用完",
     "freeLimitBody": "新增你自己的 AI 金鑰即可無限制聊天，或等候免費訊息重設。",
-    "noKeyTitle": "Orrey 尚未連接任何 AI 供應商",
+    "noKeyTitle": "Orrery 尚未連接任何 AI 供應商",
     "noKeyBody": "新增你自己的 AI 金鑰即可開始聊天。",
     "addKey": "新增金鑰",
     "usingOwnKey": "正在使用你的 {provider} 金鑰",
@@ -7395,7 +7395,7 @@
     "getKey": "取得金鑰",
     "save": "儲存",
     "removeKey": "移除我的金鑰",
-    "saved": "Orrey 設定已儲存",
+    "saved": "Orrery 設定已儲存",
     "removed": "你的金鑰已移除",
     "saveFailed": "儲存失敗，請再試一次。",
     "keyRequired": "請輸入此供應商的 API 金鑰。",

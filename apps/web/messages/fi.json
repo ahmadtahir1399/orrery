@@ -47,7 +47,7 @@
     "ai_transparency": "Tekoälyn läpinäkyvyys",
     "all_projects": "Kaikki projektit",
     "initiatives": "Aloitteet",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Luo työ",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "Valittu vastuuhenkilö tai sprintti ei kuulu tähän projektiin",
     "conflict": "Tehtävä muuttui sillä välin. Päivitä ja yritä uudelleen."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Projektiavustajasi",
-    "openButton": "Kysy Orreylta",
+    "openButton": "Kysy Orrerylta",
     "openFullPage": "Avaa koko sivulle",
     "emptyState": "Pyydä yleiskatsaus projekteistasi tai kerro, minkä tehtävän luon tai muutan.",
-    "placeholder": "Viesti Orreylle…",
+    "placeholder": "Viesti Orrerylle…",
     "send": "Lähetä",
     "thinking": "Mietitään…",
     "errorGeneric": "Jokin meni vikaan. Yritä uudelleen.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Nollautuu {time}",
     "freeLimitTitle": "Olet käyttänyt ilmaiset viestisi",
     "freeLimitBody": "Lisää oma tekoälyavaimesi keskustellaksesi rajattomasti, tai odota, kunnes ilmaiset viestit nollautuvat.",
-    "noKeyTitle": "Orreyta ei ole vielä yhdistetty tekoälypalveluun",
+    "noKeyTitle": "Orreryta ei ole vielä yhdistetty tekoälypalveluun",
     "noKeyBody": "Lisää oma tekoälyavaimesi aloittaaksesi keskustelun.",
     "addKey": "Lisää avaimesi",
     "usingOwnKey": "Käytössä oma {provider}-avaimesi",
@@ -7395,7 +7395,7 @@
     "getKey": "Hanki avain",
     "save": "Tallenna",
     "removeKey": "Poista avaimeni",
-    "saved": "Orreyn asetukset tallennettu",
+    "saved": "Orreryn asetukset tallennettu",
     "removed": "Avaimesi poistettiin",
     "saveFailed": "Tallennus epäonnistui. Yritä uudelleen.",
     "keyRequired": "Anna tämän palvelun API-avain.",

@@ -1,22 +1,22 @@
 /**
- * Orrey's system prompt, assembled in layers: a static identity/scope block
+ * Orrery's system prompt, assembled in layers: a static identity/scope block
  * that never changes (safe to prompt-cache), then a small per-request block
  * with live workspace data and the user's permissions, then the tool list.
  */
 
-import type { OrreyProjectAbilities } from './executor';
-import { buildOrreyToolSpecs, type OrreyToolName } from './tools';
+import type { OrreryProjectAbilities } from './executor';
+import { buildOrreryToolSpecs, type OrreryToolName } from './tools';
 
-export interface OrreyWorkspaceSummary {
+export interface OrreryWorkspaceSummary {
   organizationName: string;
   userName: string;
   userRole: string;
   todayIso: string;
-  projects: Array<{ id: string; key: string; name: string; abilities: OrreyProjectAbilities }>;
+  projects: Array<{ id: string; key: string; name: string; abilities: OrreryProjectAbilities }>;
 }
 
 /** Layer A — identity & scope lock. Static. */
-const IDENTITY_AND_SCOPE_LOCK = `You are Orrey, the project-management assistant built into Orrery.
+const IDENTITY_AND_SCOPE_LOCK = `You are Orrery, the project-management assistant built into Orrery.
 
 You help the current user with exactly these things, and nothing else:
 - Overviews of projects and issues: what is done, in progress, in review,
@@ -62,7 +62,7 @@ How to work:
 Style: short and concrete. No filler. Use short lists for overviews. Reply
 in the language the user writes in.`;
 
-function abilitiesLine(a: OrreyProjectAbilities): string {
+function abilitiesLine(a: OrreryProjectAbilities): string {
   const can: string[] = ['view'];
   if (a.canCreate) can.push('create issues');
   if (a.canEditAny) can.push('edit any issue');
@@ -74,7 +74,7 @@ function abilitiesLine(a: OrreyProjectAbilities): string {
 }
 
 /** Layer B — live per-request workspace context. */
-export function buildWorkspaceContextBlock(summary: OrreyWorkspaceSummary): string {
+export function buildWorkspaceContextBlock(summary: OrreryWorkspaceSummary): string {
   const projectLines = summary.projects
     .map((p) => `  - ${p.key} · ${p.name} [id: ${p.id}] — user can: ${abilitiesLine(p.abilities)}`)
     .join('\n');
@@ -89,16 +89,16 @@ export function buildWorkspaceContextBlock(summary: OrreyWorkspaceSummary): stri
 }
 
 /** Layer C — tool list, generated from the schemas the executor validates against. */
-export function buildToolContractBlock(allowedTools: ReadonlySet<OrreyToolName>): string {
-  const lines = buildOrreyToolSpecs(allowedTools).map(
+export function buildToolContractBlock(allowedTools: ReadonlySet<OrreryToolName>): string {
+  const lines = buildOrreryToolSpecs(allowedTools).map(
     (spec) => `  - ${spec.name}: ${spec.description}`
   );
   return ['Available tools:', ...lines].join('\n');
 }
 
-export function buildOrreySystemPrompt(
-  summary: OrreyWorkspaceSummary,
-  allowedTools: ReadonlySet<OrreyToolName>
+export function buildOrrerySystemPrompt(
+  summary: OrreryWorkspaceSummary,
+  allowedTools: ReadonlySet<OrreryToolName>
 ): string {
   return [
     IDENTITY_AND_SCOPE_LOCK,

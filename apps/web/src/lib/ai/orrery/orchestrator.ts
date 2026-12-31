@@ -1,11 +1,11 @@
 /**
- * Orrey orchestrator: conversation persistence, key/model selection, the
+ * Orrery orchestrator: conversation persistence, key/model selection, the
  * free daily allowance, the tool-calling loop, and write proposals.
  *
  * Read tools run immediately. Write tools never do: each one is checked
  * against the user's project role and stored as a pending action on the
  * assistant message, and only runs when the user confirms it
- * (`confirmOrreyAction`). That keeps every change a deliberate user action
+ * (`confirmOrreryAction`). That keeps every change a deliberate user action
  * and stops instructions hidden in issue text from changing data.
  *
  * Returns one JSON result rather than a stream: replies usually depend on
@@ -19,40 +19,40 @@ import {
   db,
   eq,
   organizations,
-  orreyConversations,
-  orreyMessages,
+  orreryConversations,
+  orreryMessages,
   sql,
-  type OrreyMessageRole,
+  type OrreryMessageRole,
 } from '@orrery/db';
 import { normalizeWorkspaceAgentSettings } from '@/lib/agents/config';
 import { resolveOrganizationAccess } from '@/lib/auth/access-control';
 import { BudgetExhaustedError, runWithBudget, estimatePromptTokens } from '@/lib/ai/budget';
 import { evaluateInjectionRisk, UNTRUSTED_CONTENT_SYSTEM_PROMPT } from '@/lib/ai/safety/sandbox';
-import { buildOrreySystemPrompt, type OrreyWorkspaceSummary } from './system-prompt';
+import { buildOrrerySystemPrompt, type OrreryWorkspaceSummary } from './system-prompt';
 import {
   callProviderTurn,
-  OrreyProviderError,
-  type OrreyChatMessage,
-  type OrreyProvider,
+  OrreryProviderError,
+  type OrreryChatMessage,
+  type OrreryProvider,
 } from './providers';
 import {
-  checkOrreyWrite,
-  executeOrreyTool,
+  checkOrreryWrite,
+  executeOrreryTool,
   getProjectAbilities,
   isZodValidationError,
-  OrreyExecutionContext,
-  type OrreyToolResult,
-  type OrreyWriteTarget,
+  OrreryExecutionContext,
+  type OrreryToolResult,
+  type OrreryWriteTarget,
 } from './executor';
-import { ORREY_READ_TOOLS, ORREY_WRITE_TOOLS, type OrreyToolName } from './tools';
-import { resolveOrreyEngine, type OrreyEngine, type OrreyEngineSource } from './engine';
-import { getFreeUsage, refundFreeMessage, reserveFreeMessage, type OrreyFreeUsage } from './usage';
+import { ORRERY_READ_TOOLS, ORRERY_WRITE_TOOLS, type OrreryToolName } from './tools';
+import { resolveOrreryEngine, type OrreryEngine, type OrreryEngineSource } from './engine';
+import { getFreeUsage, refundFreeMessage, reserveFreeMessage, type OrreryFreeUsage } from './usage';
 
 const MAX_TOOL_ITERATIONS = 6;
 const MAX_HISTORY_MESSAGES = 20;
 const MAX_PROJECTS_IN_CONTEXT = 30;
 
-export interface RunOrreyParams {
+export interface RunOrreryParams {
   request: NextRequest;
   organizationId: string;
   userId: string;
@@ -61,53 +61,53 @@ export interface RunOrreyParams {
   message: string;
 }
 
-export type OrreyActionStatus = 'pending' | 'confirmed' | 'cancelled' | 'failed';
+export type OrreryActionStatus = 'pending' | 'confirmed' | 'cancelled' | 'failed';
 
-export interface OrreyPendingAction {
+export interface OrreryPendingAction {
   id: string;
-  name: OrreyToolName;
+  name: OrreryToolName;
   args: Record<string, unknown>;
-  target: OrreyWriteTarget;
-  status: OrreyActionStatus;
+  target: OrreryWriteTarget;
+  status: OrreryActionStatus;
   /** Set after it runs: the created/updated issue key, or the failure reason. */
   resultKey?: string | null;
   resultMessage?: string | null;
 }
 
-export interface OrreyToolCallSummary {
-  name: OrreyToolName;
+export interface OrreryToolCallSummary {
+  name: OrreryToolName;
   outcome: 'ok' | 'denied' | 'error' | 'proposed';
   message?: string;
-  action?: OrreyPendingAction;
+  action?: OrreryPendingAction;
 }
 
-export interface OrreyAccessInfo {
-  source: OrreyEngineSource;
-  provider: OrreyProvider;
+export interface OrreryAccessInfo {
+  source: OrreryEngineSource;
+  provider: OrreryProvider;
   model: string;
   /** Present only when running on the free platform allowance. */
-  freeUsage: OrreyFreeUsage | null;
+  freeUsage: OrreryFreeUsage | null;
 }
 
-export type RunOrreyResult =
+export type RunOrreryResult =
   | {
       kind: 'reply';
       conversationId: string;
       messageId: string;
       reply: string;
-      toolCalls: OrreyToolCallSummary[];
-      access: OrreyAccessInfo;
+      toolCalls: OrreryToolCallSummary[];
+      access: OrreryAccessInfo;
     }
-  | { kind: 'free_limit_reached'; freeUsage: OrreyFreeUsage }
+  | { kind: 'free_limit_reached'; freeUsage: OrreryFreeUsage }
   | { kind: 'no_key' }
   | { kind: 'budget_exhausted' }
-  | { kind: 'provider_error'; code: OrreyProviderError['code']; detail: string };
+  | { kind: 'provider_error'; code: OrreryProviderError['code']; detail: string };
 
 async function buildWorkspaceSummary(
-  ctx: OrreyExecutionContext,
+  ctx: OrreryExecutionContext,
   organizationId: string,
   userName: string
-): Promise<OrreyWorkspaceSummary> {
+): Promise<OrreryWorkspaceSummary> {
   const [access, projects, [org]] = await Promise.all([
     resolveOrganizationAccess(ctx.userId, organizationId),
     ctx.projects(),
@@ -130,9 +130,9 @@ async function buildWorkspaceSummary(
 }
 
 /** Read tools always; each write tool only if the user's role allows it somewhere. */
-function allowedToolsFor(summary: OrreyWorkspaceSummary): Set<OrreyToolName> {
-  const allowed = new Set<OrreyToolName>(ORREY_READ_TOOLS);
-  const any = (pick: (a: OrreyWorkspaceSummary['projects'][number]['abilities']) => boolean) =>
+function allowedToolsFor(summary: OrreryWorkspaceSummary): Set<OrreryToolName> {
+  const allowed = new Set<OrreryToolName>(ORRERY_READ_TOOLS);
+  const any = (pick: (a: OrreryWorkspaceSummary['projects'][number]['abilities']) => boolean) =>
     summary.projects.some((p) => pick(p.abilities));
   if (any((a) => a.canCreate)) allowed.add('create_issue');
   if (any((a) => a.canEditOwn)) allowed.add('update_issue');
@@ -142,14 +142,14 @@ function allowedToolsFor(summary: OrreyWorkspaceSummary): Set<OrreyToolName> {
   return allowed;
 }
 
-function summarizeToolResult(name: OrreyToolName, result: OrreyToolResult): OrreyToolCallSummary {
+function summarizeToolResult(name: OrreryToolName, result: OrreryToolResult): OrreryToolCallSummary {
   if (result.outcome === 'ok') return { name, outcome: 'ok' };
   if (result.outcome === 'denied') return { name, outcome: 'denied', message: result.message };
   return { name, outcome: 'error', message: result.message };
 }
 
-async function loadHistory(conversationId: string): Promise<OrreyChatMessage[]> {
-  const rows = await db.query.orreyMessages.findMany({
+async function loadHistory(conversationId: string): Promise<OrreryChatMessage[]> {
+  const rows = await db.query.orreryMessages.findMany({
     where: (table, { eq: eqOp }) => eqOp(table.conversationId, conversationId),
     orderBy: (table, { desc }) => [desc(table.createdAt)],
     limit: MAX_HISTORY_MESSAGES,
@@ -167,12 +167,12 @@ async function loadHistory(conversationId: string): Promise<OrreyChatMessage[]> 
 async function persistTurn(
   conversationId: string,
   organizationId: string,
-  role: OrreyMessageRole,
+  role: OrreryMessageRole,
   content: string,
-  toolCalls?: OrreyToolCallSummary[]
+  toolCalls?: OrreryToolCallSummary[]
 ): Promise<string> {
   const [row] = await db
-    .insert(orreyMessages)
+    .insert(orreryMessages)
     .values({
       conversationId,
       organizationId,
@@ -180,11 +180,11 @@ async function persistTurn(
       content,
       toolCalls: toolCalls && toolCalls.length > 0 ? toolCalls : null,
     })
-    .returning({ id: orreyMessages.id });
+    .returning({ id: orreryMessages.id });
   await db
-    .update(orreyConversations)
+    .update(orreryConversations)
     .set({ updatedAt: new Date() })
-    .where(eq(orreyConversations.id, conversationId));
+    .where(eq(orreryConversations.id, conversationId));
   return row!.id;
 }
 
@@ -196,7 +196,7 @@ async function ensureConversation(
 ): Promise<string> {
   if (conversationId) {
     // A conversation belongs to exactly the user and workspace that started it.
-    const row = await db.query.orreyConversations.findFirst({
+    const row = await db.query.orreryConversations.findFirst({
       where: (table, { and: andOp, eq: eqOp }) =>
         andOp(
           eqOp(table.id, conversationId),
@@ -207,10 +207,10 @@ async function ensureConversation(
     if (row) return row.id;
   }
   const [created] = await db
-    .insert(orreyConversations)
+    .insert(orreryConversations)
     .values({ organizationId, userId, title: firstMessage.slice(0, 80) })
     .returning();
-  if (!created) throw new Error('Failed to create Orrey conversation');
+  if (!created) throw new Error('Failed to create Orrery conversation');
   return created.id;
 }
 
@@ -225,11 +225,11 @@ async function workspaceSafetyMode(organizationId: string): Promise<'off' | 'war
 }
 
 /** What the user is running on right now, for the settings and chat header. */
-export async function getOrreyAccess(
+export async function getOrreryAccess(
   userId: string,
   organizationId: string
-): Promise<OrreyAccessInfo | null> {
-  const engine = await resolveOrreyEngine(userId, organizationId);
+): Promise<OrreryAccessInfo | null> {
+  const engine = await resolveOrreryEngine(userId, organizationId);
   if (!engine) return null;
   return {
     source: engine.source,
@@ -240,13 +240,13 @@ export async function getOrreyAccess(
 }
 
 async function runModelLoop(
-  ctx: OrreyExecutionContext,
-  engine: OrreyEngine,
+  ctx: OrreryExecutionContext,
+  engine: OrreryEngine,
   systemPrompt: string,
-  history: OrreyChatMessage[],
-  allowedTools: ReadonlySet<OrreyToolName>,
+  history: OrreryChatMessage[],
+  allowedTools: ReadonlySet<OrreryToolName>,
   safetyMode: 'off' | 'warn' | 'strict',
-  toolCallSummaries: OrreyToolCallSummary[]
+  toolCallSummaries: OrreryToolCallSummary[]
 ): Promise<{
   value: string;
   usage: { inputTokens: number; outputTokens: number; status: 'success' };
@@ -286,10 +286,10 @@ async function runModelLoop(
           outcome: 'denied',
           message: 'Not allowed for your role',
         });
-      } else if (ORREY_WRITE_TOOLS.has(call.name)) {
-        const check = await checkOrreyWrite(ctx, call.name, call.args);
+      } else if (ORRERY_WRITE_TOOLS.has(call.name)) {
+        const check = await checkOrreryWrite(ctx, call.name, call.args);
         if (check.ok) {
-          const action: OrreyPendingAction = {
+          const action: OrreryPendingAction = {
             id: createId(),
             name: call.name,
             args: check.args,
@@ -310,9 +310,9 @@ async function runModelLoop(
           resultForModel = { error: check.message };
         }
       } else {
-        let result: OrreyToolResult;
+        let result: OrreryToolResult;
         try {
-          result = await executeOrreyTool(ctx, call.name, call.args);
+          result = await executeOrreryTool(ctx, call.name, call.args);
         } catch (err) {
           result = {
             outcome: 'error',
@@ -357,18 +357,18 @@ async function runModelLoop(
   };
 }
 
-export async function runOrrey(params: RunOrreyParams): Promise<RunOrreyResult> {
-  const engine = await resolveOrreyEngine(params.userId, params.organizationId);
+export async function runOrrery(params: RunOrreryParams): Promise<RunOrreryResult> {
+  const engine = await resolveOrreryEngine(params.userId, params.organizationId);
   if (!engine) return { kind: 'no_key' };
 
-  let freeUsage: OrreyFreeUsage | null = null;
+  let freeUsage: OrreryFreeUsage | null = null;
   if (engine.source === 'platform') {
     freeUsage = await reserveFreeMessage(params.userId);
     if (!freeUsage)
       return { kind: 'free_limit_reached', freeUsage: await getFreeUsage(params.userId) };
   }
 
-  const ctx = new OrreyExecutionContext(params.request, params.userId);
+  const ctx = new OrreryExecutionContext(params.request, params.userId);
   try {
     const conversationId = await ensureConversation(
       params.organizationId,
@@ -383,12 +383,12 @@ export async function runOrrey(params: RunOrreyParams): Promise<RunOrreyResult> 
     ]);
 
     const allowedTools = allowedToolsFor(summary);
-    const systemPrompt = `${buildOrreySystemPrompt(summary, allowedTools)}\n\n${UNTRUSTED_CONTENT_SYSTEM_PROMPT}`;
-    const history: OrreyChatMessage[] = [
+    const systemPrompt = `${buildOrrerySystemPrompt(summary, allowedTools)}\n\n${UNTRUSTED_CONTENT_SYSTEM_PROMPT}`;
+    const history: OrreryChatMessage[] = [
       ...priorHistory,
       { role: 'user', content: params.message },
     ];
-    const toolCallSummaries: OrreyToolCallSummary[] = [];
+    const toolCallSummaries: OrreryToolCallSummary[] = [];
     const loop = () =>
       runModelLoop(ctx, engine, systemPrompt, history, allowedTools, safetyMode, toolCallSummaries);
 
@@ -437,18 +437,18 @@ export async function runOrrey(params: RunOrreyParams): Promise<RunOrreyResult> 
   } catch (err) {
     if (engine.source === 'platform') await refundFreeMessage(params.userId);
     if (err instanceof BudgetExhaustedError) return { kind: 'budget_exhausted' };
-    if (err instanceof OrreyProviderError)
+    if (err instanceof OrreryProviderError)
       return { kind: 'provider_error', code: err.code, detail: err.message };
     throw err;
   }
 }
 
-export type ConfirmOrreyActionResult =
-  | { kind: 'done'; action: OrreyPendingAction }
+export type ConfirmOrreryActionResult =
+  | { kind: 'done'; action: OrreryPendingAction }
   | { kind: 'not_found' }
-  | { kind: 'already_handled'; action: OrreyPendingAction };
+  | { kind: 'already_handled'; action: OrreryPendingAction };
 
-function resultKeyFrom(result: OrreyToolResult): string | null {
+function resultKeyFrom(result: OrreryToolResult): string | null {
   if (result.outcome !== 'ok' || !result.data || typeof result.data !== 'object') return null;
   const data = result.data as Record<string, unknown>;
   const issue = (data.issue as Record<string, unknown> | undefined) ?? data;
@@ -461,68 +461,68 @@ function resultKeyFrom(result: OrreyToolResult): string | null {
  * status flips from `pending` atomically first, so a double click cannot run
  * it twice.
  */
-export async function confirmOrreyAction(params: {
+export async function confirmOrreryAction(params: {
   request: NextRequest;
   userId: string;
   organizationId: string;
   messageId: string;
   actionId: string;
   decision: 'confirm' | 'cancel';
-}): Promise<ConfirmOrreyActionResult> {
+}): Promise<ConfirmOrreryActionResult> {
   const [row] = await db
     .select({
-      id: orreyMessages.id,
-      conversationId: orreyMessages.conversationId,
-      toolCalls: orreyMessages.toolCalls,
+      id: orreryMessages.id,
+      conversationId: orreryMessages.conversationId,
+      toolCalls: orreryMessages.toolCalls,
     })
-    .from(orreyMessages)
-    .innerJoin(orreyConversations, eq(orreyConversations.id, orreyMessages.conversationId))
+    .from(orreryMessages)
+    .innerJoin(orreryConversations, eq(orreryConversations.id, orreryMessages.conversationId))
     .where(
       and(
-        eq(orreyMessages.id, params.messageId),
-        eq(orreyMessages.organizationId, params.organizationId),
-        eq(orreyConversations.userId, params.userId),
-        eq(orreyConversations.organizationId, params.organizationId)
+        eq(orreryMessages.id, params.messageId),
+        eq(orreryMessages.organizationId, params.organizationId),
+        eq(orreryConversations.userId, params.userId),
+        eq(orreryConversations.organizationId, params.organizationId)
       )
     )
     .limit(1);
   if (!row || !Array.isArray(row.toolCalls)) return { kind: 'not_found' };
 
-  const calls = row.toolCalls as OrreyToolCallSummary[];
+  const calls = row.toolCalls as OrreryToolCallSummary[];
   const index = calls.findIndex((c) => c.action?.id === params.actionId);
   const action = index >= 0 ? calls[index]!.action : undefined;
   if (!action) return { kind: 'not_found' };
   if (action.status !== 'pending') return { kind: 'already_handled', action };
 
-  const writeStatus = async (next: OrreyPendingAction, expect: OrreyActionStatus | null) => {
+  const writeStatus = async (next: OrreryPendingAction, expect: OrreryActionStatus | null) => {
     const updated = calls.map((c, i) => (i === index ? { ...c, action: next } : c));
     // Compare-and-set on the action's status inside the stored JSON array.
     const statusMatches =
       expect === null
         ? undefined
-        : sql`(${orreyMessages.toolCalls} -> ${index}::int -> 'action' ->> 'status') = ${expect}`;
+        : sql`(${orreryMessages.toolCalls} -> ${index}::int -> 'action' ->> 'status') = ${expect}`;
     const result = await db
-      .update(orreyMessages)
+      .update(orreryMessages)
       .set({ toolCalls: updated })
-      .where(and(eq(orreyMessages.id, row.id), statusMatches))
-      .returning({ id: orreyMessages.id });
+      .where(and(eq(orreryMessages.id, row.id), statusMatches))
+      .returning({ id: orreryMessages.id });
     return result.length > 0;
   };
 
   if (params.decision === 'cancel') {
-    const next: OrreyPendingAction = { ...action, status: 'cancelled' };
+    const next: OrreryPendingAction = { ...action, status: 'cancelled' };
     if (!(await writeStatus(next, 'pending'))) return { kind: 'already_handled', action };
     return { kind: 'done', action: next };
   }
 
   // Claim it before running so a second click finds it no longer pending.
-  const claimed: OrreyPendingAction = { ...action, status: 'confirmed' };
+  const claimed: OrreryPendingAction = { ...action, status: 'confirmed' };
   if (!(await writeStatus(claimed, 'pending'))) return { kind: 'already_handled', action };
 
-  const ctx = new OrreyExecutionContext(params.request, params.userId);
-  let result: OrreyToolResult;
+  const ctx = new OrreryExecutionContext(params.request, params.userId);
+  let result: OrreryToolResult;
   try {
-    result = await executeOrreyTool(ctx, action.name, action.args);
+    result = await executeOrreryTool(ctx, action.name, action.args);
   } catch (err) {
     result = {
       outcome: 'error',
@@ -531,7 +531,7 @@ export async function confirmOrreyAction(params: {
     };
   }
 
-  const finished: OrreyPendingAction =
+  const finished: OrreryPendingAction =
     result.outcome === 'ok'
       ? { ...claimed, resultKey: resultKeyFrom(result) ?? action.target.issueKey }
       : { ...claimed, status: 'failed', resultMessage: result.message };

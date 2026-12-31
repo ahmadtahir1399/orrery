@@ -47,7 +47,7 @@
     "ai_transparency": "Transparência da IA",
     "all_projects": "Todos os projetos",
     "initiatives": "Iniciativas",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Criar tarefa",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "O responsável ou o sprint selecionado não pertence a este projeto",
     "conflict": "A tarefa foi alterada entretanto. Atualize e tente novamente."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Seu assistente de projetos",
-    "openButton": "Perguntar ao Orrey",
+    "openButton": "Perguntar ao Orrery",
     "openFullPage": "Abrir em página inteira",
     "emptyState": "Peça um resumo dos seus projetos ou diga qual issue criar ou alterar.",
-    "placeholder": "Mensagem para o Orrey…",
+    "placeholder": "Mensagem para o Orrery…",
     "send": "Enviar",
     "thinking": "Pensando…",
     "errorGeneric": "Algo deu errado. Tente novamente.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Reinicia {time}",
     "freeLimitTitle": "Você usou suas mensagens grátis",
     "freeLimitBody": "Adicione sua própria chave de IA para conversar sem limites, ou espere suas mensagens grátis reiniciarem.",
-    "noKeyTitle": "O Orrey ainda não está conectado a um provedor de IA",
+    "noKeyTitle": "O Orrery ainda não está conectado a um provedor de IA",
     "noKeyBody": "Adicione sua própria chave de IA para começar a conversar.",
     "addKey": "Adicionar sua chave",
     "usingOwnKey": "Usando sua chave {provider}",
@@ -7395,7 +7395,7 @@
     "getKey": "Obter uma chave",
     "save": "Salvar",
     "removeKey": "Remover minha chave",
-    "saved": "Configurações do Orrey salvas",
+    "saved": "Configurações do Orrery salvas",
     "removed": "Sua chave foi removida",
     "saveFailed": "Não foi possível salvar. Tente novamente.",
     "keyRequired": "Informe uma chave de API para este provedor.",

@@ -1,16 +1,16 @@
 /**
- * Providers a user can connect to Orrey with their own key. Safe to import
+ * Providers a user can connect to Orrery with their own key. Safe to import
  * from client components: no secrets, no server-only modules.
  *
  * Model ids are suggestions only. Users can type any model their key can
  * reach, because providers rename and retire models often.
  */
 
-export const ORREY_PROVIDERS = ['gemini', 'anthropic', 'openai', 'xai', 'openrouter'] as const;
+export const ORRERY_PROVIDERS = ['gemini', 'anthropic', 'openai', 'xai', 'openrouter'] as const;
 
-export type OrreyProvider = (typeof ORREY_PROVIDERS)[number];
+export type OrreryProvider = (typeof ORRERY_PROVIDERS)[number];
 
-export interface OrreyProviderInfo {
+export interface OrreryProviderInfo {
   /** Brand name, shown as-is in every locale. */
   label: string;
   defaultModel: string;
@@ -21,7 +21,7 @@ export interface OrreyProviderInfo {
   keyUrl: string;
 }
 
-export const ORREY_PROVIDER_INFO: Record<OrreyProvider, OrreyProviderInfo> = {
+export const ORRERY_PROVIDER_INFO: Record<OrreryProvider, OrreryProviderInfo> = {
   gemini: {
     label: 'Google Gemini',
     defaultModel: 'gemini-flash-lite-latest',
@@ -63,6 +63,6 @@ export const ORREY_PROVIDER_INFO: Record<OrreyProvider, OrreyProviderInfo> = {
   },
 };
 
-export function isOrreyProvider(value: unknown): value is OrreyProvider {
-  return typeof value === 'string' && (ORREY_PROVIDERS as readonly string[]).includes(value);
+export function isOrreryProvider(value: unknown): value is OrreryProvider {
+  return typeof value === 'string' && (ORRERY_PROVIDERS as readonly string[]).includes(value);
 }

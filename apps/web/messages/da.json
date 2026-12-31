@@ -47,7 +47,7 @@
     "ai_transparency": "AI-transparens",
     "all_projects": "Alle projekter",
     "initiatives": "Initiativer",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Opret opgave",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "Den valgte ansvarlige eller sprint hører ikke til dette projekt",
     "conflict": "Opgaven er ændret i mellemtiden. Opdater, og prøv igen."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Din projektassistent",
-    "openButton": "Spørg Orrey",
+    "openButton": "Spørg Orrery",
     "openFullPage": "Åbn i fuld side",
     "emptyState": "Bed om et overblik over dine projekter, eller fortæl mig hvilken opgave jeg skal oprette eller ændre.",
-    "placeholder": "Skriv til Orrey…",
+    "placeholder": "Skriv til Orrery…",
     "send": "Send",
     "thinking": "Tænker…",
     "errorGeneric": "Noget gik galt. Prøv igen.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Nulstilles {time}",
     "freeLimitTitle": "Du har brugt dine gratis beskeder",
     "freeLimitBody": "Tilføj din egen AI-nøgle for at chatte uden grænser, eller vent til dine gratis beskeder nulstilles.",
-    "noKeyTitle": "Orrey er endnu ikke forbundet til en AI-udbyder",
+    "noKeyTitle": "Orrery er endnu ikke forbundet til en AI-udbyder",
     "noKeyBody": "Tilføj din egen AI-nøgle for at begynde at chatte.",
     "addKey": "Tilføj din nøgle",
     "usingOwnKey": "Bruger din {provider}-nøgle",
@@ -7395,7 +7395,7 @@
     "getKey": "Hent en nøgle",
     "save": "Gem",
     "removeKey": "Fjern min nøgle",
-    "saved": "Orrey-indstillinger gemt",
+    "saved": "Orrery-indstillinger gemt",
     "removed": "Din nøgle blev fjernet",
     "saveFailed": "Kunne ikke gemme. Prøv igen.",
     "keyRequired": "Indtast en API-nøgle til denne udbyder.",

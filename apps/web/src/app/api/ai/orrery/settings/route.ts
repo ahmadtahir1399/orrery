@@ -1,9 +1,9 @@
 /**
- * /api/ai/orrey/settings — the caller's own Orrey key and model.
+ * /api/ai/orrery/settings — the caller's own Orrery key and model.
  *
  * GET ?organizationId=  → { personal, access }
  *   personal: the saved provider/model/key preview, or null (never the key)
- *   access:   what Orrey runs on for this user in this workspace right now,
+ *   access:   what Orrery runs on for this user in this workspace right now,
  *             including the free allowance when on the platform key
  * PUT { provider, model, apiKey? } → save (apiKey optional only to change
  *   the model of the provider already saved)
@@ -17,14 +17,14 @@ import { auth } from '@/auth';
 import { aiDisabledResponse, isAiFeatureEnabled } from '@/lib/ai/feature-gate';
 import { resolveOrganizationAccess } from '@/lib/auth/access-control';
 import { consumeRateLimit } from '@/lib/server/rate-limit';
-import { ORREY_PROVIDERS } from '@/lib/ai/orrey/catalog';
+import { ORRERY_PROVIDERS } from '@/lib/ai/orrery/catalog';
 import {
   deletePersonalSettings,
   getPersonalSettings,
-  OrreyKeyRequiredError,
+  OrreryKeyRequiredError,
   savePersonalSettings,
-} from '@/lib/ai/orrey/engine';
-import { getOrreyAccess } from '@/lib/ai/orrey/orchestrator';
+} from '@/lib/ai/orrery/engine';
+import { getOrreryAccess } from '@/lib/ai/orrery/orchestrator';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -32,7 +32,7 @@ export const runtime = 'nodejs';
 const querySchema = z.object({ organizationId: z.string().min(1).max(64) });
 
 const saveSchema = z.object({
-  provider: z.enum(ORREY_PROVIDERS),
+  provider: z.enum(ORRERY_PROVIDERS),
   model: z
     .string()
     .trim()
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
 
   const [personal, current] = await Promise.all([
     getPersonalSettings(userId),
-    getOrreyAccess(userId, query.data.organizationId),
+    getOrreryAccess(userId, query.data.organizationId),
   ]);
   return NextResponse.json({ personal, access: current });
 }
@@ -81,7 +81,7 @@ export async function PUT(request: NextRequest) {
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const rl = await consumeRateLimit({
-    bucket: 'orrey-settings',
+    bucket: 'orrery-settings',
     key: userId,
     limit: 10,
     windowSec: 60,
@@ -105,10 +105,10 @@ export async function PUT(request: NextRequest) {
     const personal = await savePersonalSettings(userId, body.data);
     return NextResponse.json({ personal });
   } catch (err) {
-    if (err instanceof OrreyKeyRequiredError) {
+    if (err instanceof OrreryKeyRequiredError) {
       return NextResponse.json({ error: err.message, code: 'key_required' }, { status: 400 });
     }
-    console.error('Saving Orrey settings failed:', err);
+    console.error('Saving Orrery settings failed:', err);
     return NextResponse.json({ error: 'Unexpected error' }, { status: 500 });
   }
 }

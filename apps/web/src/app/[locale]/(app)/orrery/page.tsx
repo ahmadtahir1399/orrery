@@ -4,14 +4,14 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { WorkspaceRequiredNotice } from '@/components/layout/workspace-required-notice';
 import { userHasWorkspaceAccess } from '@/lib/auth/workspace-access';
-import { OrreyClient } from './orrey-client';
+import { OrreryClient } from './orrery-client';
 
 export async function generateMetadata(): Promise<Metadata> {
   const tNav = await getTranslations('nav');
-  return { title: `${tNav('orrey')} | Orrery` };
+  return { title: `${tNav('orrery')} | Orrery` };
 }
 
-export default async function OrreyPage() {
+export default async function OrreryPage() {
   const session = await auth();
   if (!session?.user?.id) {
     redirect('/auth/signin');
@@ -19,5 +19,5 @@ export default async function OrreyPage() {
   if (!(await userHasWorkspaceAccess(session.user.id))) {
     return <WorkspaceRequiredNotice />;
   }
-  return <OrreyClient />;
+  return <OrreryClient />;
 }

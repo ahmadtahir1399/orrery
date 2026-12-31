@@ -1,5 +1,5 @@
 /**
- * Provider adapters for Orrey's tool-calling loop.
+ * Provider adapters for Orrery's tool-calling loop.
  *
  * Each adapter speaks exactly one round of "send messages + tool specs,
  * get back either final text or a list of tool calls to run" — the actual
@@ -15,14 +15,14 @@
 
 import { wrapUntrustedContent } from '@/lib/ai/safety/sandbox';
 import { geminiFallbackModel } from '@/lib/ai/llm-providers';
-import type { OrreyProvider } from './catalog';
-import { buildOrreyToolSpecs, type OrreyToolName } from './tools';
+import type { OrreryProvider } from './catalog';
+import { buildOrreryToolSpecs, type OrreryToolName } from './tools';
 
-export type { OrreyProvider } from './catalog';
+export type { OrreryProvider } from './catalog';
 
 export interface ProviderToolCall {
   id: string;
-  name: OrreyToolName;
+  name: OrreryToolName;
   args: unknown;
 }
 
@@ -35,23 +35,23 @@ export interface ProviderTurnResult {
   usage: { inputTokens: number; outputTokens: number };
 }
 
-export type OrreyChatMessage =
+export type OrreryChatMessage =
   | { role: 'system'; content: string }
   | { role: 'user'; content: string }
   | { role: 'assistant'; content: string | null; raw?: unknown }
-  | { role: 'tool_result'; toolCallId: string; name: OrreyToolName; result: unknown };
+  | { role: 'tool_result'; toolCallId: string; name: OrreryToolName; result: unknown };
 
-export class OrreyProviderError extends Error {
+export class OrreryProviderError extends Error {
   constructor(
     public code: 'network_error' | 'provider_busy' | 'provider_auth' | 'provider_error',
     message: string
   ) {
     super(message);
-    this.name = 'OrreyProviderError';
+    this.name = 'OrreryProviderError';
   }
 }
 
-type OpenAiCompatibleProvider = Exclude<OrreyProvider, 'anthropic'>;
+type OpenAiCompatibleProvider = Exclude<OrreryProvider, 'anthropic'>;
 
 const CHAT_COMPLETIONS_URL: Record<OpenAiCompatibleProvider, string> = {
   gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
@@ -60,7 +60,7 @@ const CHAT_COMPLETIONS_URL: Record<OpenAiCompatibleProvider, string> = {
   openrouter: 'https://openrouter.ai/api/v1/chat/completions',
 };
 
-const PROVIDER_LABEL: Record<OrreyProvider, string> = {
+const PROVIDER_LABEL: Record<OrreryProvider, string> = {
   gemini: 'Gemini',
   openai: 'OpenAI',
   xai: 'xAI',
@@ -80,20 +80,20 @@ const MAX_TOOL_RESULT_CHARS = 8000;
 async function fetchOrThrowProviderError(
   url: string,
   init: RequestInit,
-  provider: OrreyProvider
+  provider: OrreryProvider
 ): Promise<Response> {
   try {
     return await fetch(url, { ...init, cache: 'no-store' });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    throw new OrreyProviderError(
+    throw new OrreryProviderError(
       'network_error',
       `Could not reach ${PROVIDER_LABEL[provider]}: ${message}`
     );
   }
 }
 
-async function throwForStatus(response: Response, provider: OrreyProvider): Promise<never> {
+async function throwForStatus(response: Response, provider: OrreryProvider): Promise<never> {
   const detail = await response.text().catch(() => '');
   const code =
     response.status === 401 || response.status === 403
@@ -101,7 +101,7 @@ async function throwForStatus(response: Response, provider: OrreyProvider): Prom
       : response.status === 429 || response.status === 503
         ? 'provider_busy'
         : 'provider_error';
-  throw new OrreyProviderError(
+  throw new OrreryProviderError(
     code,
     `${PROVIDER_LABEL[provider]} returned ${response.status}: ${detail.slice(0, 200)}`
   );
@@ -116,10 +116,10 @@ async function callOpenAiCompatible(
   apiKey: string,
   model: string,
   system: string,
-  history: OrreyChatMessage[],
-  allowedTools: ReadonlySet<OrreyToolName>
+  history: OrreryChatMessage[],
+  allowedTools: ReadonlySet<OrreryToolName>
 ): Promise<ProviderTurnResult> {
-  const tools = buildOrreyToolSpecs(allowedTools).map((spec) => ({
+  const tools = buildOrreryToolSpecs(allowedTools).map((spec) => ({
     type: 'function',
     function: { name: spec.name, description: spec.description, parameters: spec.parameters },
   }));
@@ -176,7 +176,7 @@ async function callOpenAiCompatible(
 
   const toolCalls: ProviderToolCall[] = rawToolCalls.map((call, index) => ({
     id: call.id || `call_${index}`,
-    name: call.function?.name as OrreyToolName,
+    name: call.function?.name as OrreryToolName,
     args: safeJsonParse(call.function?.arguments ?? '{}'),
   }));
 
@@ -195,10 +195,10 @@ async function callAnthropic(
   apiKey: string,
   model: string,
   system: string,
-  history: OrreyChatMessage[],
-  allowedTools: ReadonlySet<OrreyToolName>
+  history: OrreryChatMessage[],
+  allowedTools: ReadonlySet<OrreryToolName>
 ): Promise<ProviderTurnResult> {
-  const tools = buildOrreyToolSpecs(allowedTools).map((spec) => ({
+  const tools = buildOrreryToolSpecs(allowedTools).map((spec) => ({
     name: spec.name,
     description: spec.description,
     input_schema: spec.parameters,
@@ -257,7 +257,7 @@ async function callAnthropic(
     .filter((b) => b.type === 'tool_use')
     .map((block) => ({
       id: String(block.id),
-      name: block.name as OrreyToolName,
+      name: block.name as OrreryToolName,
       args: block.input,
     }));
   const text = blocks
@@ -286,12 +286,12 @@ function safeJsonParse(text: string): unknown {
 }
 
 export async function callProviderTurn(
-  provider: OrreyProvider,
+  provider: OrreryProvider,
   apiKey: string,
   model: string,
   system: string,
-  history: OrreyChatMessage[],
-  allowedTools: ReadonlySet<OrreyToolName>
+  history: OrreryChatMessage[],
+  allowedTools: ReadonlySet<OrreryToolName>
 ): Promise<ProviderTurnResult> {
   if (provider === 'anthropic') return callAnthropic(apiKey, model, system, history, allowedTools);
   if (provider === 'gemini') {
@@ -299,7 +299,7 @@ export async function callProviderTurn(
       return await callOpenAiCompatible('gemini', apiKey, model, system, history, allowedTools);
     } catch (err) {
       // Free-tier Gemini models are often briefly busy; the sibling alias rarely is.
-      if (err instanceof OrreyProviderError && err.code === 'provider_busy') {
+      if (err instanceof OrreryProviderError && err.code === 'provider_busy') {
         return callOpenAiCompatible(
           'gemini',
           apiKey,

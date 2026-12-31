@@ -6,21 +6,21 @@ import { Bot, MessageSquare, SquarePen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useOrganization } from '@/lib/hooks/use-organization';
-import { OrreyAccessLine, OrreyChat } from '@/components/ai/orrey/orrey-chat';
-import { OrreySettingsDialog } from '@/components/ai/orrey/orrey-settings-dialog';
+import { OrreryAccessLine, OrreryChat } from '@/components/ai/orrery/orrery-chat';
+import { OrrerySettingsDialog } from '@/components/ai/orrery/orrery-settings-dialog';
 import {
-  useOrreyChat,
-  useOrreyConversations,
-  useOrreySettings,
-} from '@/components/ai/orrey/use-orrey';
+  useOrreryChat,
+  useOrreryConversations,
+  useOrrerySettings,
+} from '@/components/ai/orrery/use-orrery';
 
-export function OrreyClient() {
-  const t = useTranslations('orrey');
+export function OrreryClient() {
+  const t = useTranslations('orrery');
   const format = useFormatter();
   const organizationId = useOrganization((s) => s.currentOrganizationId);
-  const chat = useOrreyChat(organizationId);
-  const settings = useOrreySettings(organizationId);
-  const conversations = useOrreyConversations(organizationId);
+  const chat = useOrreryChat(organizationId);
+  const settings = useOrrerySettings(organizationId);
+  const conversations = useOrreryConversations(organizationId);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
@@ -84,10 +84,10 @@ export function OrreyClient() {
               {t('newChat')}
             </Button>
           </div>
-          <OrreyAccessLine settings={settings.data} onOpenSettings={() => setSettingsOpen(true)} />
+          <OrreryAccessLine settings={settings.data} onOpenSettings={() => setSettingsOpen(true)} />
         </header>
         <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
-          <OrreyChat
+          <OrreryChat
             chat={chat}
             disabled={!organizationId}
             onOpenSettings={() => setSettingsOpen(true)}
@@ -95,7 +95,7 @@ export function OrreyClient() {
         </div>
       </section>
 
-      <OrreySettingsDialog
+      <OrrerySettingsDialog
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
         organizationId={organizationId}

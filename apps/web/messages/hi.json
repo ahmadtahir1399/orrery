@@ -47,7 +47,7 @@
     "ai_transparency": "AI पारदर्शिता",
     "all_projects": "सभी प्रोजेक्ट",
     "initiatives": "पहलें",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "इश्यू बनाएं",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "चुना गया असाइनी या स्प्रिंट इस प्रोजेक्ट का हिस्सा नहीं है",
     "conflict": "इस बीच इश्यू बदल गया। रीफ़्रेश करके फिर से कोशिश करें।"
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "आपका प्रोजेक्ट सहायक",
-    "openButton": "Orrey से पूछें",
+    "openButton": "Orrery से पूछें",
     "openFullPage": "पूरे पेज में खोलें",
     "emptyState": "अपने प्रोजेक्ट्स का सार माँगें, या बताएँ कि कौन-सा इश्यू बनाना या बदलना है।",
-    "placeholder": "Orrey को संदेश लिखें…",
+    "placeholder": "Orrery को संदेश लिखें…",
     "send": "भेजें",
     "thinking": "सोच रहा है…",
     "errorGeneric": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
@@ -7376,7 +7376,7 @@
     "freeResets": "रीसेट {time}",
     "freeLimitTitle": "आपने अपने मुफ़्त संदेश इस्तेमाल कर लिए हैं",
     "freeLimitBody": "बिना सीमा चैट करने के लिए अपनी AI कुंजी जोड़ें, या मुफ़्त संदेश रीसेट होने तक प्रतीक्षा करें।",
-    "noKeyTitle": "Orrey अभी किसी AI प्रदाता से जुड़ा नहीं है",
+    "noKeyTitle": "Orrery अभी किसी AI प्रदाता से जुड़ा नहीं है",
     "noKeyBody": "चैट शुरू करने के लिए अपनी AI कुंजी जोड़ें।",
     "addKey": "अपनी कुंजी जोड़ें",
     "usingOwnKey": "आपकी {provider} कुंजी इस्तेमाल हो रही है",
@@ -7395,7 +7395,7 @@
     "getKey": "कुंजी पाएँ",
     "save": "सेव करें",
     "removeKey": "मेरी कुंजी हटाएँ",
-    "saved": "Orrey सेटिंग्स सेव हो गईं",
+    "saved": "Orrery सेटिंग्स सेव हो गईं",
     "removed": "आपकी कुंजी हटा दी गई",
     "saveFailed": "सेव नहीं हो सका। कृपया फिर से कोशिश करें।",
     "keyRequired": "इस प्रदाता के लिए API कुंजी डालें।",

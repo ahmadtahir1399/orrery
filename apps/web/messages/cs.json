@@ -47,7 +47,7 @@
     "ai_transparency": "Transparentnost AI",
     "all_projects": "Všechny projekty",
     "initiatives": "Iniciativy",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Vytvořit úkol",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "Vybraný řešitel nebo sprint nepatří do tohoto projektu",
     "conflict": "Úkol se mezitím změnil. Obnovte stránku a zkuste to znovu."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Váš asistent pro projekty",
-    "openButton": "Zeptat se Orrey",
+    "openButton": "Zeptat se Orrery",
     "openFullPage": "Otevřít na celou stránku",
     "emptyState": "Požádejte o přehled svých projektů nebo mi řekněte, který úkol mám vytvořit či změnit.",
-    "placeholder": "Zpráva pro Orrey…",
+    "placeholder": "Zpráva pro Orrery…",
     "send": "Odeslat",
     "thinking": "Přemýšlím…",
     "errorGeneric": "Něco se pokazilo. Zkuste to znovu.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Obnoví se {time}",
     "freeLimitTitle": "Vyčerpali jste zprávy zdarma",
     "freeLimitBody": "Přidejte vlastní klíč AI a chatujte bez omezení, nebo počkejte, až se zprávy zdarma obnoví.",
-    "noKeyTitle": "Orrey zatím není připojen k žádnému poskytovateli AI",
+    "noKeyTitle": "Orrery zatím není připojen k žádnému poskytovateli AI",
     "noKeyBody": "Přidejte vlastní klíč AI a začněte chatovat.",
     "addKey": "Přidat klíč",
     "usingOwnKey": "Používá váš klíč {provider}",
@@ -7395,7 +7395,7 @@
     "getKey": "Získat klíč",
     "save": "Uložit",
     "removeKey": "Odebrat můj klíč",
-    "saved": "Nastavení Orrey uloženo",
+    "saved": "Nastavení Orrery uloženo",
     "removed": "Váš klíč byl odebrán",
     "saveFailed": "Uložení se nezdařilo. Zkuste to znovu.",
     "keyRequired": "Zadejte klíč API pro tohoto poskytovatele.",

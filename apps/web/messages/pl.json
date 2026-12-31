@@ -47,7 +47,7 @@
     "ai_transparency": "Przejrzystość AI",
     "all_projects": "Wszystkie projekty",
     "initiatives": "Inicjatywy",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Utwórz zgłoszenie",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "Wybrana osoba przypisana lub sprint nie należy do tego projektu",
     "conflict": "Zgłoszenie zmieniło się w międzyczasie. Odśwież i spróbuj ponownie."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Twój asystent projektów",
-    "openButton": "Zapytaj Orrey",
+    "openButton": "Zapytaj Orrery",
     "openFullPage": "Otwórz na całej stronie",
     "emptyState": "Poproś o przegląd projektów albo powiedz, które zgłoszenie utworzyć lub zmienić.",
-    "placeholder": "Napisz do Orrey…",
+    "placeholder": "Napisz do Orrery…",
     "send": "Wyślij",
     "thinking": "Myślę…",
     "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Odnowienie {time}",
     "freeLimitTitle": "Wykorzystano darmowe wiadomości",
     "freeLimitBody": "Dodaj własny klucz AI, aby rozmawiać bez limitu, albo poczekaj na odnowienie darmowych wiadomości.",
-    "noKeyTitle": "Orrey nie jest jeszcze połączony z żadnym dostawcą AI",
+    "noKeyTitle": "Orrery nie jest jeszcze połączony z żadnym dostawcą AI",
     "noKeyBody": "Dodaj własny klucz AI, aby zacząć rozmawiać.",
     "addKey": "Dodaj swój klucz",
     "usingOwnKey": "Używa Twojego klucza {provider}",
@@ -7395,7 +7395,7 @@
     "getKey": "Uzyskaj klucz",
     "save": "Zapisz",
     "removeKey": "Usuń mój klucz",
-    "saved": "Zapisano ustawienia Orrey",
+    "saved": "Zapisano ustawienia Orrery",
     "removed": "Twój klucz został usunięty",
     "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
     "keyRequired": "Wpisz klucz API dla tego dostawcy.",

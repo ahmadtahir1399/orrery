@@ -47,7 +47,7 @@
     "ai_transparency": "AI 투명성",
     "all_projects": "모든 프로젝트",
     "initiatives": "이니셔티브",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "이슈 만들기",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "선택한 담당자 또는 스프린트가 이 프로젝트에 속하지 않습니다",
     "conflict": "그 사이에 이슈가 변경되었습니다. 새로고침 후 다시 시도하세요."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "프로젝트 도우미",
-    "openButton": "Orrey에게 묻기",
+    "openButton": "Orrery에게 묻기",
     "openFullPage": "전체 페이지로 열기",
     "emptyState": "프로젝트 개요를 요청하거나, 만들거나 변경할 이슈를 알려 주세요.",
-    "placeholder": "Orrey에게 메시지…",
+    "placeholder": "Orrery에게 메시지…",
     "send": "보내기",
     "thinking": "생각 중…",
     "errorGeneric": "문제가 발생했습니다. 다시 시도해 주세요.",
@@ -7376,7 +7376,7 @@
     "freeResets": "초기화: {time}",
     "freeLimitTitle": "무료 메시지를 모두 사용했습니다",
     "freeLimitBody": "내 AI 키를 추가하면 제한 없이 대화할 수 있습니다. 또는 무료 메시지가 초기화될 때까지 기다리세요.",
-    "noKeyTitle": "Orrey가 아직 AI 제공업체에 연결되지 않았습니다",
+    "noKeyTitle": "Orrery가 아직 AI 제공업체에 연결되지 않았습니다",
     "noKeyBody": "대화를 시작하려면 내 AI 키를 추가하세요.",
     "addKey": "키 추가",
     "usingOwnKey": "내 {provider} 키 사용 중",
@@ -7395,7 +7395,7 @@
     "getKey": "키 발급받기",
     "save": "저장",
     "removeKey": "내 키 삭제",
-    "saved": "Orrey 설정이 저장되었습니다",
+    "saved": "Orrery 설정이 저장되었습니다",
     "removed": "키가 삭제되었습니다",
     "saveFailed": "저장하지 못했습니다. 다시 시도해 주세요.",
     "keyRequired": "이 제공업체의 API 키를 입력하세요.",

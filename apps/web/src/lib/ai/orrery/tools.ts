@@ -1,10 +1,10 @@
 /**
- * Orrey's tool palette.
+ * Orrery's tool palette.
  *
  * Deliberately mirrors `packages/mcp-server/src/tools/*` field-for-field —
  * same endpoints, same input shapes — because that surface is already
  * Zod-validated, permission-checked, org-scoped, and agent-policy-gated by
- * the REST routes it calls. Orrey is a second *transport* onto the exact
+ * the REST routes it calls. Orrery is a second *transport* onto the exact
  * same actions an MCP tool-calling agent already has, not a new write path.
  *
  * Every tool here only describes *what* to call; `executor.ts` is the only
@@ -17,7 +17,7 @@ import { z } from 'zod';
 export const ISSUE_PRIORITIES = ['critical', 'high', 'medium', 'low', 'none'] as const;
 export const ISSUE_TYPES = ['task', 'bug', 'story', 'epic'] as const;
 
-export const orreyToolSchemas = {
+export const orreryToolSchemas = {
   list_projects: z.object({
     includeArchived: z.boolean().default(false),
     limit: z.number().int().min(1).max(100).default(50),
@@ -112,9 +112,9 @@ export const orreyToolSchemas = {
   }),
 } as const;
 
-export type OrreyToolName = keyof typeof orreyToolSchemas;
+export type OrreryToolName = keyof typeof orreryToolSchemas;
 
-export const ORREY_READ_TOOLS: ReadonlySet<OrreyToolName> = new Set([
+export const ORRERY_READ_TOOLS: ReadonlySet<OrreryToolName> = new Set([
   'list_projects',
   'list_issues',
   'list_project_members',
@@ -125,7 +125,7 @@ export const ORREY_READ_TOOLS: ReadonlySet<OrreyToolName> = new Set([
   'get_my_workload',
 ]);
 
-export const ORREY_WRITE_TOOLS: ReadonlySet<OrreyToolName> = new Set([
+export const ORRERY_WRITE_TOOLS: ReadonlySet<OrreryToolName> = new Set([
   'create_issue',
   'update_issue',
   'assign_issue',
@@ -133,7 +133,7 @@ export const ORREY_WRITE_TOOLS: ReadonlySet<OrreyToolName> = new Set([
   'add_comment',
 ]);
 
-export const ORREY_TOOL_DESCRIPTIONS: Record<OrreyToolName, string> = {
+export const ORRERY_TOOL_DESCRIPTIONS: Record<OrreryToolName, string> = {
   list_projects: 'List projects accessible to the current user in this workspace.',
   list_issues:
     'List issues with their status, priority and assignee, plus counts by status and assigned/unassigned. Use this for overviews, progress and "who is working on what".',
@@ -155,7 +155,7 @@ export const ORREY_TOOL_DESCRIPTIONS: Record<OrreyToolName, string> = {
 };
 
 /** Required-argument field names per tool, used for slot-filling prompts. */
-export const ORREY_TOOL_REQUIRED_FIELDS: Record<OrreyToolName, string[]> = {
+export const ORRERY_TOOL_REQUIRED_FIELDS: Record<OrreryToolName, string[]> = {
   list_projects: [],
   list_issues: [],
   list_project_members: ['projectId'],
@@ -173,7 +173,7 @@ export const ORREY_TOOL_REQUIRED_FIELDS: Record<OrreyToolName, string[]> = {
 
 function zodToJsonSchema(schema: z.ZodTypeAny): Record<string, unknown> {
   // Minimal, purpose-built Zod -> JSON-Schema translator covering only the
-  // shapes used by `orreyToolSchemas` above (object/string/number/boolean/
+  // shapes used by `orreryToolSchemas` above (object/string/number/boolean/
   // enum/array/optional/nullable/default). Not a general-purpose converter —
   // intentionally small so it can't silently mis-describe a schema we add
   // later without a human noticing the new case is unhandled.
@@ -219,20 +219,20 @@ function isOptionalLike(schema: z.ZodTypeAny): boolean {
   );
 }
 
-export interface OrreyToolSpec {
-  name: OrreyToolName;
+export interface OrreryToolSpec {
+  name: OrreryToolName;
   description: string;
   parameters: Record<string, unknown>;
 }
 
 /** Tool specs for the model, limited to `allowed` when given. */
-export function buildOrreyToolSpecs(allowed?: ReadonlySet<OrreyToolName>): OrreyToolSpec[] {
-  const names = (Object.keys(orreyToolSchemas) as OrreyToolName[]).filter(
+export function buildOrreryToolSpecs(allowed?: ReadonlySet<OrreryToolName>): OrreryToolSpec[] {
+  const names = (Object.keys(orreryToolSchemas) as OrreryToolName[]).filter(
     (name) => !allowed || allowed.has(name)
   );
   return names.map((name) => ({
     name,
-    description: ORREY_TOOL_DESCRIPTIONS[name],
-    parameters: zodToJsonSchema(orreyToolSchemas[name]),
+    description: ORRERY_TOOL_DESCRIPTIONS[name],
+    parameters: zodToJsonSchema(orreryToolSchemas[name]),
   }));
 }

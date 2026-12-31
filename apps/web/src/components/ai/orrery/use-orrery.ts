@@ -4,24 +4,24 @@ import { useCallback, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { invalidateIssueCaches } from '@/lib/realtime/issue-cache';
 import type {
-  OrreyAccessInfo,
-  OrreyPendingAction,
-  OrreyToolCallSummary,
-} from '@/lib/ai/orrey/orchestrator';
-import type { OrreyPersonalSettings } from '@/lib/ai/orrey/engine';
-import type { OrreyFreeUsage } from '@/lib/ai/orrey/usage';
+  OrreryAccessInfo,
+  OrreryPendingAction,
+  OrreryToolCallSummary,
+} from '@/lib/ai/orrery/orchestrator';
+import type { OrreryPersonalSettings } from '@/lib/ai/orrery/engine';
+import type { OrreryFreeUsage } from '@/lib/ai/orrery/usage';
 
 export type {
-  OrreyAccessInfo,
-  OrreyPendingAction,
-  OrreyToolCallSummary,
-  OrreyPersonalSettings,
-  OrreyFreeUsage,
+  OrreryAccessInfo,
+  OrreryPendingAction,
+  OrreryToolCallSummary,
+  OrreryPersonalSettings,
+  OrreryFreeUsage,
 };
 
 /** A chat notice the UI renders from a server error code. */
-export type OrreyNotice =
-  | { kind: 'free_limit_reached'; freeUsage: OrreyFreeUsage }
+export type OrreryNotice =
+  | { kind: 'free_limit_reached'; freeUsage: OrreryFreeUsage }
   | { kind: 'no_key' }
   | { kind: 'budget_exhausted' }
   | { kind: 'rate_limited' }
@@ -30,18 +30,18 @@ export type OrreyNotice =
   | { kind: 'provider_error' }
   | { kind: 'error' };
 
-export interface OrreyTurn {
+export interface OrreryTurn {
   id: string;
   /** Server message id, needed to confirm actions on assistant turns. */
   messageId: string | null;
   role: 'user' | 'assistant';
   content: string;
-  toolCalls: OrreyToolCallSummary[];
+  toolCalls: OrreryToolCallSummary[];
 }
 
-export interface OrreySettingsResponse {
-  personal: OrreyPersonalSettings | null;
-  access: OrreyAccessInfo | null;
+export interface OrrerySettingsResponse {
+  personal: OrreryPersonalSettings | null;
+  access: OrreryAccessInfo | null;
 }
 
 interface ConversationListItem {
@@ -51,32 +51,32 @@ interface ConversationListItem {
 }
 
 const settingsKey = (organizationId: string | null) =>
-  ['orrey', 'settings', organizationId] as const;
+  ['orrery', 'settings', organizationId] as const;
 const conversationsKey = (organizationId: string | null) =>
-  ['orrey', 'conversations', organizationId] as const;
+  ['orrery', 'conversations', organizationId] as const;
 
-export function useOrreySettings(organizationId: string | null) {
+export function useOrrerySettings(organizationId: string | null) {
   return useQuery({
     queryKey: settingsKey(organizationId),
     enabled: Boolean(organizationId),
-    queryFn: async (): Promise<OrreySettingsResponse> => {
+    queryFn: async (): Promise<OrrerySettingsResponse> => {
       const response = await fetch(
-        `/api/ai/orrey/settings?organizationId=${encodeURIComponent(organizationId!)}`
+        `/api/ai/orrery/settings?organizationId=${encodeURIComponent(organizationId!)}`
       );
       if (!response.ok) throw new Error(`settings ${response.status}`);
-      return (await response.json()) as OrreySettingsResponse;
+      return (await response.json()) as OrrerySettingsResponse;
     },
     staleTime: 30_000,
   });
 }
 
-export function useOrreyConversations(organizationId: string | null) {
+export function useOrreryConversations(organizationId: string | null) {
   return useQuery({
     queryKey: conversationsKey(organizationId),
     enabled: Boolean(organizationId),
     queryFn: async (): Promise<ConversationListItem[]> => {
       const response = await fetch(
-        `/api/ai/orrey/conversations?organizationId=${encodeURIComponent(organizationId!)}`
+        `/api/ai/orrery/conversations?organizationId=${encodeURIComponent(organizationId!)}`
       );
       if (!response.ok) throw new Error(`conversations ${response.status}`);
       const body = (await response.json()) as { conversations: ConversationListItem[] };
@@ -87,8 +87,8 @@ export function useOrreyConversations(organizationId: string | null) {
 
 function noticeFromError(
   status: number,
-  body: { code?: string; freeUsage?: OrreyFreeUsage } | null
-): OrreyNotice {
+  body: { code?: string; freeUsage?: OrreryFreeUsage } | null
+): OrreryNotice {
   switch (body?.code) {
     case 'free_limit_reached':
       return body.freeUsage
@@ -116,13 +116,13 @@ let localId = 0;
 const nextLocalId = () => `local-${Date.now()}-${(localId += 1)}`;
 
 /** Chat state for one conversation, shared by the panel and the full page. */
-export function useOrreyChat(organizationId: string | null) {
+export function useOrreryChat(organizationId: string | null) {
   const queryClient = useQueryClient();
-  const [turns, setTurns] = useState<OrreyTurn[]>([]);
+  const [turns, setTurns] = useState<OrreryTurn[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [isLoadingConversation, setIsLoadingConversation] = useState(false);
-  const [notice, setNotice] = useState<OrreyNotice | null>(null);
+  const [notice, setNotice] = useState<OrreryNotice | null>(null);
   const [pendingActionIds, setPendingActionIds] = useState<Set<string>>(new Set());
 
   const refreshSidebar = useCallback(() => {
@@ -143,7 +143,7 @@ export function useOrreyChat(organizationId: string | null) {
       setNotice(null);
       try {
         const response = await fetch(
-          `/api/ai/orrey/conversations/${encodeURIComponent(id)}?organizationId=${encodeURIComponent(organizationId)}`
+          `/api/ai/orrery/conversations/${encodeURIComponent(id)}?organizationId=${encodeURIComponent(organizationId)}`
         );
         if (!response.ok) throw new Error(`conversation ${response.status}`);
         const body = (await response.json()) as {
@@ -151,7 +151,7 @@ export function useOrreyChat(organizationId: string | null) {
             id: string;
             role: string;
             content: string;
-            toolCalls: OrreyToolCallSummary[] | null;
+            toolCalls: OrreryToolCallSummary[] | null;
           }>;
         };
         setConversationId(id);
@@ -188,18 +188,18 @@ export function useOrreyChat(organizationId: string | null) {
       ]);
 
       try {
-        const response = await fetch('/api/ai/orrey/chat', {
+        const response = await fetch('/api/ai/orrery/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message, organizationId, conversationId }),
         });
         const body = (await response.json().catch(() => null)) as {
           code?: string;
-          freeUsage?: OrreyFreeUsage;
+          freeUsage?: OrreryFreeUsage;
           conversationId?: string;
           messageId?: string;
           reply?: string;
-          toolCalls?: OrreyToolCallSummary[];
+          toolCalls?: OrreryToolCallSummary[];
         } | null;
 
         if (!response.ok || !body?.conversationId) {
@@ -239,13 +239,13 @@ export function useOrreyChat(organizationId: string | null) {
       if (!organizationId) return;
       setPendingActionIds((prev) => new Set(prev).add(actionId));
       try {
-        const response = await fetch('/api/ai/orrey/actions', {
+        const response = await fetch('/api/ai/orrery/actions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ organizationId, messageId, actionId, decision }),
         });
         const body = (await response.json().catch(() => null)) as {
-          action?: OrreyPendingAction;
+          action?: OrreryPendingAction;
         } | null;
         const updated = body?.action;
         if (!updated) {
@@ -297,12 +297,12 @@ export function useOrreyChat(organizationId: string | null) {
   };
 }
 
-export async function saveOrreySettings(input: {
+export async function saveOrrerySettings(input: {
   provider: string;
   model: string;
   apiKey?: string | null;
 }): Promise<{ ok: true } | { ok: false; code: string | null }> {
-  const response = await fetch('/api/ai/orrey/settings', {
+  const response = await fetch('/api/ai/orrery/settings', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
@@ -312,12 +312,12 @@ export async function saveOrreySettings(input: {
   return { ok: false, code: body?.code ?? null };
 }
 
-export async function removeOrreyKey(): Promise<boolean> {
-  const response = await fetch('/api/ai/orrey/settings', { method: 'DELETE' });
+export async function removeOrreryKey(): Promise<boolean> {
+  const response = await fetch('/api/ai/orrery/settings', { method: 'DELETE' });
   return response.ok;
 }
 
-export function invalidateOrreySettings(
+export function invalidateOrrerySettings(
   queryClient: ReturnType<typeof useQueryClient>,
   organizationId: string | null
 ) {

@@ -1,7 +1,7 @@
 /**
- * Picks the provider, model and key Orrey uses for a user, in this order:
+ * Picks the provider, model and key Orrery uses for a user, in this order:
  *
- *   1. The user's own key (Orrey settings). Unlimited.
+ *   1. The user's own key (Orrery settings). Unlimited.
  *   2. The workspace's own key (Settings → AI & Agents). Unlimited.
  *   3. The platform default key (Admin → Agent control, or server env).
  *      Counted against the user's free daily allowance.
@@ -9,7 +9,7 @@
  * Returns null when no key exists at any level.
  */
 
-import { db, eq, organizations, orreyUserSettings } from '@orrery/db';
+import { db, eq, organizations, orreryUserSettings } from '@orrery/db';
 import { getSystemAgentControlSettingsFromDb } from '@/lib/agents/system';
 import {
   getProviderCredentialStatusFromSettings,
@@ -18,13 +18,13 @@ import {
   sealProviderKey,
 } from '@/lib/agents/credentials';
 import { normalizeWorkspaceAgentSettings } from '@/lib/agents/config';
-import { ORREY_PROVIDER_INFO, type OrreyProvider } from './catalog';
+import { ORRERY_PROVIDER_INFO, type OrreryProvider } from './catalog';
 
-export type OrreyEngineSource = 'personal' | 'workspace' | 'platform';
+export type OrreryEngineSource = 'personal' | 'workspace' | 'platform';
 
-export interface OrreyEngine {
-  source: OrreyEngineSource;
-  provider: OrreyProvider;
+export interface OrreryEngine {
+  source: OrreryEngineSource;
+  provider: OrreryProvider;
   model: string;
   apiKey: string;
 }
@@ -33,30 +33,30 @@ export interface OrreyEngine {
 const SHARED_STORE_PROVIDERS = ['gemini', 'anthropic', 'openai'] as const;
 type SharedStoreProvider = (typeof SHARED_STORE_PROVIDERS)[number];
 
-export interface OrreyPersonalSettings {
-  provider: OrreyProvider;
+export interface OrreryPersonalSettings {
+  provider: OrreryProvider;
   model: string;
   keyPreview: string;
   updatedAt: string;
 }
 
-export async function getPersonalSettings(userId: string): Promise<OrreyPersonalSettings | null> {
-  const row = await db.query.orreyUserSettings.findFirst({
+export async function getPersonalSettings(userId: string): Promise<OrreryPersonalSettings | null> {
+  const row = await db.query.orreryUserSettings.findFirst({
     where: (table, { eq: eqOp }) => eqOp(table.userId, userId),
   });
   if (!row) return null;
   return {
-    provider: row.provider as OrreyProvider,
+    provider: row.provider as OrreryProvider,
     model: row.model,
     keyPreview: row.keyPreview,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
 
-export class OrreyKeyRequiredError extends Error {
+export class OrreryKeyRequiredError extends Error {
   constructor() {
     super('An API key is required when choosing a new provider.');
-    this.name = 'OrreyKeyRequiredError';
+    this.name = 'OrreryKeyRequiredError';
   }
 }
 
@@ -66,20 +66,20 @@ export class OrreyKeyRequiredError extends Error {
  */
 export async function savePersonalSettings(
   userId: string,
-  input: { provider: OrreyProvider; model: string; apiKey?: string | null }
-): Promise<OrreyPersonalSettings> {
-  const existing = await db.query.orreyUserSettings.findFirst({
+  input: { provider: OrreryProvider; model: string; apiKey?: string | null }
+): Promise<OrreryPersonalSettings> {
+  const existing = await db.query.orreryUserSettings.findFirst({
     where: (table, { eq: eqOp }) => eqOp(table.userId, userId),
   });
-  const model = input.model.trim() || ORREY_PROVIDER_INFO[input.provider].defaultModel;
+  const model = input.model.trim() || ORRERY_PROVIDER_INFO[input.provider].defaultModel;
   const now = new Date();
 
   if (!input.apiKey) {
-    if (!existing || existing.provider !== input.provider) throw new OrreyKeyRequiredError();
+    if (!existing || existing.provider !== input.provider) throw new OrreryKeyRequiredError();
     await db
-      .update(orreyUserSettings)
+      .update(orreryUserSettings)
       .set({ model, updatedAt: now })
-      .where(eq(orreyUserSettings.userId, userId));
+      .where(eq(orreryUserSettings.userId, userId));
   } else {
     const sealed = sealProviderKey(input.apiKey);
     const values = {
@@ -92,22 +92,22 @@ export async function savePersonalSettings(
       updatedAt: now,
     };
     await db
-      .insert(orreyUserSettings)
+      .insert(orreryUserSettings)
       .values({ userId, ...values })
-      .onConflictDoUpdate({ target: orreyUserSettings.userId, set: values });
+      .onConflictDoUpdate({ target: orreryUserSettings.userId, set: values });
   }
 
   const saved = await getPersonalSettings(userId);
-  if (!saved) throw new Error('Failed to save Orrey settings');
+  if (!saved) throw new Error('Failed to save Orrery settings');
   return saved;
 }
 
 export async function deletePersonalSettings(userId: string): Promise<void> {
-  await db.delete(orreyUserSettings).where(eq(orreyUserSettings.userId, userId));
+  await db.delete(orreryUserSettings).where(eq(orreryUserSettings.userId, userId));
 }
 
-async function personalEngine(userId: string): Promise<OrreyEngine | null> {
-  const row = await db.query.orreyUserSettings.findFirst({
+async function personalEngine(userId: string): Promise<OrreryEngine | null> {
+  const row = await db.query.orreryUserSettings.findFirst({
     where: (table, { eq: eqOp }) => eqOp(table.userId, userId),
   });
   if (!row) return null;
@@ -119,7 +119,7 @@ async function personalEngine(userId: string): Promise<OrreyEngine | null> {
     });
     return {
       source: 'personal',
-      provider: row.provider as OrreyProvider,
+      provider: row.provider as OrreryProvider,
       model: row.model,
       apiKey,
     };
@@ -135,21 +135,21 @@ function modelFor(
   workspaceModel: string
 ): string {
   if (workspaceProvider !== provider || !workspaceModel)
-    return ORREY_PROVIDER_INFO[provider].defaultModel;
+    return ORRERY_PROVIDER_INFO[provider].defaultModel;
   // Retired Gemini 1.x/2.x ids 404 for new accounts; use the current alias instead.
   if (
     provider === 'gemini' &&
     (!workspaceModel.startsWith('gemini') || /^gemini-[12]\./.test(workspaceModel))
   ) {
-    return ORREY_PROVIDER_INFO.gemini.defaultModel;
+    return ORRERY_PROVIDER_INFO.gemini.defaultModel;
   }
   return workspaceModel;
 }
 
-export async function resolveOrreyEngine(
+export async function resolveOrreryEngine(
   userId: string,
   organizationId: string
-): Promise<OrreyEngine | null> {
+): Promise<OrreryEngine | null> {
   const personal = await personalEngine(userId);
   if (personal) return personal;
 
@@ -194,7 +194,7 @@ export async function resolveOrreyEngine(
       return {
         source: 'platform',
         provider,
-        model: ORREY_PROVIDER_INFO[provider].defaultModel,
+        model: ORRERY_PROVIDER_INFO[provider].defaultModel,
         apiKey,
       };
     }

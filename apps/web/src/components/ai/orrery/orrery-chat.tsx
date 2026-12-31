@@ -6,16 +6,16 @@ import { Check, KeyRound, Loader2, Send, ShieldAlert, Sparkles, X } from 'lucide
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import { ORREY_PROVIDER_INFO } from '@/lib/ai/orrey/catalog';
+import { ORRERY_PROVIDER_INFO } from '@/lib/ai/orrery/catalog';
 import type {
-  OrreyNotice,
-  OrreyPendingAction,
-  OrreySettingsResponse,
-  OrreyTurn,
-  useOrreyChat,
-} from './use-orrey';
+  OrreryNotice,
+  OrreryPendingAction,
+  OrrerySettingsResponse,
+  OrreryTurn,
+  useOrreryChat,
+} from './use-orrery';
 
-type OrreyChatState = ReturnType<typeof useOrreyChat>;
+type OrreryChatState = ReturnType<typeof useOrreryChat>;
 
 /** Bold (`**x**`) and bullet lines only; React escapes everything else. */
 function FormattedText({ text }: { text: string }) {
@@ -61,11 +61,11 @@ function ActionCard({
   busy,
   onDecide,
 }: {
-  action: OrreyPendingAction;
+  action: OrreryPendingAction;
   busy: boolean;
   onDecide: (decision: 'confirm' | 'cancel') => void;
 }) {
-  const t = useTranslations('orrey');
+  const t = useTranslations('orrery');
   const args = action.args;
   const rows: Array<[string, string]> = [];
   const priority = typeof args.priority === 'string' ? args.priority : null;
@@ -157,8 +157,8 @@ function ActionCard({
   );
 }
 
-function TurnBubble({ turn, chat }: { turn: OrreyTurn; chat: OrreyChatState }) {
-  const t = useTranslations('orrey');
+function TurnBubble({ turn, chat }: { turn: OrreryTurn; chat: OrreryChatState }) {
+  const t = useTranslations('orrery');
   const blocked = turn.toolCalls.filter((c) => c.outcome === 'denied');
   return (
     <div
@@ -192,8 +192,8 @@ function TurnBubble({ turn, chat }: { turn: OrreyTurn; chat: OrreyChatState }) {
   );
 }
 
-function NoticeBanner({ notice, onAddKey }: { notice: OrreyNotice; onAddKey: () => void }) {
-  const t = useTranslations('orrey');
+function NoticeBanner({ notice, onAddKey }: { notice: OrreryNotice; onAddKey: () => void }) {
+  const t = useTranslations('orrery');
   const format = useFormatter();
   const keyCta = (
     <Button size="sm" variant="outline" className="mt-2" onClick={onAddKey}>
@@ -265,22 +265,22 @@ function NoticeBanner({ notice, onAddKey }: { notice: OrreyNotice; onAddKey: () 
   );
 }
 
-/** One line under the header: whose key Orrey is using, or free messages left. */
-export function OrreyAccessLine({
+/** One line under the header: whose key Orrery is using, or free messages left. */
+export function OrreryAccessLine({
   settings,
   onOpenSettings,
 }: {
-  settings: OrreySettingsResponse | undefined;
+  settings: OrrerySettingsResponse | undefined;
   onOpenSettings: () => void;
 }) {
-  const t = useTranslations('orrey');
+  const t = useTranslations('orrery');
   const format = useFormatter();
   const access = settings?.access;
   let label: string | null = null;
   if (access?.source === 'personal')
-    label = t('usingOwnKey', { provider: ORREY_PROVIDER_INFO[access.provider].label });
+    label = t('usingOwnKey', { provider: ORRERY_PROVIDER_INFO[access.provider].label });
   else if (access?.source === 'workspace')
-    label = t('usingWorkspaceKey', { provider: ORREY_PROVIDER_INFO[access.provider].label });
+    label = t('usingWorkspaceKey', { provider: ORRERY_PROVIDER_INFO[access.provider].label });
   else if (access?.freeUsage) {
     label = t('freeRemaining', {
       remaining: access.freeUsage.remaining,
@@ -307,18 +307,18 @@ export function OrreyAccessLine({
   );
 }
 
-export function OrreyChat({
+export function OrreryChat({
   chat,
   disabled,
   onOpenSettings,
   className,
 }: {
-  chat: OrreyChatState;
+  chat: OrreryChatState;
   disabled: boolean;
   onOpenSettings: () => void;
   className?: string;
 }) {
-  const t = useTranslations('orrey');
+  const t = useTranslations('orrery');
   const [draft, setDraft] = useState('');
   const scrollRef = useRef<HTMLDivElement | null>(null);
 

@@ -47,7 +47,7 @@
     "ai_transparency": "Transparence de l'IA",
     "all_projects": "Tous les projets",
     "initiatives": "Initiatives",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Créer un ticket",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "La personne assignée ou le sprint sélectionné n'appartient pas à ce projet",
     "conflict": "Le ticket a changé entre-temps. Actualisez et réessayez."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Votre assistant de projet",
-    "openButton": "Demander à Orrey",
+    "openButton": "Demander à Orrery",
     "openFullPage": "Ouvrir en pleine page",
     "emptyState": "Demandez une vue d’ensemble de vos projets, ou dites-moi quel ticket créer ou modifier.",
-    "placeholder": "Écrire à Orrey…",
+    "placeholder": "Écrire à Orrery…",
     "send": "Envoyer",
     "thinking": "Réflexion…",
     "errorGeneric": "Une erreur est survenue. Veuillez réessayer.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Réinitialisation {time}",
     "freeLimitTitle": "Vous avez utilisé vos messages gratuits",
     "freeLimitBody": "Ajoutez votre propre clé IA pour discuter sans limite, ou attendez la réinitialisation de vos messages gratuits.",
-    "noKeyTitle": "Orrey n’est encore connecté à aucun fournisseur d’IA",
+    "noKeyTitle": "Orrery n’est encore connecté à aucun fournisseur d’IA",
     "noKeyBody": "Ajoutez votre propre clé IA pour commencer à discuter.",
     "addKey": "Ajouter votre clé",
     "usingOwnKey": "Utilise votre clé {provider}",
@@ -7395,7 +7395,7 @@
     "getKey": "Obtenir une clé",
     "save": "Enregistrer",
     "removeKey": "Supprimer ma clé",
-    "saved": "Paramètres d’Orrey enregistrés",
+    "saved": "Paramètres d’Orrery enregistrés",
     "removed": "Votre clé a été supprimée",
     "saveFailed": "Échec de l’enregistrement. Veuillez réessayer.",
     "keyRequired": "Saisissez une clé API pour ce fournisseur.",

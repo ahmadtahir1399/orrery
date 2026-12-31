@@ -6,20 +6,20 @@ import { useTranslations } from 'next-intl';
 import { Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { stripLocalePrefix } from '@/components/layout/nav-paths';
-import { OrreyPanel } from './orrey-panel';
+import { OrreryPanel } from './orrery-panel';
 
 /**
- * Mounts Orrey's floating launcher and slide-in panel once in the app shell,
+ * Mounts Orrery's floating launcher and slide-in panel once in the app shell,
  * so it is reachable from every page. Kept separate from the read-only Ask
- * sidecar because Orrey can change data (with confirmation), which the
- * sidecar never does. Hidden on /orrey, which is the full-page chat.
+ * sidecar because Orrery can change data (with confirmation), which the
+ * sidecar never does. Hidden on /orrery, which is the full-page chat.
  */
-export function OrreyProvider({ enabled }: { enabled: boolean }) {
-  const t = useTranslations('orrey');
+export function OrreryProvider({ enabled }: { enabled: boolean }) {
+  const t = useTranslations('orrery');
   const pathname = stripLocalePrefix(usePathname());
   const [open, setOpen] = useState(false);
 
-  if (!enabled || pathname === '/orrey' || pathname.startsWith('/orrey/')) return null;
+  if (!enabled || pathname === '/orrery' || pathname.startsWith('/orrery/')) return null;
 
   return (
     <>
@@ -31,7 +31,7 @@ export function OrreyProvider({ enabled }: { enabled: boolean }) {
       >
         <Bot className="h-5 w-5" aria-hidden />
       </Button>
-      <OrreyPanel open={open} onOpenChange={setOpen} />
+      <OrreryPanel open={open} onOpenChange={setOpen} />
     </>
   );
 }

@@ -70,8 +70,8 @@ jest.mock('@/components/ai/ai-sidecar-provider', () => ({
   AiSidecarProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 
-jest.mock('@/components/ai/orrey/orrey-provider', () => ({
-  OrreyProvider: () => null,
+jest.mock('@/components/ai/orrery/orrery-provider', () => ({
+  OrreryProvider: () => null,
 }));
 
 jest.mock('@/components/auth/email-verification-banner', () => ({

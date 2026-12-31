@@ -1,9 +1,9 @@
 /**
- * POST /api/ai/orrey/chat — send a message to Orrey.
+ * POST /api/ai/orrery/chat — send a message to Orrery.
  *
  * Body: { message, organizationId, conversationId? }
  *
- * Open to every active workspace member. Orrey adds no permission layer of
+ * Open to every active workspace member. Orrery adds no permission layer of
  * its own: reads and confirmed writes go through the normal REST routes as
  * this user, so their project role decides what happens.
  *
@@ -18,7 +18,7 @@ import { auth } from '@/auth';
 import { aiDisabledResponse, isAiFeatureEnabled } from '@/lib/ai/feature-gate';
 import { consumeRateLimit } from '@/lib/server/rate-limit';
 import { resolveOrganizationAccess } from '@/lib/auth/access-control';
-import { runOrrey } from '@/lib/ai/orrey/orchestrator';
+import { runOrrery } from '@/lib/ai/orrery/orchestrator';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
 
   // Abuse guard, independent of the free allowance and of whose key is used.
   const rl = await consumeRateLimit({
-    bucket: 'orrey-chat',
+    bucket: 'orrery-chat',
     key: session.user.id,
     limit: 20,
     windowSec: 60,
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const result = await runOrrey({
+    const result = await runOrrery({
       request,
       organizationId: payload.organizationId,
       userId: session.user.id,
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
         );
     }
   } catch (err) {
-    console.error('Orrey chat failed:', err);
+    console.error('Orrery chat failed:', err);
     return NextResponse.json({ error: 'Unexpected error', code: 'unexpected' }, { status: 500 });
   }
 }

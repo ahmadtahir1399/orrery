@@ -47,7 +47,7 @@
     "ai_transparency": "KI-Transparenz",
     "all_projects": "Alle Projekte",
     "initiatives": "Initiativen",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "Aufgabe erstellen",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "Die ausgewählte zuständige Person oder der Sprint gehört nicht zu diesem Projekt",
     "conflict": "Das Issue wurde inzwischen geändert. Lade neu und versuche es erneut."
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "Dein Projektassistent",
-    "openButton": "Orrey fragen",
+    "openButton": "Orrery fragen",
     "openFullPage": "Ganze Seite öffnen",
     "emptyState": "Frag nach einer Übersicht deiner Projekte oder sag mir, welches Ticket ich anlegen oder ändern soll.",
-    "placeholder": "Nachricht an Orrey…",
+    "placeholder": "Nachricht an Orrery…",
     "send": "Senden",
     "thinking": "Denkt nach…",
     "errorGeneric": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
@@ -7376,7 +7376,7 @@
     "freeResets": "Zurückgesetzt {time}",
     "freeLimitTitle": "Du hast deine freien Nachrichten aufgebraucht",
     "freeLimitBody": "Füge deinen eigenen KI-Schlüssel hinzu, um ohne Limit weiterzuchatten, oder warte, bis deine freien Nachrichten zurückgesetzt werden.",
-    "noKeyTitle": "Orrey ist noch mit keinem KI-Anbieter verbunden",
+    "noKeyTitle": "Orrery ist noch mit keinem KI-Anbieter verbunden",
     "noKeyBody": "Füge deinen eigenen KI-Schlüssel hinzu, um zu chatten.",
     "addKey": "Schlüssel hinzufügen",
     "usingOwnKey": "Verwendet deinen {provider}-Schlüssel",
@@ -7395,7 +7395,7 @@
     "getKey": "Schlüssel holen",
     "save": "Speichern",
     "removeKey": "Meinen Schlüssel entfernen",
-    "saved": "Orrey-Einstellungen gespeichert",
+    "saved": "Orrery-Einstellungen gespeichert",
     "removed": "Dein Schlüssel wurde entfernt",
     "saveFailed": "Speichern fehlgeschlagen. Bitte versuche es erneut.",
     "keyRequired": "Gib einen API-Schlüssel für diesen Anbieter ein.",

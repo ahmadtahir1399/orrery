@@ -47,7 +47,7 @@
     "ai_transparency": "AI 透明性",
     "all_projects": "すべてのプロジェクト",
     "initiatives": "イニシアチブ",
-    "orrey": "Orrey"
+    "orrery": "Orrery"
   },
   "actions": {
     "create_issue": "課題を作成",
@@ -7353,13 +7353,13 @@
     "relationshipInvalid": "選択した担当者またはスプリントはこのプロジェクトに属していません",
     "conflict": "課題がその間に変更されました。再読み込みしてもう一度お試しください。"
   },
-  "orrey": {
-    "title": "Orrey",
+  "orrery": {
+    "title": "Orrery",
     "subtitle": "プロジェクトアシスタント",
-    "openButton": "Orrey に聞く",
+    "openButton": "Orrery に聞く",
     "openFullPage": "フルページで開く",
     "emptyState": "プロジェクトの概要を尋ねるか、作成・変更したい課題を伝えてください。",
-    "placeholder": "Orrey にメッセージ…",
+    "placeholder": "Orrery にメッセージ…",
     "send": "送信",
     "thinking": "考え中…",
     "errorGeneric": "問題が発生しました。もう一度お試しください。",
@@ -7376,7 +7376,7 @@
     "freeResets": "リセット: {time}",
     "freeLimitTitle": "無料メッセージを使い切りました",
     "freeLimitBody": "自分の AI キーを追加すると無制限にチャットできます。または無料メッセージのリセットをお待ちください。",
-    "noKeyTitle": "Orrey はまだ AI プロバイダーに接続されていません",
+    "noKeyTitle": "Orrery はまだ AI プロバイダーに接続されていません",
     "noKeyBody": "チャットを始めるには自分の AI キーを追加してください。",
     "addKey": "キーを追加",
     "usingOwnKey": "あなたの {provider} キーを使用中",
@@ -7395,7 +7395,7 @@
     "getKey": "キーを取得",
     "save": "保存",
     "removeKey": "キーを削除",
-    "saved": "Orrey の設定を保存しました",
+    "saved": "Orrery の設定を保存しました",
     "removed": "キーを削除しました",
     "saveFailed": "保存できませんでした。もう一度お試しください。",
     "keyRequired": "このプロバイダーの API キーを入力してください。",

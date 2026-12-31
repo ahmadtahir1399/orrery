@@ -1,7 +1,7 @@
 /**
- * GET /api/ai/orrey/conversations?organizationId=...
+ * GET /api/ai/orrery/conversations?organizationId=...
  *
- * Lists the current user's own Orrey conversations (most recent first).
+ * Lists the current user's own Orrery conversations (most recent first).
  * Scoped to `userId` AND `organizationId` — a conversation is never
  * visible to anyone but the person who started it, even another admin in
  * the same org (the shared resource across users is the AI budget, not
@@ -10,7 +10,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { eq, and, desc } from 'drizzle-orm';
-import { db, orreyConversations } from '@orrery/db';
+import { db, orreryConversations } from '@orrery/db';
 import { auth } from '@/auth';
 import { aiDisabledResponse, isAiFeatureEnabled } from '@/lib/ai/feature-gate';
 import { resolveOrganizationAccess } from '@/lib/auth/access-control';
@@ -49,19 +49,19 @@ export async function GET(request: NextRequest) {
 
   const rows = await db
     .select({
-      id: orreyConversations.id,
-      title: orreyConversations.title,
-      updatedAt: orreyConversations.updatedAt,
-      createdAt: orreyConversations.createdAt,
+      id: orreryConversations.id,
+      title: orreryConversations.title,
+      updatedAt: orreryConversations.updatedAt,
+      createdAt: orreryConversations.createdAt,
     })
-    .from(orreyConversations)
+    .from(orreryConversations)
     .where(
       and(
-        eq(orreyConversations.userId, session.user.id),
-        eq(orreyConversations.organizationId, parsed.data.organizationId)
+        eq(orreryConversations.userId, session.user.id),
+        eq(orreryConversations.organizationId, parsed.data.organizationId)
       )
     )
-    .orderBy(desc(orreyConversations.updatedAt))
+    .orderBy(desc(orreryConversations.updatedAt))
     .limit(30);
 
   return NextResponse.json({ conversations: rows });
